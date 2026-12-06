@@ -1,0 +1,235 @@
+"""The Bot: what scripts call. Find things on screen and act on them."""
+
+from __future__ import annotations
+
+import time
+from datetime import datetime
+from pathlib import Path
+from typing import Union
+
+import cv2
+import numpy as np
+
+from . import keys as K
+from .backends.base import Backend
+from .frame import Frame
+from .geometry import Point, Rect, clamp_to_desktop
+from .vision import Match, NotFound, Template, annotate, best_score, color_matches, find, find_all
+
+Target = Union[str, Path, Template, np.ndarray, Point, tuple]
+
+
+class Bot:
+    """High-level actions over a backend.
+
+    Image targets are template paths, ``Template`` objects or arrays. ``Point`` or ``(x, y)``
+    targets are used as they are. Text targets need OCR: ``Bot.click(text="Save")``.
+    """
+
+    def __init__(self, backend: Backend, *, threshold: float | None = None, poll: float = 0.25,
+                 click_delay: float = 0.05, debug_dir: str | Path | None = "debug",
+                 scales: tuple[float, ...] = (1.0,), sleep=time.sleep, clock=time.monotonic):
+        self.backend = backend
+        self.threshold = threshold
+        self.poll = poll
+        self.click_delay = click_delay
+        self.debug_dir = Path(debug_dir) if debug_dir else None
+        self.scales = scales
+        self._sleep, self._clock = sleep, clock
+        self._templates: dict[str, Template] = {}
+
+    @classmethod
+    def connect(cls, backend: str = "auto", **kwargs) -> "Bot":
+        from .backends import open_backend
+        return cls(open_backend(backend), **kwargs)
+
+    def close(self) -> None:
+        self.backend.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
+    # -- looking -----------------------------------------------------------------------
+    def screenshot(self, region=None, path: str | Path | None = None) -> Frame:
+        f = self.backend.grab(Rect.parse(region))
+        if path:
+            f.save(path)
+        return f
+
+    def _template(self, target) -> Template:
+        if isinstance(target, (str, Path)):
+            key = str(target)
+            if key not in self._templates:
+                self._templates[key] = Template.load(target)
+            return self._templates[key]
+        return Template.coerce(target)
+
+    def find(self, target: Target, *, region=None, threshold: float | None = None,
+             color: bool = False, frame: Frame | None = None) -> Match | None:
+        """Look once. Returns the best match or None."""
+        if isinstance(target, (Point, tuple)) and not isinstance(target, np.ndarray):
+            p = target if isinstance(target, Point) else Point(*target)
+            return Match(Rect(p.x, p.y, 1, 1), 1.0, p)
+        frame = frame or self.backend.grab()
+        return find(frame, self._template(target), threshold or self.threshold,
+                    Rect.parse(region), self.scales, color)
+
+    def find_all(self, target: Target, *, region=None, threshold: float | None = None,
+                 color: bool = False) -> list[Match]:
+        return find_all(self.backend.grab(), self._template(target), threshold or self.threshold,
+                        Rect.parse(region), self.scales, color)
+
+    def exists(self, target: Target, **kw) -> bool:
+        return self.find(target, **kw) is not None
+
+    def wait(self, target: Target, timeout: float = 10.0, *, region=None,
+             threshold: float | None = None, color: bool = False) -> Match:
+        """Poll until ``target`` is visible. Raises NotFound after ``timeout`` seconds."""
+        deadline = self._clock() + timeout
+        frame = None
+        while True:
+            frame = self.backend.grab()
+            m = self.find(target, region=region, threshold=threshold, color=color, frame=frame)
+            if m:
+                return m
+            if self._clock() >= deadline:
+                raise self._not_found(target, frame, region, color)
+            self._sleep(self.poll)
+
+    def wait_gone(self, target: Target, timeout: float = 10.0, **kw) -> None:
+        deadline = self._clock() + timeout
+        while self.exists(target, **kw):
+            if self._clock() >= deadline:
+                raise TimeoutError(f"{_describe(target)} still visible after {timeout}s")
+            self._sleep(self.poll)
+
+    def pixel(self, x: float, y: float) -> tuple[int, int, int]:
+        return self.backend.grab().pixel(Point(x, y))
+
+    def color_is(self, x: float, y: float, color, tolerance: int = 10) -> bool:
+        return color_matches(self.pixel(x, y), color, tolerance)
+
+    def read_text(self, region=None, lang: str = "eng") -> str:
+        from .ocr import read_text
+        return read_text(self.backend.grab(Rect.parse(region)), lang=lang)
+
+    def find_text(self, text: str, *, region=None, lang: str = "eng"):
+        from .ocr import find_text
+        return find_text(self.backend.grab(), text, region=Rect.parse(region), lang=lang)
+
+    # -- acting ------------------------------------------------------------------------
+    def move(self, target: Target, *, offset=(0, 0), timeout: float = 0, **kw) -> Point:
+        m = self.wait(target, timeout, **kw) if timeout else self.find(target, **kw)
+        if m is None:
+            raise self._not_found(target, None, kw.get("region"), kw.get("color", False))
+        p = clamp_to_desktop(self.backend.monitors(), m.click + tuple(offset))
+        self.backend.move(p)
+        return p
+
+    def click(self, target: Target | None = None, *, button: str = "left", clicks: int = 1,
+              offset=(0, 0), timeout: float = 5.0, text: str | None = None, **kw) -> Point:
+        """Find ``target`` (waiting up to ``timeout``), move there and click.
+
+        With no target, clicks where the pointer is. ``offset`` shifts the click from the
+        match's anchor (centre by default).
+        """
+        if text is not None:
+            deadline = self._clock() + timeout
+            while True:
+                hits = self.find_text(text, region=kw.get("region"))
+                if hits or self._clock() >= deadline:
+                    break
+                self._sleep(self.poll)
+            if not hits:
+                raise NotFound(f"text {text!r}")
+            target = hits[0].rect.center
+        if target is None:
+            p = self.backend.pointer() or Point(0, 0)
+        else:
+            p = self.move(target, offset=offset, timeout=timeout, **kw)
+        self._sleep(self.click_delay)
+        for _ in range(clicks):
+            self.backend.button(button, True)
+            self.backend.button(button, False)
+        return p
+
+    def double_click(self, target: Target | None = None, **kw) -> Point:
+        return self.click(target, clicks=2, **kw)
+
+    def right_click(self, target: Target | None = None, **kw) -> Point:
+        return self.click(target, button="right", **kw)
+
+    def close_popup(self, target: Target, *, timeout: float = 0, **kw) -> bool:
+        """Click ``target`` if it is (or within ``timeout`` becomes) visible. Never raises."""
+        try:
+            m = self.wait(target, timeout, **kw) if timeout else self.find(target, **kw)
+        except NotFound:
+            return False
+        if m is None:
+            return False
+        self.click(m.click, timeout=0)
+        return True
+
+    def drag(self, start: Target, end: Target, *, button: str = "left", steps: int = 10, **kw) -> None:
+        a = self.move(start, timeout=kw.pop("timeout", 5.0), **kw)
+        mb = self.find(end, **kw)
+        if mb is None:
+            raise self._not_found(end, None, kw.get("region"), False)
+        b = mb.click
+        self.backend.button(button, True)
+        for i in range(1, steps + 1):
+            t = i / steps
+            self.backend.move(Point(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t))
+            self._sleep(0.01)
+        self.backend.button(button, False)
+
+    def scroll(self, dy: int = 1, dx: int = 0, at: Target | None = None) -> None:
+        if at is not None:
+            self.move(at)
+        self.backend.scroll(dx, dy)
+
+    def type(self, text: str, interval: float = 0.0) -> None:
+        self.backend.type_text(text, interval)
+
+    def press(self, combo: str, hold: float = 0.0) -> None:
+        """Press a combo like 'ctrl+s', 'alt+f4', 'enter'."""
+        names = K.parse_combo(combo)
+        for n in names:
+            self.backend.key(n, True)
+        if hold:
+            self._sleep(hold)
+        for n in reversed(names):
+            self.backend.key(n, False)
+
+    def sleep(self, seconds: float) -> None:
+        self._sleep(seconds)
+
+    # -- diagnostics -------------------------------------------------------------------
+    def _not_found(self, target, frame: Frame | None, region, color: bool) -> NotFound:
+        what = _describe(target)
+        if frame is None or isinstance(target, (Point, tuple)):
+            return NotFound(what)
+        region = Rect.parse(region)
+        try:
+            score, where = best_score(frame, self._template(target), region, self.scales, color)
+        except ValueError:
+            score, where = None, None
+        path = None
+        if self.debug_dir is not None:
+            boxes = [(where, f"best {score:.2f}")] if where is not None else []
+            img = annotate(frame, boxes, region)
+            path = self.debug_dir / f"notfound-{datetime.now():%Y%m%d-%H%M%S-%f}.png"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            cv2.imwrite(str(path), img)
+        return NotFound(what, score, path)
+
+
+def _describe(target) -> str:
+    if isinstance(target, (str, Path)):
+        return str(target)
+    if isinstance(target, Template):
+        return target.name
+    return repr(target) if not isinstance(target, np.ndarray) else "template"

@@ -1,0 +1,275 @@
+"""Command line: giskard doctor | shot | find | click | play | record | forget."""
+
+from __future__ import annotations
+
+import argparse
+import os
+import shutil
+import sys
+import time
+from pathlib import Path
+
+from . import __version__
+
+
+def _bot(args):
+    from .actions import Bot
+    return Bot.connect(args.backend, debug_dir=args.debug_dir)
+
+
+def cmd_doctor(args) -> int:
+    ok = True
+
+    def line(good: bool | None, what: str, detail: str = "") -> None:
+        nonlocal ok
+        mark = {True: "ok  ", False: "FAIL", None: "--  "}[good]
+        if good is False:
+            ok = False
+        print(f"[{mark}] {what}" + (f": {detail}" if detail else ""))
+
+    print(f"giskard {__version__} on {sys.platform}, Python {sys.version.split()[0]}")
+    try:
+        import cv2
+        line(True, "OpenCV", cv2.__version__)
+    except ImportError as e:
+        line(False, "OpenCV", str(e))
+    if sys.platform.startswith("linux"):
+        st = os.environ.get("XDG_SESSION_TYPE", "?")
+        line(st == "wayland", "session type", st)
+        try:
+            import gi
+            gi.require_version("Gst", "1.0")
+            from gi.repository import Gio, GLib, Gst
+            Gst.init(None)
+            line(Gst.ElementFactory.find("pipewiresrc") is not None, "GStreamer pipewiresrc",
+                 "missing: sudo apt install gstreamer1.0-pipewire" if not Gst.ElementFactory.find("pipewiresrc") else Gst.version_string())
+            bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+            for iface, need in (("RemoteDesktop", 2), ("ScreenCast", 4)):
+                try:
+                    v = bus.call_sync("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop",
+                                      "org.freedesktop.DBus.Properties", "Get",
+                                      GLib.Variant("(ss)", (f"org.freedesktop.portal.{iface}", "version")),
+                                      None, Gio.DBusCallFlags.NONE, 2000, None).unpack()[0]
+                    line(v >= need, f"portal {iface}", f"version {v}")
+                except Exception as e:  # noqa: BLE001
+                    line(False, f"portal {iface}", str(e))
+        except (ImportError, ValueError) as e:
+            line(False, "PyGObject / GStreamer", f"{e} (create the venv with --system-site-packages)")
+        line(os.access("/dev/uinput", os.W_OK) or None, "uinput (optional fallback)",
+             "writable" if os.access("/dev/uinput", os.W_OK) else "not writable; only needed for --backend portal+uinput")
+        try:
+            import evdev
+            n = len(evdev.list_devices())
+            line(n > 0 or None, "evdev input devices (for recording)", f"{n} readable")
+        except ImportError:
+            line(None, "python-evdev (for recording)", "not installed")
+    has_tess = shutil.which("tesseract") is not None
+    line(has_tess or None, "Tesseract OCR (optional)", "found" if has_tess else "not installed; text actions disabled")
+
+    if args.live:
+        print("\nOpening a live session. Your desktop will ask you to share screens and input...")
+        from .actions import Bot
+        t0 = time.monotonic()
+        with Bot.connect(args.backend, debug_dir=args.debug_dir) as bot:
+            line(True, "session", f"{bot.backend.name}, opened in {time.monotonic() - t0:.1f}s")
+            for m in bot.backend.monitors():
+                print(f"       {m.name}: {m.rect.w:g}x{m.rect.h:g} at {m.rect.x:g},{m.rect.y:g} scale {m.scale:g}")
+            t0 = time.monotonic()
+            f = bot.screenshot()
+            line(True, "capture", f"{f.image.shape[1]}x{f.image.shape[0]} in {1000 * (time.monotonic() - t0):.0f} ms")
+            out = f.save(Path(args.debug_dir or ".") / "doctor.png")
+            print(f"       saved {out}")
+            mons = bot.backend.monitors()
+            c = mons[0].rect.center
+            bot.backend.move(c)
+            line(True, "pointer move", f"sent to {c.rounded()} (check it is in the middle of {mons[0].name})")
+    return 0 if ok else 1
+
+
+def cmd_shot(args) -> int:
+    with _bot(args) as bot:
+        f = bot.screenshot(args.region, args.out)
+        print(f"saved {args.out} ({f.image.shape[1]}x{f.image.shape[0]}, desktop {f.rect})")
+    return 0
+
+
+def cmd_find(args) -> int:
+    from .frame import Frame
+    from .geometry import Rect
+    from .vision import best_score, find_all
+
+    t0 = time.monotonic()
+    if args.screenshot:
+        frame = Frame.load(args.screenshot)
+    else:
+        with _bot(args) as bot:
+            frame = bot.screenshot()
+    hits = find_all(frame, args.template, args.threshold, Rect.parse(args.region))
+    ms = 1000 * (time.monotonic() - t0)
+    if not hits:
+        score, where = best_score(frame, args.template, Rect.parse(args.region))
+        print(f"not found (best {score:.3f} at {where}) in {ms:.0f} ms")
+        return 1
+    for h in hits:
+        print(f"{h.score:.3f}  click {h.click.rounded()}  box {h.rect}")
+    print(f"{len(hits)} match(es) in {ms:.0f} ms")
+    return 0
+
+
+def cmd_click(args) -> int:
+    from .geometry import Point
+    target = args.target
+    if "," in target and not Path(target).exists():
+        x, y = (float(v) for v in target.split(","))
+        target = Point(x, y)
+    with _bot(args) as bot:
+        p = bot.click(target, button=args.button, timeout=args.timeout)
+        print(f"clicked {p.rounded()}")
+    return 0
+
+
+def cmd_play(args) -> int:
+    from .script import Script
+    s = Script.load(args.script)
+    with _bot(args) as bot:
+        s.run(bot, log=print)
+    return 0
+
+
+def cmd_record(args) -> int:
+    from .record import LinuxRecorder
+    out = Path(args.out)
+    out_dir = out.parent if out.suffix in (".yaml", ".yml") else out
+    path = out if out.suffix in (".yaml", ".yml") else out / "flow.yaml"
+    with _bot(args) as bot:
+        rec = LinuxRecorder(bot.backend, out_dir, stop_combo=args.stop)
+        script = rec.run()
+    script.name = path.stem
+    script.save(path)
+    print(f"saved {len(script.steps)} steps to {path}")
+    return 0
+
+
+def cmd_bench(args) -> int:
+    """Measure the hot path on the live desktop: open, capture, match, move (and click)."""
+    import statistics
+
+    from .actions import Bot
+    from .geometry import Rect
+    from .vision import Template, find
+
+    def ms(t0: float) -> float:
+        return 1000 * (time.monotonic() - t0)
+
+    def stats(xs: list[float]) -> str:
+        xs = sorted(xs)
+        return f"median {statistics.median(xs):6.1f} ms   p90 {xs[int(0.9 * (len(xs) - 1))]:6.1f} ms"
+
+    t0 = time.monotonic()
+    with Bot.connect(args.backend, debug_dir=args.debug_dir) as bot:
+        print(f"session open ({bot.backend.name}): {ms(t0):.0f} ms")
+        mons = bot.backend.monitors()
+        for m in mons:
+            print(f"  {m.name}: {m.rect.w:g}x{m.rect.h:g} at {m.rect.x:g},{m.rect.y:g} scale {m.scale:g}")
+        n = args.rounds
+        grab = []
+        for _ in range(n):
+            t0 = time.monotonic(); f = bot.backend.grab(); grab.append(ms(t0))
+        print(f"grab whole desktop {f.image.shape[1]}x{f.image.shape[0]}: {stats(grab)}")
+
+        # A target cut from the live frame: 64x64 at the centre of the first monitor.
+        c = mons[0].rect.center
+        tpl = Template(f.crop(Rect.around(c, 64, 64)).image, scale=f.scale)
+        full, reg, e2e = [], [], []
+        for _ in range(n):
+            t0 = time.monotonic(); m = find(f, tpl); full.append(ms(t0))
+        print(f"find 64px target, whole desktop: {stats(full)}   (score {m.score:.3f} at {m.click.rounded()})")
+        region = Rect.around(c, 400, 300)
+        for _ in range(n):
+            t0 = time.monotonic(); find(f, tpl, region=region); reg.append(ms(t0))
+        print(f"find 64px target, 400x300 region: {stats(reg)}")
+        for _ in range(n):
+            t0 = time.monotonic()
+            fr = bot.backend.grab()
+            hit = find(fr, tpl, region=region)
+            if hit is None:
+                print("  target moved; skipping a round")
+                continue
+            bot.backend.move(hit.click)
+            if args.click:
+                bot.backend.button("left", True)
+                bot.backend.button("left", False)
+            e2e.append(ms(t0))
+        what = "move + click" if args.click else "move"
+        print(f"capture -> find (region) -> {what} sent: {stats(e2e)}")
+        moves = []
+        for i in range(n):
+            t0 = time.monotonic(); bot.backend.move(c + (i % 2, 0)); moves.append(ms(t0))
+        print(f"single portal pointer call: {stats(moves)}")
+    return 0
+
+
+def cmd_forget(args) -> int:
+    from .backends.portal import forget_grant
+    print("forgot the saved screen-sharing grant" if forget_grant() else "no saved grant")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="giskard", description=__doc__)
+    p.add_argument("--version", action="version", version=__version__)
+    p.add_argument("--backend", default="auto", help="auto | portal | portal+uinput | windows")
+    p.add_argument("--debug-dir", default="debug", help="where to save 'not found' images")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("doctor", help="check the setup")
+    s.add_argument("--live", action="store_true", help="also open a session (asks permission)")
+    s.set_defaults(fn=cmd_doctor)
+
+    s = sub.add_parser("shot", help="save a screenshot")
+    s.add_argument("out", nargs="?", default="screenshot.png")
+    s.add_argument("--region", help="x,y,w,h in desktop pixels")
+    s.set_defaults(fn=cmd_shot)
+
+    s = sub.add_parser("find", help="find a template on screen (or in a saved screenshot)")
+    s.add_argument("template")
+    s.add_argument("--screenshot", help="search this image instead of the live screen")
+    s.add_argument("--threshold", type=float)
+    s.add_argument("--region")
+    s.set_defaults(fn=cmd_find)
+
+    s = sub.add_parser("click", help="click a template or x,y")
+    s.add_argument("target")
+    s.add_argument("--button", default="left")
+    s.add_argument("--timeout", type=float, default=5.0)
+    s.set_defaults(fn=cmd_click)
+
+    s = sub.add_parser("play", help="run a YAML script")
+    s.add_argument("script")
+    s.set_defaults(fn=cmd_play)
+
+    s = sub.add_parser("record", help="record clicks and keys into a YAML script (Linux)")
+    s.add_argument("out", help="script path (.yaml) or folder")
+    s.add_argument("--stop", default="ctrl+alt+q", help="key combo that stops recording")
+    s.set_defaults(fn=cmd_record)
+
+    s = sub.add_parser("bench", help="measure capture, match and input speed on the live desktop")
+    s.add_argument("--rounds", type=int, default=30)
+    s.add_argument("--click", action="store_true", help="also click (at the centre of the first screen)")
+    s.set_defaults(fn=cmd_bench)
+
+    s = sub.add_parser("forget", help="forget the saved screen-sharing grant")
+    s.set_defaults(fn=cmd_forget)
+
+    args = p.parse_args(argv)
+    try:
+        return args.fn(args)
+    except KeyboardInterrupt:
+        return 130
+    except Exception as e:  # noqa: BLE001
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

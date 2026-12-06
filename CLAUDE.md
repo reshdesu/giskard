@@ -1,0 +1,41 @@
+# giskard: notes for Claude Code
+
+giskard is an AutoHotkey-like desktop automation tool that sees the screen (OpenCV, OCR) and
+acts (portal input). Solo project by Resh (GitHub `reshdesu`), Apache-2.0.
+Repo: https://github.com/reshdesu/giskard
+
+## Read first
+- `docs/STATUS.md`: what's built, how to run it, and the latest "Handoff" section. If the user
+  just says "continue", start the first "Next" item there.
+- `docs/design.md`: architecture and decisions.
+- Mockups (design canvas): https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
+
+## Project rules
+- **Mockups first.** Before any UI is built or changed, make or update the mockups and get the
+  person's review. UI is then built to match them (fidelity score, region names = `data-ui` tags).
+- **KISS, and performance and UX together.** Pick the simplest design that is both fast and
+  pleasant; never trade one for the other. Measure speed (show real timings), don't assume it.
+- **Never silent.** Screen capture and input on Linux only go through xdg-desktop-portal with
+  the user's own yes/no. Never bypass it.
+- **Ask before system changes.** No apt installs, group changes, udev rules or services without
+  the person's go-ahead.
+
+## Stack
+- Python 3.11+ core, PySide6 (Qt) for the UI (decided 2026-12-06), OpenCV 5.x.
+- Linux backend: one RemoteDesktop + ScreenCast portal session (restore token), PipeWire frames
+  through GStreamer, absolute pointer moves in stream coordinates. Windows backend: mss/WGC
+  capture + SendInput, tested on GitHub Actions `windows-latest`.
+- Keep logic testable without a display: `FakeBackend` + saved or synthetic screenshots.
+
+## Layout
+- `src/giskard/`: `geometry`, `frame`, `vision`, `keys`, `actions` (Bot), `script` (YAML steps),
+  `record`, `ocr`, `cli`, `backends/` (`base`, `fake`, `portal`, `uinput`, `windows`).
+- `tests/`: pytest; `-m live` for tests that need a real desktop session.
+- `assets/`: owl logo (light/dark) and the 16 px symbolic tray icon.
+
+## Conventions
+- venv: `uv venv --python /usr/bin/python3 --system-site-packages .venv` (system PyGObject).
+  Run tests with `.venv/bin/pytest`.
+- Git identity is repo-local: `reshdesu` <12244870+reshdesu@users.noreply.github.com>. Push with
+  `git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin main`.
+- Keep changes small and tested. With every milestone, refresh the Handoff in `docs/STATUS.md`.
