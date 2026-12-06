@@ -31,7 +31,7 @@ Repo: https://github.com/reshdesu/giskard
 - `src/giskard/`: `geometry`, `frame`, `vision`, `keys`, `actions` (Bot), `script` (YAML steps),
   `record`, `ocr`, `cli`, `backends/` (`base`, `fake`, `portal`, `uinput`, `windows`).
 - `tests/`: pytest; `-m live` for tests that need a real desktop session.
-- `assets/`: owl logo (light/dark), app icon tiles (128 and 16 px outline-only) and the 16 px outline-only symbolic tray icon. Tray states differ only by a red Recording dot and a yellow Error badge.
+- `assets/`: owl logo (light/dark), app icon tiles (full face from 64 px up, outline-only at 48 px and below: `app-icon-outline*.svg` for 24-48, `app-icon-16*.svg` for 16) and the 16 px outline-only symbolic tray icon. Tray states differ only by a red Recording dot and a yellow Error badge.
 
 ## Conventions
 - venv: `uv venv --python /usr/bin/python3 --system-site-packages .venv` (system PyGObject).
