@@ -6,7 +6,7 @@ Last updated: 2026-12-06.
 
 | Step | What | Status |
 | --- | --- | --- |
-| 0.1 | Repo, design, owl logo, mockups (6 boards, reviewed once) | Done |
+| 0.1 | Repo, design, final owl logo (assets/), mockups (6 boards, reviewed once) | Done |
 | 0.1 | Core: geometry, frames, vision (coarse-to-fine), Bot, YAML scripts, CLI, FakeBackend tests | Done (24 tests) |
 | 0.1 | Linux portal backend (RemoteDesktop + ScreenCast, restore token, PipeWire via GStreamer) | Written, not yet run live |
 | 0.1 | Windows backend (mss + SendInput) + CI on windows-latest | Written; CI runs it live |
