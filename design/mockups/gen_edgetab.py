@@ -27,7 +27,7 @@ STATES = [
     ("open", "Open", "Arrow flips to point back at the edge: click it to close."),
     ("running", "Running", "Green light sweeps around the tab. No symbol: the sweep says it."),
     ("done", "Done", "Green tick above the arrow for 3 s after a run ends."),
-    ("recording", "Recording", "Red sweep, and a steady REC symbol (red dot in a ring) above the arrow."),
+    ("recording", "Recording", "Red sweep, and a steady REC symbol (red dot in viewfinder corners) above the arrow."),
     ("error", "Needs a look", "Amber sweep and an amber \"!\" above the arrow until you open the panel."),
 ]
 

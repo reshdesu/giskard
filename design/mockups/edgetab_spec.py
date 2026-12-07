@@ -11,6 +11,7 @@ W, H = 16, 46  # same size in every state; hover changes colour only
 # Thin chevrons, not solid triangles: a solid triangle reads as Play/Run (decided 2026-12-07).
 ARROWS = {"right": "M2.5 1.5 L6 5 L2.5 8.5", "left": "M5.5 1.5 L2 5 L5.5 8.5", "up": "M1.5 5.5 L5 2 L8.5 5.5", "down": "M1.5 2.5 L5 6 L8.5 2.5"}
 TICK = "M1.5 5.5 L3.6 7.6 L8.5 2.4"
+REC_FRAME = "M1 3.2 V1 H3.2 M7.8 1 H10 V3.2 M10 7.8 V10 H7.8 M3.2 10 H1 V7.8"  # viewfinder corners around the REC dot
 BADGE_TICK = "M2.5 5.1 L4.3 6.8 L7.6 3.2"    # optically centred in the 10 px badge (checked at 12x zoom)
 INTO = {"left": "right", "right": "left", "bottom": "up"}       # hidden: arrow points into the screen
 BACK = {"left": "left", "right": "right", "bottom": "down"}     # open: arrow points back at the edge
@@ -50,10 +51,11 @@ def tab(c: dict, state: str, edge: str = "left") -> str:
     bg = f'color-mix(in srgb, {c["surface2"]} 88%, {c["text"]})' if state == "hover" else c["surface2"]
     # status symbol sits inside the tab, above the chevron (left of it on the bottom edge); Running has none: the sweep says it
     sym = ""
-    pos = "position:absolute;top:6px;left:50%;translate:-50% 0;" if vertical else "position:absolute;left:6px;top:50%;translate:0 -50%;"
+    pos = "position:absolute;top:4px;left:50%;translate:-50% 0;" if vertical else "position:absolute;left:4px;top:50%;translate:0 -50%;"
     if state == "recording":
-        sym = (f'<span data-ui="edge-tab-status" style="{pos}width:10px;height:10px;box-sizing:border-box;border-radius:50%;border:1.5px solid {c["recording"]};'
-               f'display:flex;align-items:center;justify-content:center;flex:none"><span style="width:4px;height:4px;border-radius:50%;background:{c["recording"]}"></span></span>')  # steady REC symbol: dot in a ring
+        sym = (f'<svg data-ui="edge-tab-status" width="11" height="11" viewBox="0 0 11 11" aria-hidden="true" style="{pos}flex:none">'
+               f'<path d="{REC_FRAME}" fill="none" stroke="{ink}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>'
+               f'<circle cx="5.5" cy="5.5" r="2.3" fill="{c["recording"]}"/></svg>')  # steady REC: red dot in viewfinder corners
     if state == "done":
         sym = (f'<svg data-ui="edge-tab-status" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true" style="{pos}flex:none"><path d="{TICK}" fill="none" '
                f'stroke="{c["successText"]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>')

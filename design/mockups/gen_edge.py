@@ -120,7 +120,7 @@ const caps = {{
   hidden: 'Hidden: only the arrow tab shows. Touch the edge or click the tab to open.',
   running: 'Running while hidden: a soft green light sweeps around the tab.',
   done: 'Done: a small green tick above the arrow for 3 s after a run ends.',
-  recording: 'Recording while hidden: a red light sweeps around the tab, like Running, and a steady REC symbol (red dot in a ring) above the arrow.',
+  recording: 'Recording while hidden: a red light sweeps around the tab, like Running, and a steady REC symbol (red dot in viewfinder corners) above the arrow.',
   error: 'Something needs a look: an amber light sweeps around the tab and an amber "!" sits above the arrow until you open the panel.',
   open: 'Open: slides out in 200 ms with an ease-out; slides back 350 ms after the pointer leaves.',
   'open-running': 'Open while a script runs: the tab keeps its green sweep; the panel shows progress and a Stop button with the shortcut.',
