@@ -305,7 +305,7 @@ never colour alone; each state also has its own shape and its own word.
 | Recording | grey | REC: red dot in viewfinder corners | Recording | the person is teaching giskard |
 | Done | grey | green tick | Done | a run finished; stays until hovered or opened, not on a timer |
 | Needs a look | amber (`warning-text`) | tilted "!" in the same amber | Needs a look | a step failed or a target wasn't found |
-| Offline | grey outline only, no fill | none | Service not running | the background service isn't reachable |
+| Offline | asleep: grey outline only, eyes closed | none | Service not running | the background service isn't reachable |
 
 Rules:
 - One symbol at a time, in one spot. Priority when several apply: Needs a look, Waiting for

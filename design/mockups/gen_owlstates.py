@@ -57,9 +57,9 @@ def owl(state, theme, size):
     w = round(size * (right - VB[0]) / VB[3], 2)
     sym = symbol(state, t, u / k)
     if sym: sym = f'<g transform="translate({L:.1f} {2 + 28 * k:.1f}) scale({k}) translate(-110 -30)">{sym}</g>'
-    if state == "offline":   # outline only, eyes kept
+    if state == "offline":   # asleep: outline only, eyes closed
         body = (f'<path d="{ES.OWL_BODY}" fill="none" stroke="{colour}" stroke-width="{1.2 * u}" stroke-linejoin="round"/>'
-                f'<circle cx="48.7" cy="53" r="9.6" fill="{colour}"/><circle cx="78.7" cy="53" r="9.6" fill="{colour}"/>')
+                f'<path d="M38.5 51 Q48.7 61 58.9 51 M68.5 51 Q78.7 61 88.9 51" fill="none" stroke="{colour}" stroke-width="{max(5, 1.15 * u)}" stroke-linecap="round"/>')
     else:
         cuts = (FACE.format(w=max(1.75, 0.75 * u)) if full else "") + ES.OWL_CUTS
         body = (f'<mask id="{mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="128">'
