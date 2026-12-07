@@ -7,7 +7,7 @@ click it, wait for a window, close a popup, type. For the GUI work a command lin
 In the spirit of AutoHotkey, built for Linux (Wayland) first and Windows next.
 
 - Repository: https://github.com/reshdesu/giskard
-- Design: [docs/design.md](docs/design.md) · Status and handoff: [docs/STATUS.md](docs/STATUS.md)
+- Spec: [docs/SPEC.md](docs/SPEC.md) · Plan and status: [docs/PLAN.md](docs/PLAN.md) · Decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
 - UI mockups (review before any UI is built): https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
 > Status: early prototype. Command line only; the PySide6 UI comes after the mockups are approved.

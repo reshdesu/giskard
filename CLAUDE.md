@@ -5,9 +5,10 @@ acts (portal input). Solo project by Resh (GitHub `reshdesu`), Apache-2.0.
 Repo: https://github.com/reshdesu/giskard
 
 ## Read first
-- `docs/STATUS.md`: what's built, how to run it, and the latest "Handoff" section. If the user
-  just says "continue", start the first "Next" item there.
-- `docs/design.md`: architecture and decisions.
+- `docs/PLAN.md`: **Now** (last done, waiting on, next step), how to resume, and the phases
+  with checkboxes. If the user just says "continue", do the next step there.
+- `docs/SPEC.md`: how everything works, on Ubuntu and Windows.
+- `docs/DECISIONS.md`: what was decided and why. Add a row for every new decision.
 - Mockups (design canvas): https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
 ## Project rules
@@ -18,7 +19,7 @@ Repo: https://github.com/reshdesu/giskard
 - **Never silent.** Screen capture and input on Linux only go through xdg-desktop-portal with
   the user's own yes/no. Never bypass it.
 - **Both OSes.** Every feature ships on Ubuntu (GNOME Wayland) and Windows, with a Windows test
-  plan (CI on `windows-latest` where possible). See the table in docs/design.md.
+  plan (CI on `windows-latest` where possible). See the table in docs/SPEC.md.
 - **Ask before system changes.** No apt installs, group changes, udev rules or services without
   the person's go-ahead.
 
@@ -40,4 +41,4 @@ Repo: https://github.com/reshdesu/giskard
   Run tests with `.venv/bin/pytest`.
 - Git identity is repo-local: `reshdesu` <12244870+reshdesu@users.noreply.github.com>. Push with
   `git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin main`.
-- Keep changes small and tested. With every milestone, refresh the Handoff in `docs/STATUS.md`.
+- Keep changes small and tested. After each piece of work, tick PLAN.md and update its **Now**.

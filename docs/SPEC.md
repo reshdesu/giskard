@@ -1,4 +1,8 @@
-# Giskard design (v0.1)
+# giskard spec
+
+What giskard is, how it works, and how every feature is done on Ubuntu and Windows. The
+phased plan with checkboxes is [PLAN.md](PLAN.md); why things were decided is
+[DECISIONS.md](DECISIONS.md). Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
 Giskard is an AutoHotkey-like desktop automation tool that can **see** the screen and act on
 it: find a button by its picture or its text, click it, wait for a window, close a popup, type.
@@ -15,8 +19,8 @@ It is for GUI work that a command line can't reach.
    already gave (a restore token), but it never bypasses it.
 4. Cross-platform by design: Linux/Wayland first, Windows next.
 
-Project rules: mockups before any UI, KISS, and performance and UX together (never one for the
-other). See CLAUDE.md. All logic above the backend is
+Project rules: mockups before any UI, KISS, performance and UX together (never one for the
+other), both OSes for every feature, works offline. See CLAUDE.md. All logic above the backend is
    pure Python + OpenCV and is tested against saved screenshots, so it runs in CI on both OSes.
 
 Non-goals for v1: LLM-driven agents, games with anti-cheat, X11.
@@ -235,6 +239,35 @@ reproducible builds with published SHA-256 hashes; CI scans release artifacts wi
 Defender and VirusTotal before publishing; report any flag through the vendor's false-positive
 form. Behaviour stays transparent (visible tab and tray, explicit consent, no hidden input
 capture). Linux: Flatpak and signed packages.
+
+## Speed (measured on odin, 2026-12-07)
+
+| Step | Median |
+| --- | --- |
+| Grab one 1920x1080 screen | 0.7-0.9 ms |
+| Grab both screens (3840x1080) | 2.6 ms |
+| Find a 64 px target, one screen / both screens | 8.3 ms / 17.6 ms |
+| Find it in a 400x300 region | 2.1 ms |
+| Capture -> find (region) -> pointer move sent | 3.8 ms |
+| Portal session open with the saved grant (no dialog) | 256-298 ms |
+
+Rule: measure, don't assume. `giskard bench` reproduces these.
+
+## UI fidelity score
+
+The UI is built to match the mockups. Each mockup region carries a `data-ui` name; the built
+Qt widgets carry the same names (`objectName`). A test renders each screen of the app and the
+matching mockup board at the same size and theme, crops each named region and compares them
+(structural similarity plus layout boxes: position and size within 4 px). The score per screen
+is the share of regions that pass; it must be 100% for a screen to count as done, or the gap is
+written down and approved.
+
+## Size of the download
+
+Kept small without hurting speed: `opencv-python-headless` (no GUI parts), PySide6 with only
+the Qt modules used, fonts subset to the needed scripts, a one-folder build (no self-extracting
+one-file bundle), and vision models as optional downloads or offline imports, never in the
+installer.
 
 ## Testing
 
