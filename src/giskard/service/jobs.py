@@ -16,6 +16,7 @@ from typing import Any, Callable
 class JobState(str, enum.Enum):
     QUEUED = "queued"
     RUNNING = "running"
+    PAUSED = "paused"            # waiting for the person to leave the computer alone
     DONE = "done"
     FAILED = "failed"
     CANCELLED = "cancelled"
@@ -138,7 +139,7 @@ class JobQueue:
         """The stop shortcut: cancel everything queued or running."""
         n = 0
         for j in self._jobs.values():
-            if j.state in (JobState.QUEUED, JobState.RUNNING):
+            if j.state in (JobState.QUEUED, JobState.RUNNING, JobState.PAUSED):
                 j._cancel.set()
                 n += 1
         return n
@@ -146,7 +147,7 @@ class JobQueue:
     def wait(self, job_id: int, timeout: float | None = None) -> Job:
         end = None if timeout is None else time.monotonic() + timeout
         job = self._jobs[job_id]
-        while job.state in (JobState.QUEUED, JobState.RUNNING):
+        while job.state in (JobState.QUEUED, JobState.RUNNING, JobState.PAUSED):
             if end is not None and time.monotonic() > end:
                 break
             time.sleep(0.01)

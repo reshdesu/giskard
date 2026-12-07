@@ -8,13 +8,14 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
 - **Last done (2026-12-07):** architecture approved; three spikes done (see SPEC "Spike results");
   first slice of the giskard service: local socket, job queue with a screen lock per desktop,
-  CLI client (`giskard service`, `submit`, `jobs`, `service-stop`), 12 tests on the fake backend.
+  CLI client (`giskard service`, `submit`, `jobs`, `service-stop`); screen jobs pause while the
+  person uses the computer (own input is ignored).
 - **Waiting on the person:** mockup sign-off (Theme, Type, EdgePanel, re-themed screens); a yes
   on the Error tab "!" badge; a yes before installing the login service (systemd user unit).
 - **Mockup feedback to apply first (2026-12-07):** Error tab keeps its arrow with a small amber "!"
   badge instead of turning fully amber (asked; waiting for a yes). Add a visible green status: Running
   keeps the green sweep plus a static green dot, and a short green "Done" tick after a run finishes.
-- **Next step:** own-input bookkeeping and the "user is back" pause, then the scheduler.
+- **Next step:** the scheduler (plain files), then the edge tab status mockups.
 - **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with
   `python3 design/build_theme.py`, then the `gen_*.py` scripts, and publish the boards to the
   mockups artifact as files under `project/`.
@@ -68,7 +69,8 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - [x] `giskard service`: JSON-RPC over a current-user-only socket (Unix 0600 / named pipe ACL)
 - [x] Job queue with a screen lock (one screen job per desktop) and parallel background jobs
 - [ ] Front doors as thin clients: CLI done (`giskard service | submit | jobs | service-stop`); MCP and UI later
-- [ ] Own-input bookkeeping and "user is back" pause (idle monitor + pointer check)
+- [x] Own-input bookkeeping and "user is back" pause (idle clock minus own input; pauses between steps)
+- [ ] Real pointer check from ScreenCast cursor metadata (with the recorder), and pausing inside a long wait step
 - [ ] Scheduler (cron-style times, stored as plain files)
 - [ ] Login start: systemd user unit / MSIX StartupTask, installed only after asking on first run
 - [ ] Linux hidden desktop as a job target, with its own home and config folders

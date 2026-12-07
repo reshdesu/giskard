@@ -13,7 +13,8 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .. import __version__
-from .jobs import Job, JobQueue
+from .jobs import Job, JobQueue, JobState
+from .presence import Presence, TrackedBackend, default_idle_source
 from .transport import authkey, endpoint
 
 
@@ -22,8 +23,11 @@ class Service:
     Linux, Windows backend on Windows); it is opened lazily on the first screen job and kept, so
     the user's screen-sharing approval is asked for once and shared by every front door."""
 
-    def __init__(self, backend: str = "auto", *, debug_dir: str | None = None):
+    def __init__(self, backend: str = "auto", *, debug_dir: str | None = None,
+                 presence: Presence | None = None):
         self.backend_name = backend
+        self.presence = presence if presence is not None else Presence(
+            None if backend == "fake" else default_idle_source())
         self.debug_dir = debug_dir
         self.queue = JobQueue()
         self.started = time.time()
@@ -49,7 +53,9 @@ class Service:
         with self._bot_lock:
             if self._bot is None:
                 from ..actions import Bot
-                self._bot = Bot.connect(self.backend_name, debug_dir=self.debug_dir)
+                from ..backends import open_backend
+                self._bot = Bot(TrackedBackend(open_backend(self.backend_name), self.presence),
+                                debug_dir=self.debug_dir)
             return self._bot
 
     def _register_builtin_kinds(self) -> None:
@@ -64,12 +70,26 @@ class Service:
             from ..script import Script
             script = Script.load(job.params["path"])
             bot = self.bot()
-            script.run(bot, log=job.log.append, check=job.check)
+            script.run(bot, log=job.log.append, check=lambda: self._step_gate(job))
             return {"steps": len(script.steps)}
 
         self.queue.register("sleep", sleep, screen=False)
         self.queue.register("screen-sleep", sleep, screen=True)
         self.queue.register("play", play, screen=True)
+
+    def _step_gate(self, job: Job) -> None:
+        """Before each screen step: stop if cancelled; wait while the person uses the computer."""
+        job.check()
+
+        def pause():
+            job.state = JobState.PAUSED
+            job.log.append("paused: you're using the computer")
+
+        def resume():
+            job.state = JobState.RUNNING
+            job.log.append("resumed")
+
+        self.presence.wait_until_away(check=job.check, on_pause=pause, on_resume=resume)
 
     def submit(self, kind: str, params: dict | None = None, desktop: str = "local") -> dict:
         return self.queue.submit(kind, params, desktop).info()
@@ -80,7 +100,9 @@ class Service:
                 "backend": self.backend_name, "screen_open": self._bot is not None,
                 "kinds": self.queue.kinds(),
                 "queued": sum(j.state.value == "queued" for j in jobs),
-                "running": sum(j.state.value == "running" for j in jobs)}
+                "running": sum(j.state.value == "running" for j in jobs),
+                "paused": sum(j.state.value == "paused" for j in jobs),
+                "person_active": self.presence.person_active()}
 
     # -- serving ------------------------------------------------------------------------------
     def serve(self, ready: threading.Event | None = None) -> None:

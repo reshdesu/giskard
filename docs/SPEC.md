@@ -83,6 +83,10 @@ https://claude.ai/artifact/6M9NRudvjpvvhuoXrBKbPq
   cancel between steps; a failing job is recorded and the queue keeps going.
 - The screen backend opens on the first screen job and stays open, so the screen-sharing
   approval is shared by every front door.
+- "Person is back" pause (`presence.py`): every input giskard sends is stamped; if the OS idle
+  clock (Mutter IdleMonitor / GetLastInputInfo) was reset more than 150 ms after giskard's last
+  input, the person did it. A screen job then shows **paused** before its next step and resumes
+  after 3 s of quiet. No idle source (hidden desktop) means nobody is there.
 
 ## Current code (library layer)
 
