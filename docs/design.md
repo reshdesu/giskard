@@ -128,6 +128,22 @@ Later: a point-and-label editor (draw a box on a screenshot, name it), and the l
 vision-model fallback described below.
 Playwright is a separate optional add-on for web pages, where DOM selectors beat pixels.
 
+## Both platforms, every feature
+
+Everything in this document ships on Ubuntu (GNOME Wayland) and Windows. How each feature is
+done, and how Windows is tested:
+
+| Feature | Linux | Windows | Windows testing |
+| --- | --- | --- | --- |
+| Capture and input | One portal session (RemoteDesktop + ScreenCast), restore token | mss (DXcam later) + SendInput, per-monitor DPI aware | Live in CI on `windows-latest` (already running) |
+| Edge panel and tab indicator | Qt under XWayland, override-redirect window | Same Qt code; topmost no-activate tool window, alpha-1 hover strip | CI: SendInput to the edge, screenshots of hidden/open; VM checklist per release |
+| Theme, type, high contrast | tokens.json; follows GNOME dark style and reduce-animations | Same tokens; follows Windows dark mode, contrast themes and animation setting | Screenshots of each theme in CI, compared with the mockups (fidelity score) |
+| Stop shortcut | GlobalShortcuts portal | RegisterHotKey | CI: send the hotkey during a run, assert it stops |
+| Local vision fallback | llama.cpp server (CUDA/Vulkan/CPU) | llama.cpp server (CUDA/Vulkan/CPU) | CI on CPU with the smallest model and a saved screenshot |
+| Offline mode | No network calls; offline model import | Same | CI job with networking disabled on both OSes |
+| MCP server | `giskard mcp` over stdio, portal session | Same over stdio | CI: MCP client runs screenshot/find/click against the live desktop |
+| Signed, clean packages | Flatpak and signed packages | Authenticode-signed MSI/MSIX, no one-file packer | CI: Defender + VirusTotal scan of release artifacts |
+
 ## Edge panel (the always-reachable UI)
 
 Instead of a floating window, giskard lives in a panel that hides at a screen edge. Hidden,

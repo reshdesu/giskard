@@ -17,6 +17,8 @@ Repo: https://github.com/reshdesu/giskard
   pleasant; never trade one for the other. Measure speed (show real timings), don't assume it.
 - **Never silent.** Screen capture and input on Linux only go through xdg-desktop-portal with
   the user's own yes/no. Never bypass it.
+- **Both OSes.** Every feature ships on Ubuntu (GNOME Wayland) and Windows, with a Windows test
+  plan (CI on `windows-latest` where possible). See the table in docs/design.md.
 - **Ask before system changes.** No apt installs, group changes, udev rules or services without
   the person's go-ahead.
 
