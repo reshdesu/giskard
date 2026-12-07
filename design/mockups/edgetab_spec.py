@@ -1,6 +1,6 @@
 """The one edge tab drawing. Every board (EdgeTab close-ups, EdgePanel, Theme) uses this function,
 so the tab looks the same everywhere: 16x46 (20x46 on hover), 4 px radius on the side facing the
-screen, 8x10 arrow, status as one corner badge: a 10 px circle with a 1.5 px ring, same size and spot for every state, sweep inside a filled
+screen, 8x10 arrow, status as one corner badge: a 10 px circle with no ring, same size and spot for every state, sweep inside a filled
 2 px border so the size never changes.
 
 ``c`` maps colour names (camelCase token names, plus ``shadow``, ``ink`` and ``edgeBorder``) to
@@ -52,15 +52,15 @@ def tab(c: dict, state: str, edge: str = "left") -> str:
         col = c["recording"] if state == "recording" else c["accent"]
         cls = ' class="pulse"' if state == "recording" else ""
         badge = (f'<span data-ui="edge-tab-badge"{cls} style="position:absolute;{x}:-5px;{y}:-5px;width:10px;height:10px;'
-                 f'border-radius:50%;background:{col};border:1.5px solid {c["surface2"]}"></span>')
+                 f'border-radius:50%;background:{col}"></span>')
     if state == "done":     # same 10 px badge as error, green with a tick; the arrow stays
         badge = (f'<span data-ui="edge-tab-badge" style="position:absolute;{x}:-5px;{y}:-5px;width:10px;height:10px;border-radius:50%;'
-                 f'background:{c["accent"]};border:1.5px solid {c["surface2"]};display:flex;align-items:center;justify-content:center">'
+                 f'background:{c["accent"]};display:flex;align-items:center;justify-content:center">'
                  f'<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="{BADGE_TICK}" fill="none" stroke="{c["onAccent"]}" '
                  f'stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>')
     if state == "error":
         badge = (f'<span data-ui="edge-tab-badge" style="position:absolute;{x}:-5px;{y}:-5px;width:10px;height:10px;border-radius:50%;'
-                 f'background:{c["warning"]};border:1.5px solid {c["surface2"]};display:flex;align-items:center;justify-content:center;'
+                 f'background:{c["warning"]};display:flex;align-items:center;justify-content:center;'
                  f'font-size:8px;line-height:1;font-weight:800;color:{c["ink"]}">!</span>')
     sweep = ' class="sweep"' if state in ("running", "open-running", "recording") else ""
     edge_col = c["recording"] if state == "recording" else c["accent"]
