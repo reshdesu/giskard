@@ -137,12 +137,16 @@ def cmd_play(args) -> int:
 
 
 def cmd_record(args) -> int:
-    from .record import LinuxRecorder
     out = Path(args.out)
     out_dir = out.parent if out.suffix in (".yaml", ".yml") else out
     path = out if out.suffix in (".yaml", ".yml") else out / "flow.yaml"
     with _bot(args) as bot:
-        rec = LinuxRecorder(bot.backend, out_dir, stop_combo=args.stop)
+        if sys.platform == "win32":
+            from .record_windows import WindowsRecorder
+            rec = WindowsRecorder(bot.backend, out_dir, stop_combo=args.stop)
+        else:
+            from .record import LinuxRecorder
+            rec = LinuxRecorder(bot.backend, out_dir, stop_combo=args.stop)
         script = rec.run()
     script.name = path.stem
     script.save(path)
@@ -344,7 +348,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("script")
     s.set_defaults(fn=cmd_play)
 
-    s = sub.add_parser("record", help="record clicks and keys into a YAML script (Linux)")
+    s = sub.add_parser("record", help="record clicks and keys into a YAML script")
     s.add_argument("out", help="script path (.yaml) or folder")
     s.add_argument("--stop", default="ctrl+alt+q", help="key combo that stops recording")
     s.set_defaults(fn=cmd_record)
