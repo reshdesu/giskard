@@ -65,5 +65,5 @@ def tab(c: dict, state: str, edge: str = "left") -> str:
     sweep = ' class="sweep"' if state in ("running", "open-running") else ""
     return (f'<div data-ui="edge-tab"{sweep} style="position:relative;width:{w}px;height:{h}px;box-sizing:border-box;'
             f'border-radius:{RADIUS[edge]};background:{c["surface2"]};border:1px solid {c["edgeBorder"]};box-shadow:{c["shadow"]};'
-            f'display:flex;align-items:center;justify-content:center;flex:none;--sweep:{c["indicator"]};--fill:{c["surface2"]}">'
+            f'display:flex;align-items:center;justify-content:center;flex:none;--sweep:{c["accent"]};--fill:{c["surface2"]}">'
             f'{inner}{badge}</div>')
