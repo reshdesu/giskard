@@ -54,3 +54,4 @@ Short log of decisions and why. Newest last. Details live in [SPEC.md](SPEC.md).
 | 2026-12-07 | Edge tab hover changes colour only, no growth | Same size in every state; tab one shade stronger, chevron darker |
 | 2026-12-07 | Edge tab state look signed off | Sweep in state colour for Running/Recording/Error, ringless 10 px badges, Done still with tick, hover colour-only |
 | 2026-12-07 | Recording dot pulse is scale-only, no fade | Fade washed out the red; dot stays solid |
+| 2026-12-07 | Recording dot: grow only (option A), not breathe or camera blink | Always reads as on; blink too distracting at the edge for minutes |
