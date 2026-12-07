@@ -144,6 +144,13 @@ def main():
            "radius": {"sm": 6, "md": 8, "lg": 12, "tab": 6}, "space": [4, 8, 12, 16, 24, 32],
            "motion": {"panel-slide-ms": 200, "panel-hide-delay-ms": 350, "easing": "cubic-bezier(0.33, 1, 0.68, 1)",
                       "respect": "GNOME enable-animations / Windows client-area animation: off means no slide, no sweep"},
+           # Raised things (edge tab, edge panel) use a soft slate shadow, not an outline.
+           # High-contrast themes keep a solid outline instead, since shadows are too faint there.
+           "elevation": {
+               "light": "0 1px 2px rgba(30,37,45,0.20), 0 4px 12px rgba(30,37,45,0.16)",
+               "dark": "0 1px 2px rgba(8,11,15,0.60), 0 4px 14px rgba(8,11,15,0.50)",
+               "light-hc": "none; use 1px border-strong outline",
+               "dark-hc": "none; use 1px border-strong outline"},
            "checks": {}, "simulated": {}}
     ok = True
     for name, t in THEMES.items():
