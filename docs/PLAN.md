@@ -57,8 +57,12 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
 - [x] Architecture diagram covering every use case in SPEC, both OSes, offline:
       https://claude.ai/artifact/FQ4yLY17Sw1J3W2DcTedy3 (source `docs/architecture/index.html`)
-- [ ] Person reviews and approves it; record the outcome in DECISIONS
-- [ ] Update SPEC architecture sections and re-order the phases below to match
+- [x] Person approved it (2026-12-07); recorded in DECISIONS with the antivirus changes
+- [x] SPEC has the target architecture
+- [ ] Spike: idle and input detection on GNOME Wayland and Windows
+- [ ] Spike: a background service process reuses the saved screen grant
+- [ ] Spike: hidden desktop on Linux (nested headless GNOME with its own portal)
+- [ ] Re-order the phases below around the service
 
 ## Phase 2: core gaps (both OSes)
 

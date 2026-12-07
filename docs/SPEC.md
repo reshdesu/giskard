@@ -8,11 +8,6 @@ Giskard is an AutoHotkey-like desktop automation tool that can **see** the scree
 it: find a button by its picture or its text, click it, wait for a window, close a popup, type.
 It is for GUI work that a command line can't reach.
 
-> **Architecture is being rethought (2026-12-07).** The use cases below (deck builder, background
-> and scheduled jobs, hidden virtual desktop, app packs, testing, MCP, vision fallback, offline)
-> go well beyond the first design. Before building further, an architecture diagram goes to the
-> person for review; sections on architecture below describe the current code and may change.
-
 ## Goals
 
 1. Scripts that are readable and editable: a Python API first, and a small YAML step format
@@ -33,7 +28,41 @@ Non-goals for v1: giskard itself being an LLM agent (agents drive giskard throug
 Stack (decided 2026-12-06): Python core, **PySide6 (Qt)** UI built from the approved mockups,
 OpenCV 5.x. Rust only as an optional escape hatch for the Linux PipeWire piece.
 
-## Architecture
+## Target architecture (approved 2026-12-07)
+
+Diagram and the 8 decisions: https://claude.ai/artifact/FQ4yLY17Sw1J3W2DcTedy3 (source
+`docs/architecture/index.html`). Antivirus review that shaped it:
+https://claude.ai/artifact/6M9NRudvjpvvhuoXrBKbPq
+
+- **One giskard service per user owns the screen.** The edge panel, CLI, MCP server, hotkeys, CI
+  and the scheduler are front doors that send jobs over one local socket (JSON-RPC). The socket is
+  the current user's only: a Unix socket with mode 0600, a named pipe with a current-user ACL.
+  Only the service opens the portal session, so the user approves once and every front door
+  shares the grant. Closing the UI doesn't stop jobs.
+- **Starts at login, after asking on first run.** Linux: a systemd user service. Windows: the MSIX
+  StartupTask (declared, visible in Settings and Task Manager), never a Run key.
+- **Job queue and scheduler.** Screen jobs run one at a time per desktop (screen lock); deck
+  builds, reports and OCR on saved shots run in parallel.
+- **Where screen jobs run.** On the user's desktop when they're idle or away, pausing the moment
+  they touch the mouse or keyboard, or right away when asked. Linux may add a hidden desktop (a
+  nested headless GNOME session) if the spike proves it. Windows has no hidden desktop (that's the
+  hVNC pattern antivirus hunts); a VM or Windows Sandbox the user sets up is the alternative.
+- **Runner, targeting, library, outputs** as in the diagram: image match, then OCR, then the
+  optional local vision model; scripts, app packs, layouts and templates as plain files; the deck
+  builder (python-pptx) and test reports.
+- **Guards.** Consent through the portal, stop shortcut always wins, offline unless opted in, MCP
+  off by default and local only. Hotkeys via the GlobalShortcuts portal / RegisterHotKey; low-level
+  keyboard hooks and evdev reads only while visibly recording. Python scripts and app packs from
+  other people are untrusted until the user allows them; YAML packs by default; no double-click
+  auto-run. Normal user only: no admin, no injection into other processes, no self-updater.
+- **Windows specifics from the antivirus review.** Windows.Graphics.Capture for capture (not GDI
+  BitBlt), Windows.Media.Ocr for OCR (Tesseract stays on Linux), llama.cpp bound to 127.0.0.1 and
+  downloaded only when used.
+
+## Current code (library layer)
+
+The library below is what exists today; the service wraps it.
+
 
 ```
  scripts / CLI / recorder
