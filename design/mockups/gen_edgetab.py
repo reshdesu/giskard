@@ -39,7 +39,8 @@ def cell(theme, key, label, desc):
 <div style="position:absolute;left:0;top:0;bottom:0;width:2px;background:{t["borderStrong"]};opacity:.5"></div>
 <div style="height:46px;display:flex;align-items:center">{big}</div>
 <div style="position:absolute;right:14px;bottom:12px;display:flex;align-items:center;gap:6px;font-size:11px;color:{t["text2"]}"><span>1x</span>
-<div style="position:relative;width:44px;height:60px;border-left:2px solid {t["borderStrong"]};display:flex;align-items:center">{tab(t, theme, key)}</div></div>
+<div data-ui="edge-tab-1x" style="position:relative;width:70px;height:55px;box-sizing:border-box;border-radius:2px;background:{t["bg"]};border:1px solid {t["border"]};overflow:hidden;display:flex;align-items:center">
+<div style="position:absolute;left:0;top:0;bottom:0;width:1px;background:{t["borderStrong"]};opacity:.5"></div>{tab(t, theme, key)}</div></div>
 </div>
 <div style="font-size:14px;font-weight:600;color:{t["text"]}">{label}</div>
 <div style="font-size:12px;color:{t["text2"]};line-height:1.4">{desc}</div></div>'''
