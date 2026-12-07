@@ -189,8 +189,11 @@ release (two monitors with different scaling, taskbar on each side, reduced anim
 
 `design/tokens.json` is the single source of colours, type, spacing and motion, for the code
 and for the fidelity score; `design/build_theme.py` generates and checks it. One palette for
-everyone, from the logo green (#468C4E, logo only) with calm greens and greys, in four
-variants: light, dark, high-contrast light and high-contrast dark. Every text pair passes WCAG
+everyone, from the logo green (#468C4E, logo only) on pearl and slate. No pure white or black
+anywhere: light themes sit on pearl (#F7F5F0 surface, #EEECE5 page), dark themes on dark slate
+(#1E242C surface, #161B22 page), text is slate ink (#1E252D) or pearl (#ECE9E1), and even the
+high-contrast themes use #FAF9F5 and #10151B. Status text has its own `*-text` tokens that
+pass AA on the surface and on their soft tint. Four variants: light, dark, high-contrast light and high-contrast dark. Every text pair passes WCAG
 AA. Status colours (success, warning, error, info, recording) are icon and badge fills that
 step in lightness, checked under simulated protanopia, deuteranopia, tritanopia and
 achromatopsia, and state is never shown by colour alone: each status has its own icon and

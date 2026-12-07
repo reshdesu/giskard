@@ -7,7 +7,7 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 ## Now
 
 - **Last done (2026-12-07):** edge panel spike on odin, theme tokens, Theme/Type/EdgePanel
-  boards, Inter on every board, spec covers both OSes, Windows CI smoke test for the panel.
+  boards, Inter on every board, spec covers both OSes, Windows CI smoke test for the panel, pearl and slate theme on every board.
 - **Waiting on the person:** mockup sign-off (Theme, Type and EdgePanel boards are new).
 - **Next step:** Phase 2, recorder without grabbing, then the stop shortcut, while the
   mockups are reviewed.
@@ -43,6 +43,7 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
       drag to any edge or monitor, snap, remember, 4 ms frames on a 180 Hz screen
 - [x] Theme tokens with WCAG and colour-blind checks (`design/tokens.json`)
 - [x] Theme, Type and EdgePanel mockup boards; Inter everywhere
+- [x] Pearl and slate neutrals (no pure white or black); every board moved onto the tokens
 
 ## Phase 2: core gaps (both OSes)
 
