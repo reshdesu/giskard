@@ -27,7 +27,7 @@ STATES = [
     ("open", "Open", "Arrow flips to point back at the edge: click it to close."),
     ("running", "Running", "Green light sweeps around the tab, plus a steady green dot."),
     ("done", "Done", "Arrow stays; green tick badge on the corner for 3 s after a run ends."),
-    ("recording", "Recording", "Arrow stays; red dot pulses gently in the corner."),
+    ("recording", "Recording", "Arrow stays; the tab edge and red dot pulse together, so it reads as live."),
     ("error", "Needs a look", "Arrow stays; small amber \"!\" badge until you open the panel."),
 ]
 

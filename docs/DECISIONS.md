@@ -47,3 +47,4 @@ Short log of decisions and why. Newest last. Details live in [SPEC.md](SPEC.md).
 | 2026-12-07 | Done is a green tick badge on the corner; the arrow never changes | Person: keep the arrow, put every status in the badge spot |
 | 2026-12-07 | Every edge tab badge is one 10 px circle in one spot; only colour and symbol change | Person asked if the circles were the same shape |
 | 2026-12-07 | Running keeps the sweep plus a steady green dot; only Recording pulses | Distinct motion per state (helps colour-blind users); person likes the sweep |
+| 2026-12-07 | Recording tab edge pulses red with its dot | Matches Running (green sweep): each live state animates the whole tab edge in its own colour; Done and Error stay still |

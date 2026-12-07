@@ -21,8 +21,10 @@ SWEEP_CSS = """@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
 @keyframes spin{to{--a:360deg}}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.7}}
 .pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes edgepulse{0%,100%{opacity:1}50%{opacity:.2}}
+.edgepulse::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:2px solid var(--sweep);pointer-events:none;animation:edgepulse 1.6s ease-in-out infinite}
 .sweep{border-color:transparent !important;background:linear-gradient(var(--fill),var(--fill)) padding-box,conic-gradient(from var(--a),var(--fill) 0 65%,var(--sweep) 85%,var(--fill) 100%) border-box !important;border-width:2px !important;animation:spin 2s linear infinite}
-@media (prefers-reduced-motion: reduce){.sweep{animation:none;background:linear-gradient(var(--fill),var(--fill)) padding-box,linear-gradient(var(--sweep),var(--sweep)) border-box !important}.pulse{animation:none}}
+@media (prefers-reduced-motion: reduce){.sweep{animation:none;background:linear-gradient(var(--fill),var(--fill)) padding-box,linear-gradient(var(--sweep),var(--sweep)) border-box !important}.pulse{animation:none}.edgepulse::after{animation:none}}
 """
 
 
@@ -62,8 +64,9 @@ def tab(c: dict, state: str, edge: str = "left") -> str:
         badge = (f'<span data-ui="edge-tab-badge" style="position:absolute;{x}:-5px;{y}:-5px;width:10px;height:10px;border-radius:50%;'
                  f'background:{c["warning"]};border:1.5px solid {c["surface2"]};display:flex;align-items:center;justify-content:center;'
                  f'font-size:8px;line-height:1;font-weight:800;color:{c["ink"]}">!</span>')
-    sweep = ' class="sweep"' if state in ("running", "open-running") else ""
+    sweep = ' class="sweep"' if state in ("running", "open-running") else ' class="edgepulse"' if state == "recording" else ""
+    edge_col = c["recording"] if state == "recording" else c["accent"]
     return (f'<div data-ui="edge-tab"{sweep} style="position:relative;width:{w}px;height:{h}px;box-sizing:border-box;'
             f'border-radius:{RADIUS[edge]};background:{c["surface2"]};border:1px solid {c["edgeBorder"]};box-shadow:{c["shadow"]};'
-            f'display:flex;align-items:center;justify-content:center;flex:none;--sweep:{c["accent"]};--fill:{c["surface2"]}">'
+            f'display:flex;align-items:center;justify-content:center;flex:none;--sweep:{edge_col};--fill:{c["surface2"]}">'
             f'{inner}{badge}</div>')
