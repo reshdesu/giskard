@@ -92,14 +92,90 @@ def sheet(theme, title):
 <div style="display:grid;grid-template-columns:172px repeat(4,58px) 84px;column-gap:10px;align-items:center">
 <div></div>{head}<div style="font-size:11px;color:{t["text2"]};text-align:center">16 px at 3x</div>{rows}</div></section>'''
 
+
+# ---- Placement comparison: side (current), corner badge, speech bubble, each in a square slot ----
+SYM_BOX = {  # approx centre and size of each symbol in owl units, for fitting it into a badge or bubble
+    "paused": (126, 31, 30), "permission": (127, 33, 46), "recording": (126.4, 30.4, 28),
+    "done": (126, 30.5, 28), "error": (125.5, 31, 58)}
+
+def body_markup(state, theme, u, full, mid, extra_cut=""):
+    t = TH[theme]
+    colour = {"running": t["successText"], "error": t["warningText"]}.get(state, t["text2"])
+    cuts = (FACE.format(w=max(1.75, 0.75 * u)) if full else "") + ES.OWL_CUTS + extra_cut
+    return (f'<mask id="{mid}" maskUnits="userSpaceOnUse" x="-20" y="-20" width="180" height="170">'
+            f'<path d="{ES.OWL_BODY}" fill="white" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>{cuts}</mask>'
+            f'<rect x="-20" y="-20" width="180" height="170" fill="{colour}" mask="url(#{mid})"/>')
+
+def fitted_symbol(state, theme, u, cx, cy, d):
+    x0, y0, h = SYM_BOX[state]
+    sc = d / h
+    return f'<g transform="translate({cx} {cy}) scale({sc:.3f}) translate({-x0} {-y0})">{symbol(state, TH[theme], u / sc)}</g>'
+
+SQ = (12, 11.5, 104, 104)   # square slot around the owl body, in owl units
+
+def box(inner, size, theme):
+    return (f'<div style="width:{size}px;height:{size}px;background:{TH[theme]["surface2"]};border-radius:2px;'
+            f'display:flex;align-items:center;justify-content:center">{inner}</div>')
+
+def slot(svg_inner, size, theme):
+    return box(f'<svg width="{size}" height="{size}" viewBox="{" ".join(map(str, SQ))}" style="display:block">{svg_inner}</svg>', size, theme)
+
+def place_side(state, theme, size):
+    svg = owl(state, theme, size)
+    w = float(re.search(r'width="([\d.]+)"', svg).group(1)); h = size * size / w
+    svg = re.sub(r'width="[\d.]+" height="\d+"', f'width="{size}" height="{h:.2f}"', svg, count=1)
+    return box(svg, size, theme)
+
+def place_corner(state, theme, size):
+    u = SQ[3] / size
+    cx, cy, r = 101, 26, 18
+    knock = f'<circle cx="{cx}" cy="{cy}" r="{r + u}" fill="black"/>'
+    inner = body_markup(state, theme, u, size >= 48, f"pc-{theme}-{state}-{size}", knock) + fitted_symbol(state, theme, u, cx, cy, 2 * r - 2)
+    return slot(inner, size, theme)
+
+def place_bubble(state, theme, size):
+    t = TH[theme]
+    u = SQ[3] / size
+    s = 0.64
+    owl_g = f'<g transform="translate({14 - 19 * s:.2f} {115.5 - 114 * s:.2f}) scale({s})">{body_markup(state, theme, u / s, size >= 48, f"pb-{theme}-{state}-{size}")}</g>'
+    bub = (f'<path d="M78 13 H106 Q114 13 114 21 V43 Q114 51 106 51 H88 L74 61 L80 51 H78 Q70 51 70 43 V21 Q70 13 78 13 Z" '
+           f'fill="none" stroke="{t["text2"]}" stroke-width="{1.0 * u}" stroke-linejoin="round"/>')
+    return slot(owl_g + bub + fitted_symbol(state, theme, u, 92, 32, 26), size, theme)
+
+CMP_STATES = [("paused", "Paused"), ("recording", "Recording"), ("done", "Done"), ("error", "Needs a look")]
+PLACES = [("Side (now)", "Owl shrinks to fit the symbol beside it", place_side),
+          ("Corner badge", "Symbol sits on the ear, 1 px cut-out; owl stays big", place_corner),
+          ("Speech bubble", "Owl \"says\" the state; bubble lines get thin when small", place_bubble)]
+
+def compare(theme, title):
+    t = TH[theme]
+    head = "".join(f'<div style="grid-column:span 4;font-size:12px;font-weight:600;text-align:center;border-bottom:1px solid {t["border"]};padding-bottom:4px">{lab}</div>' for _, lab in CMP_STATES)
+    sizes = "".join(f'<div style="font-size:10px;color:{t["text2"]};text-align:center">{s}</div>' for _ in CMP_STATES for s in SIZES)
+    rows = ""
+    for name, note, fn in PLACES:
+        rows += (f'<div style="display:flex;flex-direction:column;justify-content:center;height:60px"><div style="font-size:14px;font-weight:600">{name}</div>'
+                 f'<div style="font-size:11px;color:{t["text2"]};line-height:1.3">{note}</div></div>')
+        for key, _ in CMP_STATES:
+            for sz in SIZES:
+                rows += f'<div data-ui="place-{key}-{sz}" style="display:flex;align-items:center;justify-content:center;height:60px">{fn(key, theme, sz)}</div>'
+    return (f'<section style="background:{t["surface"]};color:{t["text"]};padding:16px 22px;border-radius:8px;display:flex;flex-direction:column;gap:8px">'
+            f'<h2 style="font-size:17px;font-weight:600">{title}</h2>'
+            f'<div style="display:grid;grid-template-columns:200px repeat(16,54px);column-gap:8px;row-gap:2px;align-items:center">'
+            f'<div></div>{head}<div></div>{sizes}{rows}</div></section>')
+
+CMP_INTRO = ('<div><h1 style="font-size:20px;font-weight:600;color:{c}">Where should the symbol go? Side, corner badge or speech bubble</h1>'
+             '<p style="margin:6px 0 0;font-size:14px;color:{c2};max-width:1000px;line-height:1.45">Each icon sits in a square slot (the shaded box), '
+             'the shape tray and notification icons get. Compare how big the owl stays and how well the symbol reads from 16 to 48 px.</p></div>')
+
 L = TH["light"]
 body = f'''<div class="gk" style="width:1280px;box-sizing:border-box;padding:24px;background:{L["bg"]};display:flex;flex-direction:column;gap:20px">
 <div><h1 style="font-size:22px;font-weight:600;color:{L["text"]}">Owl states: one icon family for every state display</h1>
 <p style="margin:6px 0 0;font-size:14px;color:{L["text2"]};max-width:1000px;line-height:1.45">The same owl everywhere (tray, notifications, edge tab, empty and Failure screens). A state changes it in only two ways:
 the owl's colour (green while running, amber when something needs a look) or one symbol by its right ear. Full face at 48 px, simplified below.
 Every state also has its own shape and its own word, so colour is never the only signal. Where the brand shows (app icon, About), Idle uses the full-colour logo.</p></div>
-<div style="display:flex;gap:20px">{sheet("dark", "Dark")}{sheet("light", "Light")}</div></div>'''
+<div style="display:flex;gap:20px">{sheet("dark", "Dark")}{sheet("light", "Light")}</div>
+{CMP_INTRO.format(c=L["text"], c2=L["text2"])}{compare("dark", "Dark")}{compare("light", "Light")}</div>'''
 
-html = page("giskard owl states", body, props='{"$preview":{"width":1280,"height":760}}')
+html = page("giskard owl states", body, props='{"$preview":{"width":1280,"height":1420}}')
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "OwlStates.dc.html"), "w").write(html)
 print("ok", len(html))

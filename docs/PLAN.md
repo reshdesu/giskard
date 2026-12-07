@@ -20,9 +20,18 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
   Owl turns green while running; one 1 px outline for all states. Signed off 2026-12-07.
   To check once built: REC corners on a real screen at 100%/200%.
 - **Owl states (2026-12-07):** one icon family for every state display, written up in SPEC
-  "Owl states". Next: an Owl states board in the mockups (48/32/24/16 px, Dark and Light) for review.
+  "Owl states" (Idle, Running, Paused, Waiting for permission, Recording, Done, Needs a look,
+  Offline = sleeping owl). Board: OwlStates (`design/mockups/gen_owlstates.py`), posted for review.
+  Its lower half compares where the symbol goes (side as now, corner badge, speech bubble).
+  My recommendation there: corner badge below 48 px, speech bubble at 48 px and up. Waiting on the person's pick.
+- **Handoff (2026-12-07, paused at usage limit):** all work committed and pushed; boards published.
+  Open, waiting on the person: pick a symbol placement (OwlStates board); review the Owl states
+  board; yes for the login service; yes for `libpipewire-0.3-dev`; screen-sharing re-prompt on
+  odin (GNOME asked again; check the saved restore token, `giskard forget` resets it).
+  Once a placement is picked: update SPEC "Owl states" and DECISIONS, then make tray SVGs in
+  `assets/` from the board.
 - **Next step:** Linux recorder (after the PipeWire dev package yes), login start (after a yes),
-  Linux hidden desktop as a job target. Edge tab states board is posted for review (EdgeTab).
+  Linux hidden desktop as a job target.
 - **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with
   `python3 design/build_theme.py`, then the `gen_*.py` scripts, and publish the boards to the
   mockups artifact as files under `project/`.
