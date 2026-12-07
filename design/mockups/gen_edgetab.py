@@ -48,12 +48,12 @@ def cell(theme, key, label, desc):
 def idea():
     def panel(theme, title):
         t = TH[theme]
-        cells = cell(theme, "error", "Current", "Amber sweep and \"!\".") + cell(theme, "error-owl", "Surprised owl", "Amber sweep; the owl goes amber with wide eyes and an open beak.")
+        cells = cell(theme, "error", "Current", "Amber sweep and \"!\".") + cell(theme, "error-owl", "Owl with !", "Amber sweep; the owl goes amber with a \"!\" cut out of it.")
         return f'''<div style="background:{t["surface"]};color:{t["text"]};padding:14px 12px;border-radius:8px;display:flex;flex-direction:column;gap:12px">
 <h3 style="font-size:14px;font-weight:600">{title}</h3><div style="display:flex;gap:12px">{cells}</div></div>'''
     L = TH["light"]
     return f'''<section data-ui="idea-surprised-owl" style="display:flex;flex-direction:column;gap:10px">
-<h2 style="font-size:17px;font-weight:600;color:{L["text"]}">Idea: a surprised owl for Needs a look (not decided)</h2>
+<h2 style="font-size:17px;font-weight:600;color:{L["text"]}">Idea: the owl with a \"!\" for Needs a look (not decided)</h2>
 <div style="display:flex;gap:16px">{panel("dark", "Dark")}{panel("light", "Light")}</div></section>'''
 
 def sheet(theme, title):
