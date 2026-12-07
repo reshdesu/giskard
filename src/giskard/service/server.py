@@ -24,7 +24,7 @@ class Service:
     the user's screen-sharing approval is asked for once and shared by every front door."""
 
     def __init__(self, backend: str = "auto", *, debug_dir: str | None = None,
-                 presence: Presence | None = None):
+                 presence: Presence | None = None, schedules: bool = True):
         self.backend_name = backend
         self.presence = presence if presence is not None else Presence(
             None if backend == "fake" else default_idle_source())
@@ -47,6 +47,10 @@ class Service:
             "shutdown": self.shutdown,
         }
         self._register_builtin_kinds()
+        from .schedule import Scheduler
+        self.scheduler = Scheduler(lambda kind, params, desktop: self.queue.submit(kind, params, desktop))
+        self._schedules_on = schedules
+        self._methods["schedules"] = self.scheduler.info
 
     # -- jobs ---------------------------------------------------------------------------------
     def bot(self):
@@ -122,6 +126,8 @@ class Service:
                 os.umask(old)
         if family == "AF_UNIX":
             os.chmod(address, 0o600)
+        if self._schedules_on:
+            self.scheduler.start()
         if ready:
             ready.set()
         try:
@@ -158,6 +164,7 @@ class Service:
 
     def shutdown(self) -> str:
         self._stop.set()
+        self.scheduler.stop()
         self.queue.shutdown()
         # unblock accept() by connecting once
         threading.Thread(target=self._poke, daemon=True).start()

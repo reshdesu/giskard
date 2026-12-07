@@ -19,6 +19,7 @@ def runtime(monkeypatch):
     d = tempfile.mkdtemp(prefix="gsk")              # short path: Unix socket paths max ~107 chars
     monkeypatch.setenv("GISKARD_RUNTIME_DIR", d)
     monkeypatch.setenv("GISKARD_PIPE_TAG", "-" + uuid.uuid4().hex[:8])
+    monkeypatch.setenv("GISKARD_SCHEDULES_DIR", os.path.join(d, "schedules"))
     yield d
     shutil.rmtree(d, ignore_errors=True)
 

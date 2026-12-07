@@ -87,6 +87,11 @@ https://claude.ai/artifact/6M9NRudvjpvvhuoXrBKbPq
   clock (Mutter IdleMonitor / GetLastInputInfo) was reset more than 150 ms after giskard's last
   input, the person did it. A screen job then shows **paused** before its next step and resumes
   after 3 s of quiet. No idle source (hidden desktop) means nobody is there.
+- Scheduler (`schedule.py`): one YAML file per schedule in `~/.config/giskard/schedules/`
+  (Windows `%APPDATA%\giskard\schedules`): `job`, `params`, then `at: "08:30"` (or a list) with
+  optional `days: [mon, ...]`, or `every: 30m`. The service re-reads the folder every 10 s, so
+  editing a file is enough. Runs missed while the computer was off are not replayed; broken
+  files are listed by `giskard schedules` with the reason.
 
 ## Current code (library layer)
 

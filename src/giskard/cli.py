@@ -272,6 +272,34 @@ def cmd_jobs(args) -> int:
     return 0
 
 
+def cmd_schedules(args) -> int:
+    """List scheduled jobs and when they run next (from the service, or the files if it's off)."""
+    from .service import ServiceNotRunning
+    try:
+        with _client() as c:
+            info = c.call("schedules")
+    except ServiceNotRunning:
+        from datetime import datetime
+
+        from .service.schedule import load_all, schedules_dir
+        good, bad = load_all()
+        now = datetime.now()
+        info = {"folder": str(schedules_dir()), "errors": bad,
+                "schedules": [{"name": s.name, "job": s.job, "enabled": s.enabled, "last": None,
+                               "next": s.next_run(now).isoformat(timespec="seconds") if s.enabled else None}
+                              for s in good]}
+        print("(the service is not running; nothing will start until it is)")
+    print(f"folder: {info['folder']}")
+    for s in info["schedules"]:
+        when = s["next"] or ("off" if not s["enabled"] else "planning")
+        print(f"  {s['name']:<24} {s['job']:<10} next {when}")
+    for f, e in info["errors"].items():
+        print(f"  {f}: {e}")
+    if not info["schedules"] and not info["errors"]:
+        print("  no schedules")
+    return 0
+
+
 def cmd_service_stop(args) -> int:
     from .service import ServiceNotRunning
     try:
@@ -339,6 +367,9 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--desktop", default="local", help="which desktop runs screen jobs")
     s.add_argument("--wait", action="store_true", help="wait for the job and print its log")
     s.set_defaults(fn=cmd_submit)
+
+    s = sub.add_parser("schedules", help="list scheduled jobs and their next run")
+    s.set_defaults(fn=cmd_schedules)
 
     s = sub.add_parser("jobs", help="list jobs on the giskard service")
     s.add_argument("--cancel", type=int, metavar="ID")

@@ -90,6 +90,7 @@ def test_play_job_pauses_while_the_person_is_active(tmp_path, monkeypatch):
     import uuid
     monkeypatch.setenv("GISKARD_RUNTIME_DIR", tempfile.mkdtemp(prefix="gsk"))
     monkeypatch.setenv("GISKARD_PIPE_TAG", "-" + uuid.uuid4().hex[:8])
+    monkeypatch.setenv("GISKARD_SCHEDULES_DIR", str(tmp_path / "schedules"))
     active = [True]
     pres = Presence(None)
     pres.person_active = lambda: active[0]

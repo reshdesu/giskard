@@ -9,13 +9,13 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - **Last done (2026-12-07):** architecture approved; three spikes done (see SPEC "Spike results");
   first slice of the giskard service: local socket, job queue with a screen lock per desktop,
   CLI client (`giskard service`, `submit`, `jobs`, `service-stop`); screen jobs pause while the
-  person uses the computer (own input is ignored).
+  person uses the computer (own input is ignored); scheduler reads one YAML file per schedule.
 - **Waiting on the person:** mockup sign-off (Theme, Type, EdgePanel, re-themed screens); a yes
   on the Error tab "!" badge; a yes before installing the login service (systemd user unit).
 - **Mockup feedback to apply first (2026-12-07):** Error tab keeps its arrow with a small amber "!"
   badge instead of turning fully amber (asked; waiting for a yes). Add a visible green status: Running
   keeps the green sweep plus a static green dot, and a short green "Done" tick after a run finishes.
-- **Next step:** the scheduler (plain files), then the edge tab status mockups.
+- **Next step:** edge tab status mockups (for review), then the recorder without grabbing.
 - **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with
   `python3 design/build_theme.py`, then the `gen_*.py` scripts, and publish the boards to the
   mockups artifact as files under `project/`.
@@ -71,7 +71,7 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - [ ] Front doors as thin clients: CLI done (`giskard service | submit | jobs | service-stop`); MCP and UI later
 - [x] Own-input bookkeeping and "user is back" pause (idle clock minus own input; pauses between steps)
 - [ ] Real pointer check from ScreenCast cursor metadata (with the recorder), and pausing inside a long wait step
-- [ ] Scheduler (cron-style times, stored as plain files)
+- [x] Scheduler: one YAML file per schedule (`at` + `days`, or `every`), `giskard schedules`
 - [ ] Login start: systemd user unit / MSIX StartupTask, installed only after asking on first run
 - [ ] Linux hidden desktop as a job target, with its own home and config folders
 
