@@ -35,4 +35,4 @@ Short log of decisions and why. Newest last. Details live in [SPEC.md](SPEC.md).
 | 2026-12-07 | Rethink the architecture for these use cases; diagram for the person's review before building further | Person's request |
 | 2026-12-07 | Architecture approved: one per-user giskard service owns the screen; front doors (panel, CLI, MCP, hotkeys, CI, scheduler) talk to it over a current-user-only socket; all 8 recommendations on the architecture page | Person: "accept the build giskard" |
 | 2026-12-07 | From the antivirus review: MSIX StartupTask (not a Run key), no Windows hidden desktop (user VM instead), keyboard hooks only while recording, shared scripts and packs need a one-time allow, WGC capture, Windows OCR | Patterns EDR flags; keeps giskard from looking like malware |
-| 2026-12-07 | No macOS for now | Rule stays Ubuntu and Windows; question to the person still open |
+| 2026-12-07 | No macOS: Ubuntu and Windows only | Person decided to skip it |

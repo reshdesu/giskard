@@ -59,6 +59,14 @@ https://claude.ai/artifact/6M9NRudvjpvvhuoXrBKbPq
   BitBlt), Windows.Media.Ocr for OCR (Tesseract stays on Linux), llama.cpp bound to 127.0.0.1 and
   downloaded only when used.
 
+### Spike results (2026-12-07, odin and windows-latest)
+
+| Question | Result | What the design does |
+| --- | --- | --- |
+| Does giskard's own input count as "user activity"? | Yes on both. GNOME's idle time (Mutter IdleMonitor) went from 3.7 s to 0.13 s after one portal move; Windows' GetLastInputInfo from 1.6 s to 0.09 s after SendInput. | The runner records every input it sends. Activity within ~150 ms of our own input is ours; anything else, or the pointer not where we left it (cursor metadata / GetCursorPos), is the user, and the job pauses. |
+| Can a background process reuse the saved grant? | Yes: a detached process (no terminal) connected in 385 ms with no dialog and both screens. | The portal ties a grant to the caller's app id (taken from its systemd unit / cgroup). The service runs as its own app id (`io.github.reshdesu.giskard`, also fixing "An app" in the dialog), so the first service start asks once, then reuses its own grant. |
+| Hidden desktop on Linux? | Works. A nested `gnome-shell --headless --virtual-monitor 1920x1080` on its own D-Bus session came up in seconds; Mutter's own RemoteDesktop + ScreenCast API gave a session in 46 ms, 1920x1080 frames, and clicks and typing landed in an app. No portal dialog, because giskard owns that whole session. | Use it for scheduled jobs on Linux, but give it its **own home and config folders**: in the spike the app restored the user's own open documents and typing changed one (caught and restored, nothing saved to disk). Apps in the hidden desktop only see files the job is given. |
+
 ## Current code (library layer)
 
 The library below is what exists today; the service wraps it.

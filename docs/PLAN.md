@@ -59,12 +59,22 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
       https://claude.ai/artifact/FQ4yLY17Sw1J3W2DcTedy3 (source `docs/architecture/index.html`)
 - [x] Person approved it (2026-12-07); recorded in DECISIONS with the antivirus changes
 - [x] SPEC has the target architecture
-- [ ] Spike: idle and input detection on GNOME Wayland and Windows
-- [ ] Spike: a background service process reuses the saved screen grant
-- [ ] Spike: hidden desktop on Linux (nested headless GNOME with its own portal)
-- [ ] Re-order the phases below around the service
+- [x] Spike: idle and input detection (own input counts as activity on both; see SPEC)
+- [x] Spike: a background process reuses the grant (grant is per app id)
+- [x] Spike: hidden desktop on Linux works via Mutter's API; needs its own home folder
+- [x] Re-order the phases below around the service
 
-## Phase 2: core gaps (both OSes)
+## Phase 2: the giskard service (both OSes)
+
+- [ ] `giskard service`: JSON-RPC over a current-user-only socket (Unix 0600 / named pipe ACL)
+- [ ] Job queue with a screen lock (one screen job per desktop) and parallel background jobs
+- [ ] Front doors as thin clients: CLI first (`giskard jobs`, `run --via-service`), MCP and UI later
+- [ ] Own-input bookkeeping and "user is back" pause (idle monitor + pointer check)
+- [ ] Scheduler (cron-style times, stored as plain files)
+- [ ] Login start: systemd user unit / MSIX StartupTask, installed only after asking on first run
+- [ ] Linux hidden desktop as a job target, with its own home and config folders
+
+## Phase 2b: core gaps (both OSes)
 
 - [x] Windows CI: edge panel opens and hides (green on windows-latest, 3.12 and 3.13)
 - [ ] Recorder without grabbing: evdev events + ScreenCast cursor metadata (PyO3 or ctypes);
