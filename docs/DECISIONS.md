@@ -51,3 +51,4 @@ Short log of decisions and why. Newest last. Details live in [SPEC.md](SPEC.md).
 | 2026-12-07 | Edge tab gets a 1 px outline (theme border token) | Shadow alone hid the top edge, mostly in Light; high contrast keeps borderStrong |
 | 2026-12-07 | Badges have no ring | Person wanted the sweep to run into the dot; all badges drop the ring to stay one style |
 | 2026-12-07 | Error (Needs a look) gets the sweep in amber | Person asked; Done stays still (shows 3 s only) |
+| 2026-12-07 | Edge tab hover changes colour only, no growth | Same size in every state; tab one shade stronger, chevron darker |

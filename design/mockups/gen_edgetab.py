@@ -23,7 +23,7 @@ def tab(t, theme, state):
 
 STATES = [
     ("hidden", "Hidden", "Arrow points into the screen. Click or touch the edge to open."),
-    ("hover", "Hover", "Grows 4 px and the arrow darkens, so you know it's live."),
+    ("hover", "Hover", "Same size; the tab turns one step stronger and the arrow darkens, so you know it's live."),
     ("open", "Open", "Arrow flips to point back at the edge: click it to close."),
     ("running", "Running", "Green light sweeps around the tab, plus a steady green dot."),
     ("done", "Done", "Arrow stays; green tick badge on the corner for 3 s after a run ends."),

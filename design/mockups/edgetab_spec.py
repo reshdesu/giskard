@@ -7,7 +7,7 @@ screen, 8x10 arrow, status as one corner badge: a 10 px circle with no ring, sam
 values: real colours for static boards, or ``{{...}}`` template references for EdgePanel.
 """
 
-W, H, HOVER_W = 16, 46, 20
+W, H = 16, 46  # same size in every state; hover changes colour only
 # Thin chevrons, not solid triangles: a solid triangle reads as Play/Run (decided 2026-12-07).
 ARROWS = {"right": "M2.5 1.5 L6 5 L2.5 8.5", "left": "M5.5 1.5 L2 5 L5.5 8.5", "up": "M1.5 5.5 L5 2 L8.5 5.5", "down": "M1.5 2.5 L5 6 L8.5 2.5"}
 TICK = "M1.5 5.5 L3.6 7.6 L8.5 2.4"
@@ -41,11 +41,12 @@ def static_colours(theme: str, t: dict, elevation: dict) -> dict:
 def tab(c: dict, state: str, edge: str = "left") -> str:
     """state: hidden | hover | open | running | open-running | done | recording | error."""
     vertical = edge in ("left", "right")
-    w, h = ((HOVER_W if state == "hover" else W), H) if vertical else (H, (HOVER_W if state == "hover" else W))
+    w, h = (W, H) if vertical else (H, W)
     d = BACK[edge] if state in ("open", "open-running") else INTO[edge]
     vb, sw, sh = ("0 0 8 10", 8, 10) if d in ("left", "right") else ("0 0 10 8", 10, 8)
     ink = c["text"] if state == "hover" else c["text2"]
     inner = f'<svg width="{sw}" height="{sh}" viewBox="{vb}" aria-hidden="true"><path d="{ARROWS[d]}" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    bg = f'color-mix(in srgb, {c["surface2"]} 88%, {c["text"]})' if state == "hover" else c["surface2"]
     x, y = CORNER[edge]
     badge = ""
     if state in ("running", "open-running", "recording"):
@@ -65,6 +66,6 @@ def tab(c: dict, state: str, edge: str = "left") -> str:
     sweep = ' class="sweep"' if state in ("running", "open-running", "recording", "error") else ""
     edge_col = c["recording"] if state == "recording" else c["warning"] if state == "error" else c["accent"]
     return (f'<div data-ui="edge-tab"{sweep} style="position:relative;width:{w}px;height:{h}px;box-sizing:border-box;'
-            f'border-radius:{RADIUS[edge]};background:{c["surface2"]};border:1px solid {c["edgeBorder"]};box-shadow:{c["shadow"]};'
+            f'border-radius:{RADIUS[edge]};background:{bg};border:1px solid {c["edgeBorder"]};box-shadow:{c["shadow"]};'
             f'display:flex;align-items:center;justify-content:center;flex:none;--sweep:{edge_col};--fill:{c["surface2"]}">'
             f'{inner}{badge}</div>')
