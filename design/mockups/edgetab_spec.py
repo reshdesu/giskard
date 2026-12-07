@@ -20,9 +20,10 @@ CORNER = {"left": ("right", "top"), "right": ("left", "top"), "bottom": ("right"
 SWEEP_CSS = """@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
 @keyframes spin{to{--a:360deg}}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
-.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.blink{animation:blink 1s steps(1,end) infinite}
 .sweep{border-color:transparent !important;background:linear-gradient(var(--fill),var(--fill)) padding-box,conic-gradient(from var(--a),var(--fill) 0 65%,var(--sweep) 85%,var(--fill) 100%) border-box !important;border-width:2px !important;animation:spin 2s linear infinite}
-@media (prefers-reduced-motion: reduce){.sweep{animation:none;background:linear-gradient(var(--fill),var(--fill)) padding-box,linear-gradient(var(--sweep),var(--sweep)) border-box !important}.pulse{animation:none}}
+@media (prefers-reduced-motion: reduce){.sweep{animation:none;background:linear-gradient(var(--fill),var(--fill)) padding-box,linear-gradient(var(--sweep),var(--sweep)) border-box !important}.blink{animation:none}}
 """
 
 
@@ -51,7 +52,7 @@ def tab(c: dict, state: str, edge: str = "left") -> str:
     badge = ""
     if state in ("running", "open-running", "recording"):
         col = c["recording"] if state == "recording" else c["accent"]
-        cls = ' class="pulse"' if state == "recording" else ""
+        cls = ' class="blink"' if state == "recording" else ""
         badge = (f'<span data-ui="edge-tab-badge"{cls} style="position:absolute;{x}:-5px;{y}:-5px;width:10px;height:10px;'
                  f'border-radius:50%;background:{col}"></span>')
     if state == "done":     # same 10 px badge as error, green with a tick; the arrow stays
