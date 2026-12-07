@@ -172,15 +172,19 @@ class PortalBackend(Backend):
         streams = r.get("streams") or []
         if not streams:
             raise PortalError("no screens were shared")
-        fd = self._pipewire_fd()
-        try:
-            for node, props in streams:
-                x, y = props.get("position", (0, 0))
-                w, h = props.get("size", (0, 0))
-                mon = Monitor(f"stream-{node}", Rect(x, y, w, h), 1.0, node)
-                self.streams.append(self._pipeline(os.dup(fd), node, mon))
-        finally:
-            os.close(fd)
+        if not (r.get("devices", 0) & DEVICE_POINTER):
+            # GNOME's dialog has an "Allow remote interaction" switch; without it the session can
+            # see but not click. Drop the grant so the next run asks again.
+            forget_grant()
+            raise PortalDenied("screens were shared but keyboard and mouse control was not allowed: "
+                               "run again and turn on 'Allow remote interaction' in GNOME's dialog")
+        # One PipeWire connection per stream: dup'd copies of a single fd share one socket, and a
+        # second pipewiresrc on it never gets frames (seen with two monitors on GNOME 50).
+        for node, props in streams:
+            x, y = props.get("position", (0, 0))
+            w, h = props.get("size", (0, 0))
+            mon = Monitor(f"stream-{node}", Rect(x, y, w, h), 1.0, node)
+            self.streams.append(self._pipeline(self._pipewire_fd(), node, mon))
         self._wait_first_frames()
 
     def _pipewire_fd(self) -> int:
