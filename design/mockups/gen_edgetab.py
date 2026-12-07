@@ -27,7 +27,7 @@ STATES = [
     ("open", "Open", "Arrow flips to point back at the edge: click it to close."),
     ("running", "Running", "Green light sweeps around the tab. No symbol: the sweep says it."),
     ("done", "Done", "Green tick above the arrow for 3 s after a run ends."),
-    ("recording", "Recording", "Red sweep, and a red dot above the arrow blinks once a second, like a camera REC light."),
+    ("recording", "Recording", "Red sweep, and a steady REC symbol (red dot in a ring) above the arrow."),
     ("error", "Needs a look", "Amber sweep and an amber \"!\" above the arrow until you open the panel."),
 ]
 
@@ -54,7 +54,7 @@ def sheet(theme, title):
 body = f'''<div class="gk" style="width:1280px;box-sizing:border-box;padding:24px;background:{TH["light"]["bg"]};display:flex;flex-direction:column;gap:20px">
 <div><h1 style="font-size:22px;font-weight:600;color:{TH["light"]["text"]}">Edge tab: every state, zoomed 4x (real size bottom right)</h1>
 <p style="margin:6px 0 0;font-size:14px;color:{TH["light"]["text2"]};max-width:900px">The tab sits on the screen edge (the line on the left). Status lives inside the tab, above the arrow, so nothing
-sticks out: a sweep in the state colour while live, a red blinking dot while recording, a green tick when done, an amber "!" when something needs a look.</p></div>
+sticks out: a sweep in the state colour while live, a steady REC symbol while recording, a green tick when done, an amber "!" when something needs a look.</p></div>
 {sheet("dark", "Dark")}{sheet("light", "Light")}</div>'''
 
 css = ES.SWEEP_CSS

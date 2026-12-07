@@ -52,7 +52,8 @@ def tab(c: dict, state: str, edge: str = "left") -> str:
     sym = ""
     pos = "position:absolute;top:6px;left:50%;translate:-50% 0;" if vertical else "position:absolute;left:6px;top:50%;translate:0 -50%;"
     if state == "recording":
-        sym = f'<span data-ui="edge-tab-status" class="blink" style="{pos}width:6px;height:6px;border-radius:50%;background:{c["recording"]};flex:none"></span>'
+        sym = (f'<span data-ui="edge-tab-status" style="{pos}width:10px;height:10px;box-sizing:border-box;border-radius:50%;border:1.5px solid {c["recording"]};'
+               f'display:flex;align-items:center;justify-content:center;flex:none"><span style="width:4px;height:4px;border-radius:50%;background:{c["recording"]}"></span></span>')  # steady REC symbol: dot in a ring
     if state == "done":
         sym = (f'<svg data-ui="edge-tab-status" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true" style="{pos}flex:none"><path d="{TICK}" fill="none" '
                f'stroke="{c["successText"]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>')
