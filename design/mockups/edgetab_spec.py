@@ -19,7 +19,7 @@ CORNER = {"left": ("right", "top"), "right": ("left", "top"), "bottom": ("right"
 
 SWEEP_CSS = """@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
 @keyframes spin{to{--a:360deg}}
-@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.7}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 .pulse{animation:pulse 1.6s ease-in-out infinite}
 .sweep{border-color:transparent !important;background:linear-gradient(var(--fill),var(--fill)) padding-box,conic-gradient(from var(--a),var(--fill) 0 65%,var(--sweep) 85%,var(--fill) 100%) border-box !important;border-width:2px !important;animation:spin 2s linear infinite}
 @media (prefers-reduced-motion: reduce){.sweep{animation:none;background:linear-gradient(var(--fill),var(--fill)) padding-box,linear-gradient(var(--sweep),var(--sweep)) border-box !important}.pulse{animation:none}}
