@@ -62,8 +62,8 @@ def tab(c: dict, state: str, edge: str = "left") -> str:
         badge = (f'<span data-ui="edge-tab-badge" style="position:absolute;{x}:-5px;{y}:-5px;width:10px;height:10px;border-radius:50%;'
                  f'background:{c["warning"]};display:flex;align-items:center;justify-content:center;'
                  f'font-size:8px;line-height:1;font-weight:800;color:{c["ink"]}">!</span>')
-    sweep = ' class="sweep"' if state in ("running", "open-running", "recording") else ""
-    edge_col = c["recording"] if state == "recording" else c["accent"]
+    sweep = ' class="sweep"' if state in ("running", "open-running", "recording", "error") else ""
+    edge_col = c["recording"] if state == "recording" else c["warning"] if state == "error" else c["accent"]
     return (f'<div data-ui="edge-tab"{sweep} style="position:relative;width:{w}px;height:{h}px;box-sizing:border-box;'
             f'border-radius:{RADIUS[edge]};background:{c["surface2"]};border:1px solid {c["edgeBorder"]};box-shadow:{c["shadow"]};'
             f'display:flex;align-items:center;justify-content:center;flex:none;--sweep:{edge_col};--fill:{c["surface2"]}">'

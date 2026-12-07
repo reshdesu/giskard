@@ -121,7 +121,7 @@ const caps = {{
   running: 'Running while hidden: a soft green light sweeps around the tab, plus a steady green dot.',
   done: 'Done: a small green tick badge on the corner for 3 s after a run ends; the arrow stays.',
   recording: 'Recording while hidden: a red light sweeps around the tab, like Running, and the red dot pulses gently.',
-  error: 'Something needs a look: the arrow stays and a small amber "!" badge sits on the corner until you open the panel.',
+  error: 'Something needs a look: an amber light sweeps around the tab and an amber "!" badge sits on the corner until you open the panel.',
   open: 'Open: slides out in 200 ms with an ease-out; slides back 350 ms after the pointer leaves.',
   'open-running': 'Open while a script runs: the tab keeps its green sweep and green dot; the panel shows progress and a Stop button with the shortcut.',
   dragging: 'Dragging the tab: real outer edges light up; release to snap to the nearest. The spot is remembered.'

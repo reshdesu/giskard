@@ -28,7 +28,7 @@ STATES = [
     ("running", "Running", "Green light sweeps around the tab, plus a steady green dot."),
     ("done", "Done", "Arrow stays; green tick badge on the corner for 3 s after a run ends."),
     ("recording", "Recording", "Arrow stays; a red light sweeps around the tab, like Running, and the red dot pulses gently."),
-    ("error", "Needs a look", "Arrow stays; small amber \"!\" badge until you open the panel."),
+    ("error", "Needs a look", "Arrow stays; amber sweep and \"!\" badge until you open the panel."),
 ]
 
 def cell(theme, key, label, desc):
