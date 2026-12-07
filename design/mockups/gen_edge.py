@@ -1,4 +1,4 @@
-import sys, json, re; sys.path.insert(0, '/tmp/claude-1000/s/447185319953/scratchpad/gen')
+import sys, json, re; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from common import T, page
 
 def camel(k): return re.sub(r'-(\w)', lambda m: m.group(1).upper(), k)

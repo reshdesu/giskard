@@ -10,12 +10,12 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
   first slice of the giskard service: local socket, job queue with a screen lock per desktop,
   CLI client (`giskard service`, `submit`, `jobs`, `service-stop`); screen jobs pause while the
   person uses the computer (own input is ignored); scheduler reads one YAML file per schedule.
-- **Waiting on the person:** mockup sign-off (Theme, Type, EdgePanel, re-themed screens); a yes
+- **Waiting on the person:** mockup sign-off (Theme, Type, EdgePanel, new EdgeTab, re-themed screens); a yes
   on the Error tab "!" badge; a yes before installing the login service (systemd user unit).
 - **Mockup feedback to apply first (2026-12-07):** Error tab keeps its arrow with a small amber "!"
   badge instead of turning fully amber (asked; waiting for a yes). Add a visible green status: Running
   keeps the green sweep plus a static green dot, and a short green "Done" tick after a run finishes.
-- **Next step:** edge tab status mockups (for review), then the recorder without grabbing.
+- **Next step:** recorder without grabbing. Edge tab states board is posted for review (EdgeTab).
 - **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with
   `python3 design/build_theme.py`, then the `gen_*.py` scripts, and publish the boards to the
   mockups artifact as files under `project/`.

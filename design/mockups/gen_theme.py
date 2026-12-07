@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0, '/tmp/claude-1000/s/447185319953/scratchpad/gen')
+import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 sys.path.insert(0, '/home/reshdesu/development/giskard/design')
 from common import T, page
 import build_theme as B
