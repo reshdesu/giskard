@@ -304,6 +304,12 @@ def cmd_schedules(args) -> int:
     return 0
 
 
+def cmd_mcp(args) -> int:
+    from .mcp import McpServer
+    McpServer().serve()
+    return 0
+
+
 def cmd_service_stop(args) -> int:
     from .service import ServiceNotRunning
     try:
@@ -371,6 +377,9 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--desktop", default="local", help="which desktop runs screen jobs")
     s.add_argument("--wait", action="store_true", help="wait for the job and print its log")
     s.set_defaults(fn=cmd_submit)
+
+    s = sub.add_parser("mcp", help="MCP server on stdio for agents (talks to the giskard service)")
+    s.set_defaults(fn=cmd_mcp)
 
     s = sub.add_parser("schedules", help="list scheduled jobs and their next run")
     s.set_defaults(fn=cmd_schedules)

@@ -117,7 +117,10 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - [ ] App packs: label elements, name actions, loop over data lists, share packs
 - [ ] Visual testing mode: assertions, failure shots, CI exit codes, MCP-driven runs
 
-- [ ] MCP server (`giskard mcp`, stdio, off by default, consent, indicator, stop wins)
+- [x] MCP server first slice: `giskard mcp` (stdio, no library, off unless an agent config runs
+      it); tools status, run_script, jobs, job, cancel, stop_all, schedules, all through the service
+- [ ] MCP: screenshot and find tools, per-agent consent on first use, on-screen indicator while an
+      agent drives
 - [ ] Local vision fallback: benchmark Holo2-4B vs Qwen3-VL-2B on odin, pick the default,
       llama.cpp server integration, confirm-and-save-template flow, optional bigger models
 - [ ] Offline mode setting; offline model import with SHA-256 check; CI run with no network
