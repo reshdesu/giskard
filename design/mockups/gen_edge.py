@@ -55,13 +55,13 @@ def tab_html(direction, edge):
     vertical = direction in ("left", "right")
     w, h = (16, 46) if vertical else (46, 16)
     rad = {"left": "0 4px 4px 0", "right": "4px 0 0 4px", "bottom": "4px 4px 0 0"}[edge]
-    corner = {"left": "right:-5px;top:-5px", "right": "left:-5px;top:-5px", "bottom": "right:-5px;top:-5px"}[edge]
+    corner = {"left": "right:{{{{badgeOff}}}};top:{{{{badgeOff}}}}", "right": "left:{{{{badgeOff}}}};top:{{{{badgeOff}}}}", "bottom": "right:{{{{badgeOff}}}};top:{{{{badgeOff}}}}"}[edge]
     vb = "0 0 8 10" if vertical else "0 0 10 8"
     sw, shh = (8, 10) if vertical else (10, 8)
     return f'''<div data-ui="edge-tab" class="{{{{tabClass}}}}" style="position:relative;width:{w}px;height:{h}px;box-sizing:border-box;border-radius:{rad};background:{{{{tabBg}}}};border:1px solid {{{{tabBorder}}}};box-shadow:{{{{tabShadow}}}};display:flex;align-items:center;justify-content:center;flex:none;--sweep:{{{{t.indicator}}}};--fill:{{{{t.surface2}}}}">
 <sc-if value="{{{{tabArrow}}}}" hint-placeholder-val="{{{{ true }}}}"><svg width="{sw}" height="{shh}" viewBox="{vb}" aria-hidden="true"><path d="{{{{arrow_{direction}}}}}" fill="{{{{t.text2}}}}"/></svg></sc-if>
 <sc-if value="{{{{tabTick}}}}" hint-placeholder-val="{{{{ false }}}}"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 5.5 L3.6 7.6 L8.5 2.4" fill="none" stroke="{{{{t.successText}}}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if>
-<sc-if value="{{{{tabBadge}}}}" hint-placeholder-val="{{{{ false }}}}"><span data-ui="edge-tab-badge" class="{{{{badgeClass}}}}" style="position:absolute;{corner};width:{{{{badgeSize}}}};height:{{{{badgeSize}}}};box-sizing:border-box;border-radius:50%;background:{{{{badgeBg}}}};border:1.5px solid {{{{t.bg}}}};display:flex;align-items:center;justify-content:center;font-size:8px;line-height:1;font-weight:800;color:{{{{bangInk}}}}">{{{{badgeText}}}}</span></sc-if>
+<sc-if value="{{{{tabBadge}}}}" hint-placeholder-val="{{{{ false }}}}"><span data-ui="edge-tab-badge" class="{{{{badgeClass}}}}" style="position:absolute;{corner};width:{{{{badgeSize}}}};height:{{{{badgeSize}}}};border-radius:50%;background:{{{{badgeBg}}}};border:1.5px solid {{{{t.bg}}}};display:flex;align-items:center;justify-content:center;font-size:8px;line-height:1;font-weight:800;color:{{{{bangInk}}}}">{{{{badgeText}}}}</span></sc-if>
 </div>'''
 
 DESK = '''position:relative;width:1280px;height:800px;overflow:hidden;background:radial-gradient(1200px 700px at 70% 20%, #2B3A5C 0%, #141B2E 55%, #0B0F19 100%)'''
@@ -148,7 +148,7 @@ return {{
   tabArrow: state !== 'done', tabTick: state === 'done',
   tabBadge: err || state === 'running' || state === 'open-running' || state === 'recording',
   badgeBg: err ? t.warning : (state === 'running' || state === 'open-running') ? t.accent : t.recording,
-  badgeText: err ? '!' : '', badgeSize: err ? '11px' : '9px',
+  badgeText: err ? '!' : '', badgeSize: err ? '10px' : '8px', badgeOff: err ? '-5px' : '-4px',
   badgeClass: state === 'recording' ? 'pulse' : '',
   bangInk: (this.props.theme ?? 'dark').startsWith('dark') ? t.bg : t.text,
   arrow_right: 'M1 1 L7 5 L1 9 Z', arrow_left: 'M7 1 L1 5 L7 9 Z', arrow_up: 'M1 7 L5 1 L9 7 Z', arrow_down: 'M1 1 L5 7 L9 1 Z'

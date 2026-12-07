@@ -51,17 +51,25 @@ def chips(th, colors=None, small=False):
     return f'<div style="display:flex;flex-wrap:wrap;gap:6px">{"".join(out)}</div>'
 
 def tab(th, state):
+    """Same tab and badges as the EdgeTab board: status is a corner badge, the arrow stays."""
     t = T["themes"][th]
     arrow = f'<svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M1 1 L7 5 L1 9 Z" fill="{t["text-2"]}"/></svg>'
     extra, cls = "", ""
     bg, border = t["surface-2"], t["border-strong"]
+    dot = lambda col, c="": (f'<span class="{c}" style="position:absolute;right:-4px;top:-4px;width:8px;height:8px;border-radius:50%;'
+                             f'background:{col};border:1.5px solid {t["bg"]}"></span>')
     if state == "running":
         cls = f"sweep-{th}"
+        extra = dot(t["accent"])
+    if state == "done":
+        arrow = (f'<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 5.5 L3.6 7.6 L8.5 2.4" fill="none" '
+                 f'stroke="{t["success-text"]}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
     if state == "recording":
-        extra = f'<span class="pulse" style="position:absolute;right:-4px;top:-4px;width:9px;height:9px;border-radius:50%;background:{t["recording"]};border:2px solid {t["surface"]}"></span>'
+        extra = dot(t["recording"], "pulse")
     if state == "error":
-        bg, border = t["warning"], t["warning"]
-        arrow = f'<span style="font-size:12px;font-weight:800;color:{t["bg"] if th in ("dark","dark-hc") else t["text"]}">!</span>'
+        ink = t["bg"] if th.startswith("dark") else t["text"]
+        extra = (f'<span style="position:absolute;right:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:{t["warning"]};'
+                 f'border:1.5px solid {t["bg"]};display:flex;align-items:center;justify-content:center;font-size:8px;line-height:1;font-weight:800;color:{ink}">!</span>')
     edge_style = (f'border:1px solid {border};border-left:none' if th.endswith('-hc')
                   else f'border:1px solid transparent;border-left:none;box-shadow:{T["elevation"][th]}')
     return (f'<div style="display:flex;flex-direction:column;align-items:center;gap:6px">'
@@ -73,11 +81,11 @@ def tab(th, state):
 def theme_col(th):
     t = T["themes"][th]
     groups = "".join(f'<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:11px;font-weight:600;color:{t["text-2"]};text-transform:uppercase;letter-spacing:0.06em;margin:6px 0 2px">{g}</span>{"".join(swatch(th, k) for k in ks)}</div>' for g, ks in GROUPS)
-    tabs = "".join(tab(th, s) for s in ("idle", "running", "recording", "error"))
+    tabs = "".join(tab(th, s) for s in ("idle", "running", "done", "recording", "error"))
     return (f'<section data-ui="theme-{th}" style="background:{t["bg"]};color:{t["text"]};border-radius:8px;border:1px solid {t["border"]};padding:18px;display:flex;flex-direction:column;gap:12px">'
             f'<h2 style="font-size:17px;font-weight:600">{NAMES[th]}</h2>{groups}'
             f'<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:600;color:{t["text-2"]};text-transform:uppercase;letter-spacing:0.06em">Status chips</span>{chips(th)}</div>'
-            f'<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:600;color:{t["text-2"]};text-transform:uppercase;letter-spacing:0.06em">Edge tab states (line = screen edge)</span><div style="display:flex;gap:22px;padding-left:4px">{tabs}</div></div>'
+            f'<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:600;color:{t["text-2"]};text-transform:uppercase;letter-spacing:0.06em">Edge tab states (line = screen edge)</span><div style="display:flex;gap:12px;padding-left:4px">{tabs}</div></div>'
             f'<div style="display:flex;gap:8px;align-items:center"><button type="button" style="height:36px;padding:0 16px;border-radius:4px;border:none;background:{t["accent"]};color:{t["on-accent"]};font:inherit;font-weight:600;font-size:14px">Run script</button>'
             f'<button type="button" style="height:36px;padding:0 14px;border-radius:4px;border:1px solid {t["border-strong"]};background:{t["surface"]};color:{t["text"]};font:inherit;font-size:14px;outline:2px solid {t["focus"]};outline-offset:2px">Focused</button></div>'
             f'</section>')
@@ -119,7 +127,7 @@ body = f'''<div class="gk" data-ui="theme" style="width:100%;box-sizing:border-b
 <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;font-size:13px;color:{L["text-2"]}">
 <p style="margin:0"><strong style="color:{L["text"]}">Status colours step in lightness</strong> (light: warning, then error, success, info, from light to dark), so they stay apart in greyscale and for red-green colour blindness. Error and Recording are both red on purpose; one is a "!" and the other a dot.</p>
 <p style="margin:0"><strong style="color:{L["text"]}">Status messages</strong> use normal text on a soft tint next to the icon. The strong status colours are only for icons, dots and badges.</p>
-<p style="margin:0"><strong style="color:{L["text"]}">Activity on the edge tab</strong> uses the theme's indicator colour: a light that sweeps around the tab while running, a pulsing dot while recording, amber with "!" on error. With reduced motion, the sweep becomes a still ring.</p>
+<p style="margin:0"><strong style="color:{L["text"]}">Activity on the edge tab</strong> uses the theme's indicator colour: status is a small badge on the tab's outer corner and the arrow always stays: a green light sweeps around the tab plus a steady green dot while running, a green tick for 3 s when done, a pulsing red dot while recording, an amber "!" badge on error. With reduced motion, the sweep becomes a still ring. The Edge tab board shows each state up close.</p>
 </div>
 </div>'''
 open('' + __import__('os').path.dirname(__import__('os').path.abspath(__file__)) + '/Theme.dc.html', 'w').write(
