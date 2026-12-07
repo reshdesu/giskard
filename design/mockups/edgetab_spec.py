@@ -56,10 +56,11 @@ def tab(c: dict, state: str, edge: str = "left") -> str:
     # status symbol sits inside the tab, above the chevron (left of it on the bottom edge); Running has none: the sweep says it
     sym = ""
     pos = "position:absolute;top:7px;left:50%;translate:-50% 0;" if vertical else "position:absolute;left:7px;top:50%;translate:0 -50%;"
-    if state == "error-owl":   # idea: the owl with a "!" cut out of it stands in for the plain "!"
-        sym = (f'<svg data-ui="edge-tab-status" width="10" height="10" viewBox="17 10 94 106" aria-hidden="true" style="{pos}flex:none">'
-               f'<mask id="gk-owl-s" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><path d="{OWL_BODY}" fill="white" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>{OWL_SURPRISED}</mask>'
-               f'<rect x="0" y="0" width="128" height="128" fill="{c["warningText"]}" mask="url(#gk-owl-s)"/></svg>')
+    if state == "error-owl":   # idea: the normal owl in the warning colour, with a "!" by its right ear (like a surprised owl)
+        sym = (f'<svg data-ui="edge-tab-status" width="12" height="11" viewBox="14 2 126 114" aria-hidden="true" style="{pos}flex:none">'
+               f'<mask id="gk-owl-e" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="128"><path d="{OWL_BODY}" fill="white" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>{OWL_CUTS}</mask>'
+               f'<rect x="0" y="0" width="140" height="128" fill="{c["warningText"]}" mask="url(#gk-owl-e)"/>'
+               f'<rect x="119" y="4" width="13" height="36" rx="6.5" fill="{c["warningText"]}"/><circle cx="125.5" cy="53" r="7" fill="{c["warningText"]}"/></svg>')
     owl_ink = c["successText"] if state in ("running", "open-running") else ink   # the owl turns green while a job runs
     if state in ("hidden", "hover", "open", "open-running", "running"):   # no status: the giskard owl says whose tab this is
         sym = (f'<svg data-ui="edge-tab-owl" width="10" height="10" viewBox="17 10 94 106" aria-hidden="true" style="{pos}flex:none">'

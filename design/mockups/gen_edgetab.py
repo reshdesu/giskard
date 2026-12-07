@@ -48,7 +48,7 @@ def cell(theme, key, label, desc):
 def idea():
     def panel(theme, title):
         t = TH[theme]
-        cells = cell(theme, "error", "Current", "Amber sweep and \"!\".") + cell(theme, "error-owl", "Owl with !", "Amber sweep; the owl goes amber with a \"!\" cut out of it.")
+        cells = cell(theme, "error", "Current", "Amber sweep and \"!\".") + cell(theme, "error-owl", "Owl with !", "Amber sweep; our owl, unchanged, in amber with a \"!\" by its ear.")
         return f'''<div style="background:{t["surface"]};color:{t["text"]};padding:14px 12px;border-radius:8px;display:flex;flex-direction:column;gap:12px">
 <h3 style="font-size:14px;font-weight:600">{title}</h3><div style="display:flex;gap:12px">{cells}</div></div>'''
     L = TH["light"]
