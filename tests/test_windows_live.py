@@ -39,3 +39,33 @@ def test_bot_finds_what_it_captured():
             pytest.skip("screen centre is a flat colour; nothing distinctive to find")
         m = bot.find(crop)
         assert m is not None
+
+
+def test_idle_clock_and_injected_input():
+    """Spike: does our own SendInput reset Windows' idle clock (GetLastInputInfo)?
+    The service needs this to tell 'user is away' from 'giskard is moving the mouse'."""
+    import ctypes
+    import time
+    from ctypes import wintypes
+
+    from giskard.backends.windows import WindowsBackend
+    from giskard.geometry import Point
+
+    class LASTINPUTINFO(ctypes.Structure):
+        _fields_ = [("cbSize", wintypes.UINT), ("dwTime", wintypes.DWORD)]
+
+    def idle_ms():
+        li = LASTINPUTINFO(ctypes.sizeof(LASTINPUTINFO), 0)
+        assert ctypes.windll.user32.GetLastInputInfo(ctypes.byref(li))
+        return ctypes.windll.kernel32.GetTickCount() - li.dwTime
+
+    time.sleep(1.5)
+    before = idle_ms()
+    with WindowsBackend() as be:
+        c = be.monitors()[0].rect.center
+        be.move(Point(c.x + 3, c.y + 3))
+        time.sleep(0.1)
+        after = idle_ms()
+    print(f"idle before {before} ms, after our SendInput {after} ms")
+    assert before >= 1000
+    assert after < before  # recorded either way; prints show whether injected input counts
