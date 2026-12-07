@@ -13,8 +13,9 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - **Mockup feedback to apply first (2026-12-07):** Error tab keeps its arrow with a small amber "!"
   badge instead of turning fully amber (asked; waiting for a yes). Add a visible green status: Running
   keeps the green sweep plus a static green dot, and a short green "Done" tick after a run finishes.
-- **Next step:** Phase 2, recorder without grabbing (evdev events + ScreenCast cursor metadata on
-  Linux, low-level hooks on Windows). Then the stop shortcut.
+- **Next step:** architecture rethink. New use cases (deck builder, background and scheduled jobs,
+  hidden desktop, app packs, testing, MCP) need a fresh architecture; an architecture diagram
+  goes to the person for review before any more building. After sign-off: Phase 2.
 - **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with
   `python3 design/build_theme.py`, then the `gen_*.py` scripts, and publish the boards to the
   mockups artifact as files under `project/`.
@@ -52,6 +53,12 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - [x] Theme, Type and EdgePanel mockup boards; Inter everywhere
 - [x] Pearl and slate neutrals (no pure white or black); every board moved onto the tokens
 
+## Phase 1.5: architecture rethink
+
+- [ ] Architecture diagram covering every use case in SPEC, both OSes, offline
+- [ ] Person reviews and approves it; record the outcome in DECISIONS
+- [ ] Update SPEC architecture sections and re-order the phases below to match
+
 ## Phase 2: core gaps (both OSes)
 
 - [x] Windows CI: edge panel opens and hides (green on windows-latest, 3.12 and 3.13)
@@ -78,6 +85,15 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - [ ] Windows: screenshots of each screen in CI, VM checklist run once
 
 ## Phase 4: agents and smarts
+
+- [ ] Demand and market review, including current agent workflows (see SPEC, To research)
+- [ ] Screenshots to PowerPoint: user-defined multi-shot layouts, template placeholders, reorder,
+      python-pptx export; LibreOffice render + snapshot test in CI
+- [ ] Background daemon, job queue and scheduler; idle/away runs that pause on input; hidden
+      desktop on Linux (nested headless session) and Windows (separate session or VM)
+- [ ] Quick lookup templates (search, chat site)
+- [ ] App packs: label elements, name actions, loop over data lists, share packs
+- [ ] Visual testing mode: assertions, failure shots, CI exit codes, MCP-driven runs
 
 - [ ] MCP server (`giskard mcp`, stdio, off by default, consent, indicator, stop wins)
 - [ ] Local vision fallback: benchmark Holo2-4B vs Qwen3-VL-2B on odin, pick the default,

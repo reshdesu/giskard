@@ -29,3 +29,7 @@ Short log of decisions and why. Newest last. Details live in [SPEC.md](SPEC.md).
 | 2026-12-07 | No pure white or black in the theme: pearl for light, dark slate for dark, slate/pearl text, also in high contrast | Person's request; still AA everywhere and colour-blind checks unchanged |
 | 2026-12-07 | Edge tab and panel are raised with a soft slate shadow, not an outline; high-contrast themes keep the outline | Person's suggestion; shadows read softer, but are too faint for high contrast |
 | 2026-12-07 | Corners: 4 px for buttons, fields, chips and the tab; 8 px for panels, cards and dialogs; nested corners never larger; compact spacing | Native on GNOME and Windows 11 without losing space; person approved |
+| 2026-12-07 | Flagship use case: screenshots to PowerPoint with user-defined multi-shot layouts, built with python-pptx from the user's template | Person's request; works on Linux and Windows without PowerPoint |
+| 2026-12-07 | Background daemon with job queue and scheduler; screen jobs run when idle or on a hidden desktop | Person's request (scheduled decks) |
+| 2026-12-07 | Also in scope: quick lookups, app packs (teach a tool or website), visual testing of desktop apps and websites, agents via MCP | Person's requests |
+| 2026-12-07 | Rethink the architecture for these use cases; diagram for the person's review before building further | Person's request |

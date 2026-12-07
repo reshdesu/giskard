@@ -8,6 +8,11 @@ Giskard is an AutoHotkey-like desktop automation tool that can **see** the scree
 it: find a button by its picture or its text, click it, wait for a window, close a popup, type.
 It is for GUI work that a command line can't reach.
 
+> **Architecture is being rethought (2026-12-07).** The use cases below (deck builder, background
+> and scheduled jobs, hidden virtual desktop, app packs, testing, MCP, vision fallback, offline)
+> go well beyond the first design. Before building further, an architecture diagram goes to the
+> person for review; sections on architecture below describe the current code and may change.
+
 ## Goals
 
 1. Scripts that are readable and editable: a Python API first, and a small YAML step format
@@ -23,7 +28,7 @@ Project rules: mockups before any UI, KISS, performance and UX together (never o
 other), both OSes for every feature, works offline. See CLAUDE.md. All logic above the backend is
    pure Python + OpenCV and is tested against saved screenshots, so it runs in CI on both OSes.
 
-Non-goals for v1: LLM-driven agents, games with anti-cheat, X11.
+Non-goals for v1: giskard itself being an LLM agent (agents drive giskard through MCP instead), games with anti-cheat, X11.
 
 Stack (decided 2026-12-06): Python core, **PySide6 (Qt)** UI built from the approved mockups,
 OpenCV 5.x. Rust only as an optional escape hatch for the Linux PipeWire piece.
@@ -131,6 +136,59 @@ mouse). Recording stays opt-in and says plainly that it reads keyboard and mouse
 Later: a point-and-label editor (draw a box on a screenshot, name it), and the local
 vision-model fallback described below.
 Playwright is a separate optional add-on for web pages, where DOM selectors beat pixels.
+
+## Use cases and workflows (added 2026-12-07)
+
+Everything here works offline (air-gapped, see below) and on both Ubuntu and Windows.
+
+### Screenshots to PowerPoint (flagship)
+
+Record a loop once (open an app, click through it, capture a region or window), then replay it
+to collect screenshots. Users put **several screenshots on one slide** in a layout they define:
+draw and save slot layouts, or use the placeholders of their own template, and each capture maps
+to a named slot. Before export they can reorder and regroup shots. The deck is built with
+python-pptx from the user's own template or deck (its masters and layouts), not by driving
+PowerPoint, so it works the same on Linux and Windows. Tests render the .pptx with LibreOffice
+and compare snapshots in CI, with an occasional check in real PowerPoint.
+
+### Background jobs and scheduling
+
+A background service (`giskard daemon`, also usable from the CLI) runs a job queue with a
+scheduler, for example five decks scheduled for Monday morning. Jobs that drive the screen run
+one at a time: either when the user is idle or away (pausing as soon as the user touches the
+mouse or keyboard), or on an isolated hidden desktop (Linux: a headless nested session; Windows: a
+separate session or VM, still to be tested). Building the deck from captured shots runs fully in
+the background. The queue shows in the edge panel, with notifications when jobs finish or fail.
+
+### Quick lookups
+
+A hotkey takes the selected text (or a typed prompt) and opens a Google search, or a new chat on
+a chat site such as Gemini, types it and presses Enter. Shipped as ready-made templates.
+
+### App packs: teach giskard a tool or website
+
+Users teach giskard a desktop tool or website once: label its elements and name its actions
+("search product", "download image"). The pack is reusable and shareable, and scripts can loop
+over a data list (for example search each product, then download all its images), or automate
+analysis in a UI tool. Website automation respects the site's terms and rate limits.
+
+### Visual testing
+
+Visual tests for desktop apps (a key niche, where browser tools can't reach) and for websites (a
+complement to Playwright): assertions on what is on screen, failure screenshots, a CI mode with
+a pass/fail exit code, and agent-driven runs through MCP.
+
+### Working with agents
+
+Current agentic workflows (computer-use and browser agents, MCP tools) are a main audience:
+agents call giskard over MCP for deterministic image and text targets, saved scripts, app packs,
+test runs and deck building, instead of reasoning over raw screenshots for every click.
+
+### To research
+
+A demand and market review: who needs screenshot decks, desktop visual testing and app packs,
+how current agent workflows (computer use, browser agents, MCP) handle these today, and where
+giskard complements them.
 
 ## Both platforms, every feature
 
