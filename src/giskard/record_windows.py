@@ -35,6 +35,7 @@ WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP = 0x0100, 0x0101, 0x0104, 0x010
 WM_LBUTTONDOWN, WM_LBUTTONUP, WM_RBUTTONDOWN, WM_RBUTTONUP = 0x0201, 0x0202, 0x0204, 0x0205
 WM_MBUTTONDOWN, WM_MBUTTONUP, WM_MOUSEWHEEL, WM_QUIT = 0x0207, 0x0208, 0x020A, 0x0012
 LLMHF_INJECTED, LLKHF_INJECTED = 0x01, 0x10
+VK_PACKET = 0xE7
 LRESULT = ctypes.c_ssize_t
 
 
@@ -103,6 +104,10 @@ class WindowsRecorder:
             if n == 0:
                 info = ctypes.cast(lparam, ctypes.POINTER(KBDLLHOOKSTRUCT)).contents
                 if self.include_injected or not info.flags & LLKHF_INJECTED:
+                    if info.vkCode == VK_PACKET:
+                        if wparam in (WM_KEYDOWN, WM_SYSKEYDOWN):
+                            self.events.put(("char", time.monotonic(), chr(info.scanCode)))
+                        return user32.CallNextHookEx(None, n, wparam, lparam)
                     name = _VK_NAMES.get(info.vkCode)
                     if name is not None and wparam in (WM_KEYDOWN, WM_SYSKEYDOWN, WM_KEYUP, WM_SYSKEYUP):
                         self.events.put(("key", time.monotonic(), name, wparam in (WM_KEYDOWN, WM_SYSKEYDOWN)))
@@ -176,6 +181,8 @@ class WindowsRecorder:
                 elif ev[0] == "scroll":
                     _, t, p, dy = ev
                     self.builder.scroll(dy)
+                elif ev[0] == "char":
+                    self.builder.text(ev[2])
                 elif ev[0] == "key":
                     _, t, name, down = ev
                     name = K.normalize(name)

@@ -80,6 +80,10 @@ class StepBuilder:
         names = [m.replace("right", "") for m in mods] + (["shift"] if self._held & _SHIFT_KEYS else []) + [name]
         self.steps.append(Step("press", "+".join(dict.fromkeys(names))))
 
+    def text(self, chars: str) -> None:
+        """Characters typed without a key name (e.g. Windows VK_PACKET from an IME or SendInput)."""
+        self._typed.append(chars)
+
     def scroll(self, dy: int, at: Point | None = None) -> None:
         self._flush_typing()
         if self.steps and self.steps[-1].action == "scroll" and at is None:

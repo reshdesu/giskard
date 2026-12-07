@@ -86,7 +86,7 @@ class Schedule:
                 raise ScheduleError(f"bad days {d['days']!r}: use mon..sun") from e
         params = dict(d.get("params") or {})
         if "path" in params:
-            params["path"] = str(Path(os.path.expanduser(str(params["path"]))))
+            params["path"] = os.path.expanduser(str(params["path"]))
         return cls(name=d.get("name", name), job=str(d["job"]), params=params,
                    times=_times(d["at"]) if "at" in d else [],
                    days=days, every=_interval(d["every"]) if "every" in d else None,
