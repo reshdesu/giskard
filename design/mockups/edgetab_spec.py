@@ -13,6 +13,7 @@ ARROWS = {"right": "M2.5 1.5 L6 5 L2.5 8.5", "left": "M5.5 1.5 L2 5 L5.5 8.5", "
 TICK = "M1.5 5.5 L3.6 7.6 L8.5 2.4"
 OWL_BODY = "M20.5 14 L40 27.5 C48 22.5 56 21 64 21 C72 21 80 22.5 88 27.5 L107 14 V106.5 Q107 113 100.5 113 H60 C38 113 20.5 92 20.5 66 Z"  # from assets/giskard-symbolic.svg
 OWL_CUTS = '<circle cx="48.7" cy="53" r="9.6" fill="black"/><circle cx="78.7" cy="53" r="9.6" fill="black"/><path d="M64 73.5 L60 64.6 A4.3 4.3 0 1 1 68 64.6 Z" fill="black"/>'
+OWL_SURPRISED = '<circle cx="47" cy="52" r="13" fill="black"/><circle cx="80.5" cy="52" r="13" fill="black"/><ellipse cx="64" cy="80" rx="5" ry="6.5" fill="black"/>'  # wide eyes, "o" beak
 REC_FRAME = "M1 3.2 V1 H3.2 M7.8 1 H10 V3.2 M10 7.8 V10 H7.8 M3.2 10 H1 V7.8"  # viewfinder corners around the REC dot
 BADGE_TICK = "M2.5 5.1 L4.3 6.8 L7.6 3.2"    # optically centred in the 10 px badge (checked at 12x zoom)
 INTO = {"left": "right", "right": "left", "bottom": "up"}       # hidden: arrow points into the screen
@@ -55,6 +56,10 @@ def tab(c: dict, state: str, edge: str = "left") -> str:
     # status symbol sits inside the tab, above the chevron (left of it on the bottom edge); Running has none: the sweep says it
     sym = ""
     pos = "position:absolute;top:7px;left:50%;translate:-50% 0;" if vertical else "position:absolute;left:7px;top:50%;translate:0 -50%;"
+    if state == "error-owl":   # idea: the surprised owl stands in for the "!"
+        sym = (f'<svg data-ui="edge-tab-status" width="10" height="10" viewBox="17 10 94 106" aria-hidden="true" style="{pos}flex:none">'
+               f'<mask id="gk-owl-s" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><path d="{OWL_BODY}" fill="white" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>{OWL_SURPRISED}</mask>'
+               f'<rect x="0" y="0" width="128" height="128" fill="{c["warningText"]}" mask="url(#gk-owl-s)"/></svg>')
     owl_ink = c["successText"] if state in ("running", "open-running") else ink   # the owl turns green while a job runs
     if state in ("hidden", "hover", "open", "open-running", "running"):   # no status: the giskard owl says whose tab this is
         sym = (f'<svg data-ui="edge-tab-owl" width="10" height="10" viewBox="17 10 94 106" aria-hidden="true" style="{pos}flex:none">'
@@ -70,8 +75,8 @@ def tab(c: dict, state: str, edge: str = "left") -> str:
     if state == "error":
         sym = (f'<span data-ui="edge-tab-status" style="{pos}flex:none;width:8px;text-align:center;font-size:10px;line-height:9px;font-weight:800;'
                f'color:{c["warningText"]}">!</span>')
-    sweep = ' class="sweep"' if state in ("running", "open-running", "recording", "error") else ""
-    edge_col = c["recording"] if state == "recording" else c["warning"] if state == "error" else c["accent"]
+    sweep = ' class="sweep"' if state in ("running", "open-running", "recording", "error", "error-owl") else ""
+    edge_col = c["recording"] if state == "recording" else c["warning"] if state in ("error", "error-owl") else c["accent"]
     return (f'<div data-ui="edge-tab"{sweep} style="position:relative;width:{w}px;height:{h}px;box-sizing:border-box;'
             f'border-radius:{RADIUS[edge]};background:{bg};border:1px solid {c["edgeBorder"]};box-shadow:{c["shadow"]};'
             f'display:flex;align-items:center;justify-content:center;flex:none;--sweep:{edge_col};--fill:{c["surface2"]};--edge:{c["edgeBorder"]}">'
