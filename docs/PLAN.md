@@ -9,13 +9,16 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - **Last done (2026-12-07):** architecture approved; three spikes done (see SPEC "Spike results");
   first slice of the giskard service: local socket, job queue with a screen lock per desktop,
   CLI client (`giskard service`, `submit`, `jobs`, `service-stop`); screen jobs pause while the
-  person uses the computer (own input is ignored); scheduler reads one YAML file per schedule.
+  person uses the computer (own input is ignored); scheduler reads one YAML file per schedule;
+  Windows recorder with hooks (CI green); EdgeTab mockup board.
 - **Waiting on the person:** mockup sign-off (Theme, Type, EdgePanel, new EdgeTab, re-themed screens); a yes
-  on the Error tab "!" badge; a yes before installing the login service (systemd user unit).
+  on the Error tab "!" badge; a yes before installing the login service (systemd user unit);
+  a yes to `sudo apt install libpipewire-0.3-dev` for the Linux recorder.
 - **Mockup feedback to apply first (2026-12-07):** Error tab keeps its arrow with a small amber "!"
   badge instead of turning fully amber (asked; waiting for a yes). Add a visible green status: Running
   keeps the green sweep plus a static green dot, and a short green "Done" tick after a run finishes.
-- **Next step:** recorder without grabbing. Edge tab states board is posted for review (EdgeTab).
+- **Next step:** Linux recorder (after the PipeWire dev package yes), login start (after a yes),
+  Linux hidden desktop as a job target. Edge tab states board is posted for review (EdgeTab).
 - **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with
   `python3 design/build_theme.py`, then the `gen_*.py` scripts, and publish the boards to the
   mockups artifact as files under `project/`.
@@ -78,8 +81,11 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 ## Phase 2b: core gaps (both OSes)
 
 - [x] Windows CI: edge panel opens and hides (green on windows-latest, 3.12 and 3.13)
-- [ ] Recorder without grabbing: evdev events + ScreenCast cursor metadata (PyO3 or ctypes);
-      Windows: low-level mouse/keyboard hooks. Accept: record 10 clicks, replay finds all 10
+- [x] Windows recorder: low-level hooks only while recording, pass-through, frame from before
+      the click; CI plays the user on a test window and replay finds every crop
+- [ ] Linux recorder without grabbing: evdev events + ScreenCast cursor metadata. pipewiresrc
+      doesn't pass cursor metadata on, so this needs a small native PipeWire reader, which needs
+      `libpipewire-0.3-dev` (asked 2026-12-07). Accept: record 10 clicks, replay finds all 10
 - [ ] Stop shortcut: GlobalShortcuts portal / RegisterHotKey. Accept: stops a run within 100 ms
 - [ ] OCR default chosen (Tesseract vs RapidOCR) after a quick accuracy and speed check; ask
       before any apt install

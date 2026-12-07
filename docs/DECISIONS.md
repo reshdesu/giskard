@@ -36,3 +36,7 @@ Short log of decisions and why. Newest last. Details live in [SPEC.md](SPEC.md).
 | 2026-12-07 | Architecture approved: one per-user giskard service owns the screen; front doors (panel, CLI, MCP, hotkeys, CI, scheduler) talk to it over a current-user-only socket; all 8 recommendations on the architecture page | Person: "accept the build giskard" |
 | 2026-12-07 | From the antivirus review: MSIX StartupTask (not a Run key), no Windows hidden desktop (user VM instead), keyboard hooks only while recording, shared scripts and packs need a one-time allow, WGC capture, Windows OCR | Patterns EDR flags; keeps giskard from looking like malware |
 | 2026-12-07 | No macOS: Ubuntu and Windows only | Person decided to skip it |
+| 2026-12-07 | Service transport: multiprocessing.connection (Unix socket 0600 / named pipe) + HMAC key file | Standard library, both OSes, no new dependency; key stops other local users |
+| 2026-12-07 | Schedules are one YAML file each; missed runs are not replayed | KISS; editing a file is the UI until the Scheduler window exists |
+| 2026-12-07 | Screen jobs pause between steps when the idle clock was reset more than 150 ms after giskard's own input | Spike showed own input resets the idle clock on both OSes |
+| 2026-12-07 | Windows recorder uses low-level hooks only while recording, pass-through only | Never block or re-send input; hooks removed on stop (antivirus-friendly) |
