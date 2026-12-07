@@ -11,7 +11,7 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
   CLI client (`giskard service`, `submit`, `jobs`, `service-stop`); screen jobs pause while the
   person uses the computer (own input is ignored); scheduler reads one YAML file per schedule;
   Windows recorder with hooks (CI green); EdgeTab mockup board.
-- **Waiting on the person:** mockup sign-off (Theme, Type, EdgePanel, new EdgeTab, re-themed screens);
+- **Waiting on the person:** mockup sign-off (Theme, Type, re-themed screens; EdgePanel and EdgeTab signed off 2026-12-07);
   a yes before installing the login service (systemd user unit); a yes to
   `sudo apt install libpipewire-0.3-dev` for the Linux recorder.
 - **Mockup feedback applied (2026-12-07):** Error tab keeps its arrow with a small amber "!" badge
