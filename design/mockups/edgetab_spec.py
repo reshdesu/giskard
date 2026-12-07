@@ -25,7 +25,7 @@ SWEEP_CSS = """@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
 .blink{animation:blink 1s steps(1,end) infinite}
-.sweep{border-color:transparent !important;background:linear-gradient(var(--fill),var(--fill)) padding-box,conic-gradient(from var(--a),var(--fill) 0 65%,var(--sweep) 85%,var(--fill) 100%) border-box !important;border-width:2px !important;animation:spin 2s linear infinite}
+.sweep{border-color:transparent !important;background:linear-gradient(var(--fill),var(--fill)) padding-box,conic-gradient(from var(--a),var(--edge) 0 65%,var(--sweep) 85%,var(--edge) 100%) border-box !important;border-width:2px !important;animation:spin 2s linear infinite}
 @media (prefers-reduced-motion: reduce){.sweep{animation:none;background:linear-gradient(var(--fill),var(--fill)) padding-box,linear-gradient(var(--sweep),var(--sweep)) border-box !important}.blink{animation:none}}
 """
 
@@ -73,5 +73,5 @@ def tab(c: dict, state: str, edge: str = "left") -> str:
     edge_col = c["recording"] if state == "recording" else c["warning"] if state == "error" else c["accent"]
     return (f'<div data-ui="edge-tab"{sweep} style="position:relative;width:{w}px;height:{h}px;box-sizing:border-box;'
             f'border-radius:{RADIUS[edge]};background:{bg};border:1px solid {c["edgeBorder"]};box-shadow:{c["shadow"]};'
-            f'display:flex;align-items:center;justify-content:center;flex:none;--sweep:{edge_col};--fill:{c["surface2"]}">'
+            f'display:flex;align-items:center;justify-content:center;flex:none;--sweep:{edge_col};--fill:{c["surface2"]};--edge:{c["edgeBorder"]}">'
             f'{inner}{sym}</div>')
