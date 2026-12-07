@@ -55,7 +55,7 @@ def tab_html(direction, edge):
     vertical = direction in ("left", "right")
     w, h = (16, 46) if vertical else (46, 16)
     rad = {"left": "0 4px 4px 0", "right": "4px 0 0 4px", "bottom": "4px 4px 0 0"}[edge]
-    corner = {"left": "right:{{{{badgeOff}}}};top:{{{{badgeOff}}}}", "right": "left:{{{{badgeOff}}}};top:{{{{badgeOff}}}}", "bottom": "right:{{{{badgeOff}}}};top:{{{{badgeOff}}}}"}[edge]
+    corner = {"left": "right:{{badgeOff}};top:{{badgeOff}}", "right": "left:{{badgeOff}};top:{{badgeOff}}", "bottom": "right:{{badgeOff}};top:{{badgeOff}}"}[edge]
     vb = "0 0 8 10" if vertical else "0 0 10 8"
     sw, shh = (8, 10) if vertical else (10, 8)
     return f'''<div data-ui="edge-tab" class="{{{{tabClass}}}}" style="position:relative;width:{w}px;height:{h}px;box-sizing:border-box;border-radius:{rad};background:{{{{tabBg}}}};border:1px solid {{{{tabBorder}}}};box-shadow:{{{{tabShadow}}}};display:flex;align-items:center;justify-content:center;flex:none;--sweep:{{{{t.indicator}}}};--fill:{{{{t.surface2}}}}">
@@ -107,7 +107,7 @@ css = """@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
 @keyframes spin{to{--a:360deg}}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.7}}
 .pulse{animation:pulse 1.6s ease-in-out infinite}
-.sweep{border-color:transparent !important;background:linear-gradient(var(--fill),var(--fill)) padding-box,conic-gradient(from var(--a),transparent 0 65%,var(--sweep) 85%,transparent 100%) border-box !important;border-width:2px !important;animation:spin 2s linear infinite}
+.sweep{border-color:transparent !important;background:linear-gradient(var(--fill),var(--fill)) padding-box,conic-gradient(from var(--a),var(--fill) 0 65%,var(--sweep) 85%,var(--fill) 100%) border-box !important;border-width:2px !important;animation:spin 2s linear infinite}
 .ring{animation:pulse 2s ease-in-out infinite}
 @media (prefers-reduced-motion: reduce){.sweep{animation:none;background:linear-gradient(var(--fill),var(--fill)) padding-box,linear-gradient(var(--sweep),var(--sweep)) border-box !important}.pulse,.ring{animation:none}}
 """

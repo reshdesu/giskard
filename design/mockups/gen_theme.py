@@ -106,7 +106,7 @@ css_sweeps = ""
 for th, t in T["themes"].items():
     css_sweeps += (f".sweep-{th}{{border-color:transparent !important;background:"
                    f"linear-gradient({t['surface-2']},{t['surface-2']}) padding-box,"
-                   f"conic-gradient(from var(--a), transparent 0 70%, {t['indicator']} 85%, transparent 100%) border-box !important;"
+                   f"conic-gradient(from var(--a), {t['surface-2']} 0 65%, {t['indicator']} 85%, {t['surface-2']} 100%) border-box !important;"
                    f"border:2px solid transparent !important;border-left:none !important;animation:spin 2s linear infinite}}\n")
 css = """@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
 @keyframes spin{to{--a:360deg}}
