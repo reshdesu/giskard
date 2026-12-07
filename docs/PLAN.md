@@ -12,11 +12,10 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
   person uses the computer (own input is ignored); scheduler reads one YAML file per schedule;
   Windows recorder with hooks (CI green); EdgeTab mockup board.
 - **Waiting on the person:** mockup sign-off (Theme, Type, EdgePanel, new EdgeTab, re-themed screens);
-  on the Error tab "!" badge; a yes before installing the login service (systemd user unit);
-  a yes to `sudo apt install libpipewire-0.3-dev` for the Linux recorder.
-- **Mockup feedback to apply first (2026-12-07):** Error tab keeps its arrow with a small amber "!"
-  badge instead of turning fully amber (asked; waiting for a yes). Add a visible green status: Running
-  keeps the green sweep plus a static green dot, and a short green "Done" tick after a run finishes.
+  a yes before installing the login service (systemd user unit); a yes to
+  `sudo apt install libpipewire-0.3-dev` for the Linux recorder.
+- **Mockup feedback applied (2026-12-07):** Error tab keeps its arrow with a small amber "!" badge
+  (approved); Running has a steady green dot with the sweep; Done shows a green tick for 3 s.
 - **Next step:** Linux recorder (after the PipeWire dev package yes), login start (after a yes),
   Linux hidden desktop as a job target. Edge tab states board is posted for review (EdgeTab).
 - **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with
