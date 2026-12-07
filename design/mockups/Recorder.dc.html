@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Giskard recording on GNOME</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{letter-spacing:0.01em;font-optical-sizing:auto;font-variant-ligatures:no-common-ligatures no-discretionary-ligatures no-contextual}
+body{margin:0}
+a{color:#2E7638}a:hover{color:#25632E}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="position: relative; width: 100%; min-height: 800px; box-sizing: border-box; background: #3B4556; font-family: Inter, 'Adwaita Sans', 'Segoe UI', system-ui, sans-serif; font-size: 14px; color: {{t.ink}}; overflow: hidden">
+
+<div data-ui="gnome-topbar" aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 32px; background: #000000; color: #FFFFFF; display: flex; align-items: center; padding: 0 12px; gap: 12px; font-size: 13px; font-weight: 600">
+<span style="padding: 2px 10px; border-radius: 12px; background: #333">Activities</span>
+<span style="flex: 1; text-align: center">Sun 20:31</span>
+<span style="display: flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 12px; background: #E66100"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#FFFFFF" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="3" width="13" height="9" rx="1.5"></rect><path d="M5 14.5h6"></path></svg></span>
+<span style="position: relative; display: flex; align-items: center; padding: 4px 6px; border-radius: 12px; background: #333"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 16 16"><defs><mask id="gk619" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16"><g transform="translate(8 8) scale(0.1475) translate(-63.75 -63.5)"><path d="M20.5 14 L40 27.5 C48 22.5 56 21 64 21 C72 21 80 22.5 88 27.5 L107 14 V106.5 Q107 113 100.5 113 H60 C38 113 20.5 92 20.5 66 Z" fill="white" stroke="white" stroke-width="2.5" stroke-linejoin="round"></path><circle cx="48.7" cy="53" r="9.6" fill="black"></circle><circle cx="78.7" cy="53" r="9.6" fill="black"></circle><path d="M64 73.5 L60 64.6 A4.3 4.3 0 1 1 68 64.6 Z" fill="black"></path></g></mask></defs><rect width="16" height="16" fill="#FFFFFF" mask="url(#gk619)"></rect></svg><span style="position: absolute; right: 2px; bottom: 2px; width: 7px; height: 7px; border-radius: 50%; background: #EA494F"></span></span>
+<span>⏻</span>
+</div>
+
+<div aria-hidden="true" style="position: absolute; left: 4%; top: 72px; width: 54%; height: 520px; border-radius: 12px; background: #4A5466; border: 1px solid #5A6578">
+<div style="position: absolute; left: 22%; top: 140px; width: 56%; height: 190px; border-radius: 10px; background: #F2F4F7; color: #1B2333; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+<span style="font-weight: 700; font-size: 16px">Sign in to Timesheets</span>
+<span style="font-size: 12px; color: #5A6272">Password</span>
+<span style="height: 32px; border-radius: 4px; border: 2px solid #1C71D8; background: #FFFFFF; font-size: 16px; padding: 4px 8px; box-sizing: border-box; letter-spacing: 2px">••••••••</span>
+<span style="align-self: flex-end; padding: 7px 14px; border-radius: 4px; background: #1C71D8; color: #FFFFFF; font-size: 13px; font-weight: 600">Connect</span>
+</div>
+</div>
+
+<div data-ui="tray-menu" role="menu" aria-label="giskard menu" style="position: absolute; right: 40px; top: 38px; width: 280px; padding: 8px; border-radius: 14px; background: #2A2A2A; color: #FFFFFF; box-shadow: 0 10px 30px rgba(0,0,0,0.45); display: flex; flex-direction: column; gap: 2px">
+<span style="padding: 8px 12px; font-size: 12px; color: #C0C0C0">● Recording timesheet-sign-in · 00:42</span>
+<button type="button" role="menuitem" style="display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 8px; border: none; background: #3D3D3D; color: #FFFFFF; font-weight: 700; text-align: left">Stop recording<span style="font-family: 'JetBrains Mono', monospace; font-weight: 400; color: #C0C0C0">Ctrl+Alt+Q</span></button>
+<button type="button" role="menuitem" style="padding: 10px 12px; border-radius: 8px; border: none; background: transparent; color: #FFFFFF; text-align: left">Pause</button>
+<button type="button" role="menuitem" style="padding: 10px 12px; border-radius: 8px; border: none; background: transparent; color: #FFFFFF; text-align: left">Discard last step</button>
+<button type="button" role="menuitem" style="padding: 10px 12px; border-radius: 8px; border: none; background: transparent; color: #FFFFFF; text-align: left">Show captured steps</button>
+</div>
+
+<div data-ui="notification" role="status" style="position: absolute; left: 50%; top: 44px; transform: translateX(-60%); width: 380px; padding: 12px 14px; border-radius: 14px; background: #2A2A2A; color: #FFFFFF; box-shadow: 0 10px 30px rgba(0,0,0,0.4); display: flex; align-items: center; gap: 12px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700">giskard is recording</span><span style="font-size: 12px; color: #C0C0C0">Stop with Ctrl+Alt+Q or from the top bar</span></div>
+<button type="button" style="height: 34px; padding: 0 14px; border-radius: 8px; border: none; background: #4D4D4D; color: #FFFFFF; font-weight: 700">Stop</button>
+</div>
+
+<section data-ui="captured-window" aria-label="Captured steps window" style="position: absolute; right: 40px; top: 290px; width: 360px; max-width: calc(100% - 80px); border-radius: 12px; background: {{t.surface}}; border: 1px solid {{t.border}}; box-shadow: 0 12px 36px rgba(0,0,0,0.4); overflow: hidden">
+<div data-ui="headerbar" style="display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 6px 0 8px; background: {{t.header}}; border-bottom: 1px solid {{t.border}}">
+<button type="button" style="height: 32px; padding: 0 12px; border-radius: 4px; border: none; background: {{t.chip}}; color: {{t.ink}}; font-size: 13px">Pause</button>
+<span style="flex: 1; text-align: center; font-weight: 700; font-size: 14px">Recording · 5 steps</span>
+<button type="button" data-ui="stop" style="height: 32px; padding: 0 12px; border-radius: 4px; border: none; background: {{t.rec}}; color: {{t.onRec}}; font-weight: 700; font-size: 13px">Stop</button>
+</div>
+<ol style="margin: 0; padding: 10px; list-style: none; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+<li data-ui="captured-step" style="display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 8px; background: {{t.row}}; border: {{s.border}}">
+<div aria-hidden="true" style="width: 56px; height: 36px; flex: none; border-radius: 4px; background: {{t.thumb}}; display: flex; align-items: center; justify-content: center; font-size: 11px; font-family: {{s.font}}">{{s.thumb}}</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-weight: 600; font-size: 13px">{{s.title}}</span><span style="font-size: 12px; color: {{s.noteColor}}">{{s.note}}</span></div>
+</li>
+</sc-for>
+</ol>
+<div style="padding: 0 14px 14px; display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 12px; color: {{t.muted}}; line-height: 1.5">While you record, giskard reads your mouse itself so it knows exactly where each click lands. Your mouse works as usual and goes back to normal the moment you stop.</p>
+<p style="margin: 0; font-size: 12px; color: {{t.muted}}; line-height: 1.5">Tip: right-click this title bar and choose Always on Top to keep it in view. giskard leaves this window out of the recording.</p>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":true},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+const T = {
+light: { surface: '#F7F5F0', header: '#E7E4DC', row: '#EEECE5', thumb: '#E7E4DC', chip: '#E7E4DC', ink: '#1E252D', muted: '#4A535E', border: '#D5D1C7', amber: '#8A4B00', accent: '#2E7638', accentHover: '#25632E', onAccent: '#F7F5F0', accentRing: '#2E763866', warnFill: '#C97A00', onWarn: '#1E252D', rec: '#D52935', onRec: '#F7F5F0', info: '#004479' },
+dark: { surface: '#1E242C', header: '#28303A', row: '#161B22', thumb: '#28303A', chip: '#28303A', ink: '#ECE9E1', muted: '#ABB2BA', border: '#37414C', amber: '#FFD087', accent: '#62B86F', accentHover: '#79C885', onAccent: '#141A21', accentRing: '#62B86F66', warnFill: '#FFD087', onWarn: '#141A21', rec: '#EA494F', onRec: '#F7F5F0', info: '#0076C3' }
+};
+const t = T[this.props.dark === false ? 'light' : 'dark'];
+const mono = "'JetBrains Mono', monospace";
+const base = { font: 'inherit', noteColor: t.muted, border: '1px solid transparent' };
+const steps = [
+{ ...base, thumb: 'Apps', title: 'Click “Timesheets”', note: 'small crop, unique on screen' },
+{ ...base, thumb: 'user', title: 'Click the user name field', note: 'crop grown to 128 px to be unique' },
+{ ...base, thumb: 'Aa', font: mono, title: 'Type “alex”', note: 'typed text' },
+{ ...base, thumb: '••••', font: mono, title: 'Type ••••••••', note: 'Password field: hidden and not saved. Keep it in the keyring?', noteColor: t.amber, border: '1px solid ' + t.amber },
+{ ...base, thumb: 'Go', title: 'Click “Connect”', note: 'just now', noteColor: t.accent }
+];
+return { t, steps };
+}
+}
+</script>
+</body>
+</html>

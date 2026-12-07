@@ -6,11 +6,15 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
 ## Now
 
-- **Last done (2026-12-07):** edge panel spike on odin, theme tokens, Theme/Type/EdgePanel
-  boards, Inter on every board, spec covers both OSes, Windows CI smoke test for the panel, pearl and slate theme on every board.
-- **Waiting on the person:** mockup sign-off (Theme, Type and EdgePanel boards are new).
-- **Next step:** Phase 2, recorder without grabbing, then the stop shortcut, while the
-  mockups are reviewed.
+- **Last done (2026-12-07):** spec, plan and decision log; Windows CI edge panel test green;
+  theme moved to pearl and slate (no pure white or black) on every board; soft shadow on the
+  edge tab; 4/8 px corner rule; first-run share step redrawn from a real GNOME screenshot.
+- **Waiting on the person:** mockup sign-off (Theme, Type, EdgePanel, and the re-themed screens).
+- **Next step:** Phase 2, recorder without grabbing (evdev events + ScreenCast cursor metadata on
+  Linux, low-level hooks on Windows). Then the stop shortcut.
+- **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with
+  `python3 design/build_theme.py`, then the `gen_*.py` scripts, and publish the boards to the
+  mockups artifact as files under `project/`.
 
 ## How to resume
 

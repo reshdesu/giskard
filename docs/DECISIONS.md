@@ -28,3 +28,4 @@ Short log of decisions and why. Newest last. Details live in [SPEC.md](SPEC.md).
 | 2026-12-07 | MCP server so agents can use giskard; off by default, consent, stop wins | Person's idea; others exist on Linux, giskard adds deterministic image/text targets and both OSes |
 | 2026-12-07 | No pure white or black in the theme: pearl for light, dark slate for dark, slate/pearl text, also in high contrast | Person's request; still AA everywhere and colour-blind checks unchanged |
 | 2026-12-07 | Edge tab and panel are raised with a soft slate shadow, not an outline; high-contrast themes keep the outline | Person's suggestion; shadows read softer, but are too faint for high contrast |
+| 2026-12-07 | Corners: 4 px for buttons, fields, chips and the tab; 8 px for panels, cards and dialogs; nested corners never larger; compact spacing | Native on GNOME and Windows 11 without losing space; person approved |

@@ -141,7 +141,8 @@ def de(a, b): return sum((p - q) ** 2 for p, q in zip(lab(a), lab(b))) ** 0.5
 
 def main():
     out = {"brand": BRAND, "themes": THEMES, "type": TYPE, "indicator": INDICATOR,
-           "radius": {"sm": 6, "md": 8, "lg": 12, "tab": 6}, "space": [4, 8, 12, 16, 24, 32],
+           "radius": {"control": 4, "panel": 8, "tab": 4, "rule": "4 px for buttons, fields, chips and the edge tab; 8 px for panels, cards and dialogs; a nested corner is never larger than its parent; dots and switches stay round"},
+           "space": [4, 8, 12, 16, 24, 32], "density": "compact: lists and the step editor stay dense; padding 8-12 px in controls, 12-16 px in panels",
            "motion": {"panel-slide-ms": 200, "panel-hide-delay-ms": 350, "easing": "cubic-bezier(0.33, 1, 0.68, 1)",
                       "respect": "GNOME enable-animations / Windows client-area animation: off means no slide, no sweep"},
            # Raised things (edge tab, edge panel) use a soft slate shadow, not an outline.
