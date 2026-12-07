@@ -55,6 +55,8 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
       before any apt install
 - [ ] Missed-screen check: compare shared streams with the OS's monitors and name any screen
       giskard can't see, with a button to ask again. Accept: share one of two screens, get told
+- [ ] GNOME's share dialog says "An app": install a `.desktop` file and register the app id
+      (host Registry portal) so it says giskard. Accept: dialog names giskard
 - [ ] Typing beyond US layout (keysym path on Linux, Unicode SendInput on Windows)
 
 ## Phase 3: UI from the mockups (after sign-off)
