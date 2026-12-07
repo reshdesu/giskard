@@ -25,7 +25,7 @@ SWEEP_CSS = """@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
 .blink{animation:blink 1s steps(1,end) infinite}
-.sweep{border-color:transparent !important;background:linear-gradient(var(--fill),var(--fill)) padding-box,conic-gradient(from var(--a),var(--edge) 0 65%,var(--sweep) 85%,var(--edge) 100%) border-box !important;border-width:2px !important;animation:spin 2s linear infinite}
+.sweep{border-color:transparent !important;background:linear-gradient(var(--fill),var(--fill)) padding-box,conic-gradient(from var(--a),var(--edge) 0 65%,var(--sweep) 85%,var(--edge) 100%) border-box !important;border-width:1px !important;animation:spin 2s linear infinite}
 @media (prefers-reduced-motion: reduce){.sweep{animation:none;background:linear-gradient(var(--fill),var(--fill)) padding-box,linear-gradient(var(--sweep),var(--sweep)) border-box !important}.blink{animation:none}}
 """
 
