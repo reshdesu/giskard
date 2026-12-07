@@ -50,7 +50,7 @@ def panel_body(wide=False):
 
 import edgetab_spec as ES
 
-TPL = {k: "{{t.%s}}" % k for k in ("text", "text2", "successText", "recording", "accent", "bg", "warning", "surface2", "indicator")}
+TPL = {k: "{{t.%s}}" % k for k in ("text", "text2", "successText", "recording", "accent", "onAccent", "bg", "warning", "surface2", "indicator")}
 TPL.update(ink="{{bangInk}}", edgeBorder="{{tabBorder}}", shadow="{{tabShadow}}")
 
 def tab_html(states, edge):
@@ -119,7 +119,7 @@ const err = state === 'error';
 const caps = {{
   hidden: 'Hidden: only the arrow tab shows. Touch the edge or click the tab to open.',
   running: 'Running while hidden: a soft green light sweeps around the tab, plus a steady green dot.',
-  done: 'Done: a green tick replaces the arrow for 3 s after a run ends, then the arrow comes back.',
+  done: 'Done: a small green tick badge on the corner for 3 s after a run ends; the arrow stays.',
   recording: 'Recording while hidden: a red dot with a gentle pulse.',
   error: 'Something needs a look: the arrow stays and a small amber "!" badge sits on the corner until you open the panel.',
   open: 'Open: slides out in 200 ms with an ease-out; slides back 350 ms after the pointer leaves.',

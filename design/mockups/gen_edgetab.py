@@ -26,7 +26,7 @@ STATES = [
     ("hover", "Hover", "Grows 4 px and the arrow darkens, so you know it's live."),
     ("open", "Open", "Arrow flips to point back at the edge: click it to close."),
     ("running", "Running", "Green light sweeps around the tab, plus a steady green dot."),
-    ("done", "Done", "Green tick for 3 s after a run ends, then back to the arrow."),
+    ("done", "Done", "Arrow stays; green tick badge on the corner for 3 s after a run ends."),
     ("recording", "Recording", "Arrow stays; red dot pulses gently in the corner."),
     ("error", "Needs a look", "Arrow stays; small amber \"!\" badge until you open the panel."),
 ]

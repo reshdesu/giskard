@@ -44,3 +44,4 @@ Short log of decisions and why. Newest last. Details live in [SPEC.md](SPEC.md).
 | 2026-12-07 | One edge tab drawing (`design/mockups/edgetab_spec.py`) used by every board; the EdgeTab board is the source of truth | Boards drew the tab separately and drifted (corners, sizes, dot) |
 | 2026-12-07 | Edge panel and edge tab mockups signed off | Person: "looks good" |
 | 2026-12-07 | Edge tab uses a thin chevron, not a solid triangle | A solid triangle reads as Play/Run next to the script Play buttons (person flagged it) |
+| 2026-12-07 | Done is a green tick badge on the corner; the arrow never changes | Person: keep the arrow, put every status in the badge spot |

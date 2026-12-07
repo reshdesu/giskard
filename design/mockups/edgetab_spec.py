@@ -45,9 +45,6 @@ def tab(c: dict, state: str, edge: str = "left") -> str:
     vb, sw, sh = ("0 0 8 10", 8, 10) if d in ("left", "right") else ("0 0 10 8", 10, 8)
     ink = c["text"] if state == "hover" else c["text2"]
     inner = f'<svg width="{sw}" height="{sh}" viewBox="{vb}" aria-hidden="true"><path d="{ARROWS[d]}" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-    if state == "done":
-        inner = (f'<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="{TICK}" fill="none" '
-                 f'stroke="{c["successText"]}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
     x, y = CORNER[edge]
     badge = ""
     if state in ("running", "open-running", "recording"):
@@ -55,6 +52,11 @@ def tab(c: dict, state: str, edge: str = "left") -> str:
         cls = ' class="pulse"' if state == "recording" else ""
         badge = (f'<span data-ui="edge-tab-badge"{cls} style="position:absolute;{x}:-4px;{y}:-4px;width:8px;height:8px;'
                  f'border-radius:50%;background:{col};border:1.5px solid {c["surface2"]}"></span>')
+    if state == "done":     # same 10 px badge as error, green with a tick; the arrow stays
+        badge = (f'<span data-ui="edge-tab-badge" style="position:absolute;{x}:-5px;{y}:-5px;width:10px;height:10px;border-radius:50%;'
+                 f'background:{c["accent"]};border:1.5px solid {c["surface2"]};display:flex;align-items:center;justify-content:center">'
+                 f'<svg width="7" height="7" viewBox="0 0 10 10" aria-hidden="true"><path d="{TICK}" fill="none" stroke="{c["onAccent"]}" '
+                 f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>')
     if state == "error":
         badge = (f'<span data-ui="edge-tab-badge" style="position:absolute;{x}:-5px;{y}:-5px;width:10px;height:10px;border-radius:50%;'
                  f'background:{c["warning"]};border:1.5px solid {c["surface2"]};display:flex;align-items:center;justify-content:center;'
