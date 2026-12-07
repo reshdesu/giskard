@@ -10,11 +10,27 @@ Last updated: 2026-12-06.
 | 0.1 | Core: geometry, frames, vision (coarse-to-fine), Bot, YAML scripts, CLI, FakeBackend tests | Done (24 tests) |
 | 0.1 | Linux portal backend (RemoteDesktop + ScreenCast, restore token, PipeWire via GStreamer) | Written, not yet run live |
 | 0.1 | Windows backend (mss + SendInput) + CI on windows-latest | Written; CI runs it live |
-| 0.2 | Live bench on odin: session open, capture, match, capture-to-click (`giskard bench`) | Next |
-| 0.2 | Always-on-top spike (`spikes/always_on_top.py`: Qt on Wayland vs XWayland) | Next |
+| 0.2 | Live bench on odin: session open, capture, match, capture-to-click (`giskard bench`) | Done 2026-12-07 (results below) |
+| 0.2 | Always-on-top spike (`spikes/always_on_top.py`: Qt on Wayland vs XWayland) | Done: XWayland stays on top, native Wayland doesn't |
 | 0.2 | Recorder without grabbing: evdev events + ScreenCast cursor metadata | Open (pipewiresrc lacks cursor meta) |
 | 0.3 | GlobalShortcuts stop key, notifications, Background portal | |
 | 0.4 | PySide6 UI built from the approved mockups, fidelity score | After mockup approval |
+
+## Live results on odin (2026-12-07, GNOME 50 Wayland, one 1920x1080 screen shared)
+
+| Step | Median | p90 |
+| --- | --- | --- |
+| Portal session open, first run (includes the person answering GNOME's dialog) | 10.8 s | |
+| Portal session open, second run (restore token, no dialog) | 256 ms | |
+| Grab whole screen 1920x1080 | 0.7-0.9 ms | 1.1 ms |
+| Find 64 px target, whole screen | 8.3 ms | 8.9 ms |
+| Find 64 px target, 400x300 region | 2.1 ms | 2.2 ms |
+| Capture -> find (region) -> pointer move sent | 3.8 ms | 4.0 ms |
+| Single portal pointer call | 0.5 ms | 0.6 ms |
+
+Always on top: a Qt window with WindowStaysOnTopHint is covered by a focused fullscreen window
+on native Wayland, but stays on top under XWayland (`QT_QPA_PLATFORM=xcb`). Screenshots in
+`debug/aot-*.png` (not committed).
 
 ## Run
 
@@ -38,11 +54,10 @@ region match is ~2 ms.
 Linux input and capture only through the portal. No mouse grabbing in shipped code.
 
 **Next, in order:**
-1. Run `giskard bench` and the always-on-top spike on odin (needs the person to approve GNOME's
-   share dialog once) and report numbers.
-2. Confirm the restore token skips the dialog on the second run (GNOME 50).
-3. Recorder: cursor position from ScreenCast metadata (PyO3/pipewire-rs or ctypes), drop the grab.
-4. GlobalShortcuts portal for the stop shortcut.
+1. Decide the floating window approach: XWayland (`QT_QPA_PLATFORM=xcb`) for the small
+   always-on-top window works; native Wayland needs the tray + notification design.
+2. Recorder: cursor position from ScreenCast metadata (PyO3/pipewire-rs or ctypes), drop the grab.
+3. GlobalShortcuts portal for the stop shortcut.
 
 **Open questions:** Tesseract vs RapidOCR as the OCR default (nothing installed yet; ask before
 apt installs).
