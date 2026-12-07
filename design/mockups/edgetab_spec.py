@@ -11,6 +11,7 @@ W, H, HOVER_W = 16, 46, 20
 # Thin chevrons, not solid triangles: a solid triangle reads as Play/Run (decided 2026-12-07).
 ARROWS = {"right": "M2.5 1.5 L6 5 L2.5 8.5", "left": "M5.5 1.5 L2 5 L5.5 8.5", "up": "M1.5 5.5 L5 2 L8.5 5.5", "down": "M1.5 2.5 L5 6 L8.5 2.5"}
 TICK = "M1.5 5.5 L3.6 7.6 L8.5 2.4"
+BADGE_TICK = "M2.5 5.1 L4.3 6.8 L7.6 3.2"    # optically centred in the 10 px badge (checked at 12x zoom)
 INTO = {"left": "right", "right": "left", "bottom": "up"}       # hidden: arrow points into the screen
 BACK = {"left": "left", "right": "right", "bottom": "down"}     # open: arrow points back at the edge
 RADIUS = {"left": "0 4px 4px 0", "right": "4px 0 0 4px", "bottom": "4px 4px 0 0"}
@@ -55,8 +56,8 @@ def tab(c: dict, state: str, edge: str = "left") -> str:
     if state == "done":     # same 10 px badge as error, green with a tick; the arrow stays
         badge = (f'<span data-ui="edge-tab-badge" style="position:absolute;{x}:-5px;{y}:-5px;width:10px;height:10px;border-radius:50%;'
                  f'background:{c["accent"]};border:1.5px solid {c["surface2"]};display:flex;align-items:center;justify-content:center">'
-                 f'<svg width="7" height="7" viewBox="0 0 10 10" aria-hidden="true"><path d="{TICK}" fill="none" stroke="{c["onAccent"]}" '
-                 f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>')
+                 f'<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="{BADGE_TICK}" fill="none" stroke="{c["onAccent"]}" '
+                 f'stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>')
     if state == "error":
         badge = (f'<span data-ui="edge-tab-badge" style="position:absolute;{x}:-5px;{y}:-5px;width:10px;height:10px;border-radius:50%;'
                  f'background:{c["warning"]};border:1.5px solid {c["surface2"]};display:flex;align-items:center;justify-content:center;'
