@@ -1,6 +1,6 @@
 """The one edge tab drawing. Every board (EdgeTab close-ups, EdgePanel, Theme) uses this function,
 so the tab looks the same everywhere: 16x46 (20x46 on hover), 4 px radius on the side facing the
-screen, 8x10 arrow, status as one corner badge: a 10 px circle with no ring, same size and spot for every state, sweep inside a filled
+screen, 8x10 arrow, status as a small symbol inside the tab above the arrow (red dot, tick, "!"; Running has none), sweep inside a filled
 2 px border so the size never changes.
 
 ``c`` maps colour names (camelCase token names, plus ``shadow``, ``ink`` and ``edgeBorder``) to
@@ -48,25 +48,20 @@ def tab(c: dict, state: str, edge: str = "left") -> str:
     ink = c["text"] if state == "hover" else c["text2"]
     inner = f'<svg width="{sw}" height="{sh}" viewBox="{vb}" aria-hidden="true"><path d="{ARROWS[d]}" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     bg = f'color-mix(in srgb, {c["surface2"]} 88%, {c["text"]})' if state == "hover" else c["surface2"]
-    x, y = CORNER[edge]
-    badge = ""
-    if state in ("running", "open-running", "recording"):
-        col = c["recording"] if state == "recording" else c["accent"]
-        cls = ' class="blink"' if state == "recording" else ""
-        badge = (f'<span data-ui="edge-tab-badge"{cls} style="position:absolute;{x}:-5px;{y}:-5px;width:10px;height:10px;'
-                 f'border-radius:50%;background:{col}"></span>')
-    if state == "done":     # same 10 px badge as error, green with a tick; the arrow stays
-        badge = (f'<span data-ui="edge-tab-badge" style="position:absolute;{x}:-5px;{y}:-5px;width:10px;height:10px;border-radius:50%;'
-                 f'background:{c["accent"]};display:flex;align-items:center;justify-content:center">'
-                 f'<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="{BADGE_TICK}" fill="none" stroke="{c["onAccent"]}" '
-                 f'stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>')
+    # status symbol sits inside the tab, above the chevron (left of it on the bottom edge); Running has none: the sweep says it
+    sym = ""
+    pos = "position:absolute;top:6px;left:50%;translate:-50% 0;" if vertical else "position:absolute;left:6px;top:50%;translate:0 -50%;"
+    if state == "recording":
+        sym = f'<span data-ui="edge-tab-status" class="blink" style="{pos}width:6px;height:6px;border-radius:50%;background:{c["recording"]};flex:none"></span>'
+    if state == "done":
+        sym = (f'<svg data-ui="edge-tab-status" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true" style="{pos}flex:none"><path d="{TICK}" fill="none" '
+               f'stroke="{c["successText"]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>')
     if state == "error":
-        badge = (f'<span data-ui="edge-tab-badge" style="position:absolute;{x}:-5px;{y}:-5px;width:10px;height:10px;border-radius:50%;'
-                 f'background:{c["warning"]};display:flex;align-items:center;justify-content:center;'
-                 f'font-size:8px;line-height:1;font-weight:800;color:{c["ink"]}">!</span>')
+        sym = (f'<span data-ui="edge-tab-status" style="{pos}flex:none;width:8px;text-align:center;font-size:10px;line-height:9px;font-weight:800;'
+               f'color:{c["warningText"]}">!</span>')
     sweep = ' class="sweep"' if state in ("running", "open-running", "recording", "error") else ""
     edge_col = c["recording"] if state == "recording" else c["warning"] if state == "error" else c["accent"]
     return (f'<div data-ui="edge-tab"{sweep} style="position:relative;width:{w}px;height:{h}px;box-sizing:border-box;'
             f'border-radius:{RADIUS[edge]};background:{bg};border:1px solid {c["edgeBorder"]};box-shadow:{c["shadow"]};'
             f'display:flex;align-items:center;justify-content:center;flex:none;--sweep:{edge_col};--fill:{c["surface2"]}">'
-            f'{inner}{badge}</div>')
+            f'{inner}{sym}</div>')
