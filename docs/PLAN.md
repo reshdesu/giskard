@@ -9,13 +9,13 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - **Last done (2026-12-07):** spec, plan and decision log; Windows CI edge panel test green;
   theme moved to pearl and slate (no pure white or black) on every board; soft shadow on the
   edge tab; 4/8 px corner rule; first-run share step redrawn from a real GNOME screenshot.
-- **Waiting on the person:** mockup sign-off (Theme, Type, EdgePanel, and the re-themed screens).
+- **Waiting on the person:** architecture review (8 decisions on the diagram page), mockup sign-off (Theme, Type, EdgePanel, and the re-themed screens).
 - **Mockup feedback to apply first (2026-12-07):** Error tab keeps its arrow with a small amber "!"
   badge instead of turning fully amber (asked; waiting for a yes). Add a visible green status: Running
   keeps the green sweep plus a static green dot, and a short green "Done" tick after a run finishes.
 - **Next step:** architecture rethink. New use cases (deck builder, background and scheduled jobs,
   hidden desktop, app packs, testing, MCP) need a fresh architecture; an architecture diagram
-  goes to the person for review before any more building. After sign-off: Phase 2.
+  is posted (Phase 1.5) and waiting for the person's review. After sign-off: spikes, then Phase 2.
 - **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with
   `python3 design/build_theme.py`, then the `gen_*.py` scripts, and publish the boards to the
   mockups artifact as files under `project/`.
@@ -55,7 +55,8 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
 ## Phase 1.5: architecture rethink
 
-- [ ] Architecture diagram covering every use case in SPEC, both OSes, offline
+- [x] Architecture diagram covering every use case in SPEC, both OSes, offline:
+      https://claude.ai/artifact/FQ4yLY17Sw1J3W2DcTedy3 (source `docs/architecture/index.html`)
 - [ ] Person reviews and approves it; record the outcome in DECISIONS
 - [ ] Update SPEC architecture sections and re-order the phases below to match
 

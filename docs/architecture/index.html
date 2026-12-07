@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>giskard architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an engineering review sheet, calm and exact, for one decision-maker.
+   IDEA: the system drawing an architect pins up for sign-off, with numbered decisions beside it.
+   PICTURE: one large diagram: front doors on the left, one giskard service in the middle, desktops on the right.
+   COLOUR and TYPE: giskard's own tokens: pearl and slate, logo green for the parts that are new; Inter, JetBrains Mono for names.
+   LAYOUT: title, diagram full width, then decisions to review, use-case flows, risks. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#EEECE5,#161B22);--surface:light-dark(#F7F5F0,#1E242C);--s2:light-dark(#E7E4DC,#28303A);
+  --border:light-dark(#D5D1C7,#37414C);--strong:light-dark(#858A90,#6F7985);
+  --ink:light-dark(#1E252D,#ECE9E1);--ink2:light-dark(#4A535E,#ABB2BA);
+  --accent:light-dark(#2E7638,#62B86F);--soft:light-dark(#E6EEE2,#20352B);--warn:light-dark(#8A4B00,#FFD087);--warnsoft:light-dark(#F7EAD2,#3A2F1C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,'Segoe UI',system-ui,sans-serif;letter-spacing:.01em;font-variant-ligatures:no-common-ligatures no-contextual;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 10px;font-weight:650;text-wrap:balance}
+h2{font-size:22px;margin:0 0 12px;font-weight:650}
+p{margin:0 0 12px;max-width:70ch}.lead{color:var(--ink2);font-size:17px}
+code,.mono{font-family:'JetBrains Mono',monospace;font-size:.88em}
+.fig{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;margin-top:20px}
+.fig svg{width:100%;height:auto;display:block;color:var(--ink)}
+figcaption{color:var(--ink2);font-size:14px;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px}
+.card h3{font-size:16px;margin:0 0 6px}.card p{font-size:15px;color:var(--ink2);margin:0 0 8px}
+.rec{display:inline-block;font-size:13px;font-weight:600;color:var(--accent);background:var(--soft);border-radius:4px;padding:2px 8px}
+.risk{color:var(--warn);background:var(--warnsoft)}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-weight:600;background:var(--s2)}
+ol{padding-left:22px}li{margin-bottom:6px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="band">
+<h1>One giskard service owns the screen; everything else talks to it</h1>
+<p class="lead">Proposed architecture for review, 7 Dec 2026. The edge panel, the CLI, agents over MCP, hotkeys and the scheduler all send jobs to a single background service. That service holds the one screen-sharing grant, runs one screen job at a time per desktop, and builds decks and test reports in the background. Everything stays on this computer and works offline, on Ubuntu and Windows.</p>
+
+<figure class="fig">
+<svg viewBox="0 0 1200 700" role="img" aria-label="Front doors on the left send jobs over a local socket to one giskard service in the middle, which drives your desktop or a hidden desktop on the right through the Linux portal or the Windows backend, and writes decks, reports and screenshots to files on disk.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/></marker></defs>
+<g font-family="Inter, sans-serif" font-size="13" fill="currentColor">
+<!-- front doors -->
+<text x="20" y="28" font-weight="600" font-size="14">Front doors</text>
+<g stroke="currentColor" stroke-opacity=".35" fill="none">
+<rect x="20" y="44" width="200" height="56" rx="4"/><rect x="20" y="114" width="200" height="56" rx="4"/><rect x="20" y="184" width="200" height="56" rx="4"/><rect x="20" y="254" width="200" height="56" rx="4"/><rect x="20" y="324" width="200" height="56" rx="4"/>
+</g>
+<text x="34" y="68" font-weight="600">Edge panel and windows</text><text x="34" y="88" opacity=".7" font-size="12">PySide6, from the mockups</text>
+<text x="34" y="138" font-weight="600">CLI</text><text x="34" y="158" opacity=".7" font-size="12">giskard run, test, deck</text>
+<text x="34" y="208" font-weight="600">MCP server</text><text x="34" y="228" opacity=".7" font-size="12">for agents like Claude</text>
+<text x="34" y="278" font-weight="600">Hotkeys</text><text x="34" y="298" opacity=".7" font-size="12">quick lookups, stop</text>
+<text x="34" y="348" font-weight="600">CI</text><text x="34" y="368" opacity=".7" font-size="12">visual tests, exit codes</text>
+<g stroke="currentColor" stroke-width="1.4" marker-end="url(#ar)" opacity=".8">
+<line x1="220" y1="72" x2="298" y2="80"/><line x1="220" y1="142" x2="298" y2="84"/><line x1="220" y1="212" x2="298" y2="88"/><line x1="220" y1="282" x2="298" y2="92"/><line x1="220" y1="352" x2="298" y2="96"/>
+</g>
+<text x="20" y="420" font-size="12" opacity=".75">All send jobs over one local socket</text>
+<text x="20" y="437" font-size="12" opacity=".75">(Unix socket / named pipe, JSON-RPC).</text>
+<text x="20" y="454" font-size="12" opacity=".75">The UI can close; jobs keep running.</text>
+
+<!-- service -->
+<rect x="300" y="44" width="560" height="560" rx="8" fill="var(--soft)" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="318" y="70" font-weight="650" font-size="15">giskard service</text><text x="452" y="70" font-size="12" opacity=".75">one per user, starts at login</text>
+<g stroke="currentColor" stroke-opacity=".35" fill="var(--surface)">
+<rect x="318" y="84" width="524" height="40" rx="4"/>
+<rect x="318" y="140" width="524" height="86" rx="4"/>
+<rect x="318" y="242" width="254" height="120" rx="4"/><rect x="588" y="242" width="254" height="120" rx="4"/>
+<rect x="318" y="378" width="254" height="112" rx="4"/><rect x="588" y="378" width="254" height="112" rx="4"/>
+<rect x="318" y="506" width="524" height="80" rx="4"/>
+</g>
+<text x="334" y="109" font-weight="600">API</text><text x="370" y="109" font-size="12" opacity=".75">same calls for UI, CLI, MCP: run, record, find, click, deck, test, status, stop</text>
+<text x="334" y="164" font-weight="600">Job queue and scheduler</text>
+<text x="334" y="184" font-size="12" opacity=".8">Scheduled and on-demand jobs (e.g. five decks every Monday 8:00).</text>
+<text x="334" y="202" font-size="12" opacity=".8">Screen jobs: one at a time per desktop (screen lock). Deck builds and</text>
+<text x="334" y="218" font-size="12" opacity=".8">reports: in parallel, no screen needed.</text>
+<text x="334" y="266" font-weight="600">Runner</text>
+<text x="334" y="286" font-size="12" opacity=".8">Steps from scripts and app packs:</text>
+<text x="334" y="302" font-size="12" opacity=".8">find, click, type, wait, capture,</text>
+<text x="334" y="318" font-size="12" opacity=".8">loop over data lists, assert.</text>
+<text x="334" y="342" font-size="12" opacity=".8">Pauses when you touch the mouse.</text>
+<text x="604" y="266" font-weight="600">Targeting</text>
+<text x="604" y="286" font-size="12" opacity=".8">1. Image match (OpenCV), 3-20 ms</text>
+<text x="604" y="302" font-size="12" opacity=".8">2. Text (OCR)</text>
+<text x="604" y="318" font-size="12" opacity=".8">3. Local vision model, only when</text>
+<text x="604" y="334" font-size="12" opacity=".8">   1 and 2 miss; you confirm,</text>
+<text x="604" y="350" font-size="12" opacity=".8">   it saves a new picture target</text>
+<text x="334" y="402" font-weight="600">Library</text>
+<text x="334" y="422" font-size="12" opacity=".8">Scripts (YAML / Python), app packs</text>
+<text x="334" y="438" font-size="12" opacity=".8">(labelled elements, named actions),</text>
+<text x="334" y="454" font-size="12" opacity=".8">slide layouts, deck templates,</text>
+<text x="334" y="470" font-size="12" opacity=".8">lookup templates. Plain files.</text>
+<text x="604" y="402" font-weight="600">Outputs</text>
+<text x="604" y="422" font-size="12" opacity=".8">Deck builder: shots into named slots</text>
+<text x="604" y="438" font-size="12" opacity=".8">of your template (python-pptx).</text>
+<text x="604" y="454" font-size="12" opacity=".8">Test reports (JUnit), failure shots,</text>
+<text x="604" y="470" font-size="12" opacity=".8">run logs, notifications.</text>
+<text x="334" y="530" font-weight="600">Guards</text>
+<text x="334" y="550" font-size="12" opacity=".8">Your consent (portal grant) · stop shortcut always wins · offline: no network</text>
+<text x="334" y="566" font-size="12" opacity=".8">unless you opt in · agent access off by default · edge tab shows who is driving</text>
+
+<!-- desktops -->
+<text x="920" y="28" font-weight="600" font-size="14">Where jobs run</text>
+<rect x="920" y="44" width="260" height="150" rx="8" fill="var(--surface)" stroke="currentColor" stroke-opacity=".35"/>
+<text x="936" y="70" font-weight="600">Your desktop</text>
+<text x="936" y="90" font-size="12" opacity=".8">Linux: portal (RemoteDesktop +</text>
+<text x="936" y="106" font-size="12" opacity=".8">ScreenCast, PipeWire), all screens</text>
+<text x="936" y="122" font-size="12" opacity=".8">Windows: WGC / mss + SendInput</text>
+<text x="936" y="146" font-size="12" opacity=".8">Runs when you're away or idle,</text>
+<text x="936" y="162" font-size="12" opacity=".8">or now if you ask; pauses on input.</text>
+<rect x="920" y="214" width="260" height="150" rx="8" fill="var(--surface)" stroke="var(--warn)" stroke-dasharray="5 4"/>
+<text x="936" y="240" font-weight="600">Hidden desktop</text><text x="1048" y="240" font-size="12" fill="var(--warn)">needs a spike</text>
+<text x="936" y="260" font-size="12" opacity=".8">Linux: nested headless GNOME</text>
+<text x="936" y="276" font-size="12" opacity=".8">session with its own portal.</text>
+<text x="936" y="292" font-size="12" opacity=".8">Windows: second session or VM.</text>
+<text x="936" y="316" font-size="12" opacity=".8">Lets scheduled jobs run while</text>
+<text x="936" y="332" font-size="12" opacity=".8">you keep working.</text>
+<rect x="920" y="384" width="260" height="76" rx="8" fill="var(--surface)" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="5 4"/>
+<text x="936" y="410" font-weight="600">Local model (optional)</text>
+<text x="936" y="430" font-size="12" opacity=".8">llama.cpp server, Holo2-4B default,</text>
+<text x="936" y="446" font-size="12" opacity=".8">started only when needed</text>
+<rect x="920" y="480" width="260" height="106" rx="8" fill="var(--surface)" stroke="currentColor" stroke-opacity=".35"/>
+<text x="936" y="506" font-weight="600">Files on disk</text>
+<text x="936" y="526" font-size="12" opacity=".8">~/.local/share/giskard or</text>
+<text x="936" y="542" font-size="12" opacity=".8">%APPDATA%\giskard: library,</text>
+<text x="936" y="558" font-size="12" opacity=".8">job history, decks, reports.</text>
+<text x="936" y="574" font-size="12" opacity=".8">Git-friendly, shareable packs.</text>
+<g stroke="currentColor" stroke-width="1.4" marker-end="url(#ar)" opacity=".8" fill="none">
+<line x1="842" y1="300" x2="918" y2="130"/>
+<line x1="842" y1="310" x2="918" y2="290"/>
+<line x1="842" y1="330" x2="918" y2="420"/>
+<line x1="842" y1="440" x2="918" y2="530"/>
+</g>
+<text x="862" y="196" font-size="11" opacity=".8" transform="rotate(-66 862 196)">capture, input</text>
+<text x="866" y="286" font-size="11" opacity=".8">same API</text>
+<text x="866" y="372" font-size="11" opacity=".8">asks</text>
+<text x="866" y="476" font-size="11" opacity=".8">writes</text>
+<text x="20" y="640" font-size="12" opacity=".75">Green box: the new piece. Today the UI, CLI and recorder each open their own portal session; in this design only the service does, so you approve once and every front door shares it.</text>
+<text x="20" y="660" font-size="12" opacity=".75">Dashed: optional or still to be proven. The fake backend replaces both desktops in tests, so everything above them runs in CI on Ubuntu and Windows.</text>
+</g>
+</svg>
+<figcaption>Front doors send jobs to one local giskard service. It owns the screen grant, queues and schedules jobs, runs screen jobs one at a time per desktop, and writes decks, reports and history to plain files.</figcaption>
+</figure>
+</div>
+
+<div class="band">
+<h2>Decisions for your review</h2>
+<div class="grid">
+<div class="card"><h3>1. One background service owns the screen</h3><p>Today each part opens its own portal session. A service means one GNOME approval shared by the panel, CLI, MCP and scheduled jobs, and jobs that keep running when the window closes.</p><span class="rec">Recommend: yes</span></div>
+<div class="card"><h3>2. It starts at login</h3><p>A systemd user service on Ubuntu, a Startup entry on Windows. Without it, schedules only fire while giskard is open. Installing it is a system change, so first run asks you.</p><span class="rec">Recommend: ask on first run, default on</span></div>
+<div class="card"><h3>3. One screen job at a time per desktop</h3><p>Two jobs moving one pointer break each other. Screen jobs wait in line; deck building, reports and OCR on saved shots run in parallel.</p><span class="rec">Recommend: yes</span></div>
+<div class="card"><h3>4. Where scheduled jobs run</h3><p>On your desktop only when you're away or idle, pausing the moment you move the mouse. A hidden desktop would let them run while you work, but needs a spike on both OSes first.</p><span class="rec">Recommend: idle first, hidden desktop after a spike</span></div>
+<div class="card"><h3>5. Decks are built from files, not by driving PowerPoint</h3><p>python-pptx fills named slots in your own template, so it works on Linux, runs in the background and is testable in CI by rendering with LibreOffice.</p><span class="rec">Recommend: yes</span></div>
+<div class="card"><h3>6. App packs are plain files in the library</h3><p>A pack is labelled element pictures plus named actions (YAML), so people can share, review and version them like code. Agents call pack actions through MCP.</p><span class="rec">Recommend: yes</span></div>
+<div class="card"><h3>7. Python service, small native helpers only where needed</h3><p>Measured speed is fine in Python (3.8 ms capture to click). Keep Rust or C only for hot spots like PipeWire cursor metadata if a spike shows a need.</p><span class="rec">Recommend: yes</span></div>
+<div class="card"><h3>8. Agents use the same API</h3><p>The MCP server is a thin adapter on the service API, off by default, local only, with the stop shortcut and edge tab indicator always in force.</p><span class="rec">Recommend: yes</span></div>
+</div>
+</div>
+
+<div class="band">
+<h2>How each use case flows</h2>
+<table class="stack">
+<thead><tr><th>Use case</th><th>Front door</th><th>Service does</th><th>Runs on</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Screenshots to PowerPoint</td><td>Panel or scheduler</td><td>Runner replays the capture loop, then the deck builder fills your layout's slots</td><td>Your desktop (idle) or hidden desktop</td><td>.pptx from your template, notification</td></tr>
+<tr><td>Scheduled jobs (e.g. 5 decks)</td><td>Scheduler</td><td>Queues them; screen parts one at a time, deck builds in parallel</td><td>As above</td><td>Decks in a folder, queue shown on the edge tab</td></tr>
+<tr><td>Quick lookup</td><td>Hotkey</td><td>Takes selected text, opens a search or chat site, types, presses Enter</td><td>Your desktop, now</td><td>Results page open</td></tr>
+<tr><td>App pack loop (e.g. product images)</td><td>Panel, CLI or agent</td><td>Runs the pack's named actions for each row of a list, at a polite pace</td><td>Your desktop or hidden desktop</td><td>Files saved, run log</td></tr>
+<tr><td>Visual test</td><td>CI or agent</td><td>Runs steps with assertions, captures failure shots</td><td>Hidden desktop or CI machine</td><td>JUnit report, exit code</td></tr>
+<tr><td>Agent drives an app</td><td>MCP</td><td>find, click, type, run_script on the user's grant</td><td>Your desktop</td><td>Answers to the agent, tab shows it's driving</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="band">
+<h2>What needs a spike before building</h2>
+<ol>
+<li><span class="rec risk">Hidden desktop on Linux</span> Can a nested headless GNOME session run apps and give giskard its own portal grant without a dialog nobody sees?</li>
+<li><span class="rec risk">Hidden desktop on Windows</span> A second desktop object doesn't render for capture. A loopback RDP session or a small VM may be needed.</li>
+<li><span class="rec risk">Service and the portal</span> Confirm GNOME accepts the restore token from a background service started at login, and still shows the sharing icon.</li>
+<li><span class="rec risk">Idle detection</span> Reliable "user is away" and "user touched the mouse" signals on GNOME Wayland (idle monitor, portal input events) and Windows.</li>
+</ol>
+<p>Once you approve or change this, I'll update SPEC.md to match, re-order the plan, and start with these spikes.</p>
+</div>
+</body>
+</html>
