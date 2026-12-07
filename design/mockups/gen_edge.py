@@ -119,7 +119,7 @@ const err = state === 'error';
 const caps = {{
   hidden: 'Hidden: only the arrow tab shows. Touch the edge or click the tab to open.',
   running: 'Running while hidden: a soft green light sweeps around the tab.',
-  done: 'Done: a small green tick above the arrow for 3 s after a run ends.',
+  done: 'Done: a small green tick above the arrow after a run ends; it stays until you hover the tab or open the panel.',
   recording: 'Recording while hidden: a red light sweeps around the tab, like Running, and a steady REC symbol (red dot in viewfinder corners) above the arrow.',
   error: 'Something needs a look: an amber light sweeps around the tab and an amber "!" sits above the arrow until you open the panel.',
   open: 'Open: slides out in 200 ms with an ease-out; slides back 350 ms after the pointer leaves.',
@@ -133,7 +133,7 @@ return {{
   running: state === 'open-running', notRunning: state !== 'open-running',
   tab_hidden: state === 'hidden' || state === 'dragging', tab_running: state === 'running', tab_done: state === 'done',
   tab_recording: state === 'recording', tab_error: err, tab_open: state === 'open', tab_open_running: state === 'open-running',
-  tabBg: t.surface2, tabBorder: hc ? t.borderStrong : t.border,
+  tabBg: t.surface2, tabBorder: t.borderStrong,
   tabShadow: hc ? 'none' : EL[this.props.theme ?? 'dark'],
   tabArrow: state !== 'done', tabTick: state === 'done',
   tabBadge: err || state === 'running' || state === 'open-running' || state === 'recording',

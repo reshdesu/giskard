@@ -14,8 +14,10 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - **Waiting on the person:** mockup sign-off (Theme, Type, re-themed screens; EdgePanel and EdgeTab signed off 2026-12-07);
   a yes before installing the login service (systemd user unit); a yes to
   `sudo apt install libpipewire-0.3-dev` for the Linux recorder.
-- **Mockup feedback applied (2026-12-07):** Error tab keeps its arrow with a small amber "!" badge
-  (approved); Running has a steady green dot with the sweep; Done shows a green tick for 3 s.
+- **Edge tab (2026-12-07, latest):** chevron in a fixed lower slot; upper slot shows the owl, or a
+  status symbol (REC dot in viewfinder corners, green tick, amber "!"); sweep in the state colour for
+  Running/Recording/Needs a look; outline uses border-strong; Done tick stays until hover or open.
+  Awaiting final sign-off. Open review items: check REC corners on a real screen at 100%/200%.
 - **Next step:** Linux recorder (after the PipeWire dev package yes), login start (after a yes),
   Linux hidden desktop as a job target. Edge tab states board is posted for review (EdgeTab).
 - **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with
