@@ -10,6 +10,9 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
   theme moved to pearl and slate (no pure white or black) on every board; soft shadow on the
   edge tab; 4/8 px corner rule; first-run share step redrawn from a real GNOME screenshot.
 - **Waiting on the person:** mockup sign-off (Theme, Type, EdgePanel, and the re-themed screens).
+- **Mockup feedback to apply first (2026-12-07):** Error tab keeps its arrow with a small amber "!"
+  badge instead of turning fully amber (asked; waiting for a yes). Add a visible green status: Running
+  keeps the green sweep plus a static green dot, and a short green "Done" tick after a run finishes.
 - **Next step:** Phase 2, recorder without grabbing (evdev events + ScreenCast cursor metadata on
   Linux, low-level hooks on Windows). Then the stop shortcut.
 - **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with
