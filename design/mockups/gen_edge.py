@@ -48,21 +48,15 @@ def panel_body(wide=False):
         return f'''{header}<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;min-height:0"><div style="display:flex;flex-direction:column;gap:12px">{status}{actions}{footer}</div>{scripts}</div>'''
     return f'''{header}{status}{actions}{scripts}<div style="flex:1"></div>{footer}'''
 
-def tab_html(direction, edge):
-    # direction: which way the arrow points; edge: which screen edge the tab hangs from.
-    # The tab's flat side always faces its edge (or the panel), its rounded side faces the screen.
-    arrows = {"right": "M1 1 L7 5 L1 9 Z", "left": "M7 1 L1 5 L7 9 Z", "up": "M1 7 L5 1 L9 7 Z", "down": "M1 1 L5 7 L9 1 Z"}
-    vertical = direction in ("left", "right")
-    w, h = (16, 46) if vertical else (46, 16)
-    rad = {"left": "0 4px 4px 0", "right": "4px 0 0 4px", "bottom": "4px 4px 0 0"}[edge]
-    corner = {"left": "right:{{badgeOff}};top:{{badgeOff}}", "right": "left:{{badgeOff}};top:{{badgeOff}}", "bottom": "right:{{badgeOff}};top:{{badgeOff}}"}[edge]
-    vb = "0 0 8 10" if vertical else "0 0 10 8"
-    sw, shh = (8, 10) if vertical else (10, 8)
-    return f'''<div data-ui="edge-tab" class="{{{{tabClass}}}}" style="position:relative;width:{w}px;height:{h}px;box-sizing:border-box;border-radius:{rad};background:{{{{tabBg}}}};border:1px solid {{{{tabBorder}}}};box-shadow:{{{{tabShadow}}}};display:flex;align-items:center;justify-content:center;flex:none;--sweep:{{{{t.indicator}}}};--fill:{{{{t.surface2}}}}">
-<sc-if value="{{{{tabArrow}}}}" hint-placeholder-val="{{{{ true }}}}"><svg width="{sw}" height="{shh}" viewBox="{vb}" aria-hidden="true"><path d="{{{{arrow_{direction}}}}}" fill="{{{{t.text2}}}}"/></svg></sc-if>
-<sc-if value="{{{{tabTick}}}}" hint-placeholder-val="{{{{ false }}}}"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 5.5 L3.6 7.6 L8.5 2.4" fill="none" stroke="{{{{t.successText}}}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if>
-<sc-if value="{{{{tabBadge}}}}" hint-placeholder-val="{{{{ false }}}}"><span data-ui="edge-tab-badge" class="{{{{badgeClass}}}}" style="position:absolute;{corner};width:{{{{badgeSize}}}};height:{{{{badgeSize}}}};border-radius:50%;background:{{{{badgeBg}}}};border:1.5px solid {{{{t.bg}}}};display:flex;align-items:center;justify-content:center;font-size:8px;line-height:1;font-weight:800;color:{{{{bangInk}}}}">{{{{badgeText}}}}</span></sc-if>
-</div>'''
+import edgetab_spec as ES
+
+TPL = {k: "{{t.%s}}" % k for k in ("text", "text2", "successText", "recording", "accent", "bg", "warning", "surface2", "indicator")}
+TPL.update(ink="{{bangInk}}", edgeBorder="{{tabBorder}}", shadow="{{tabShadow}}")
+
+def tab_html(states, edge):
+    """The shared edge tab drawing (same as the EdgeTab board), one copy per state."""
+    return "".join(f'<sc-if value="{{{{tab_{st.replace('-', '_')}}}}}" hint-placeholder-val="{{{{ false }}}}">{ES.tab(TPL, st, edge)}</sc-if>'
+                   for st in states)
 
 DESK = '''position:relative;width:1280px;height:800px;overflow:hidden;background:radial-gradient(1200px 700px at 70% 20%, #2B3A5C 0%, #141B2E 55%, #0B0F19 100%)'''
 TOPBAR = '''<div style="position:absolute;left:0;top:0;right:0;height:28px;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;z-index:1">Sat 6 Dec 21:05</div>'''
@@ -83,8 +77,8 @@ def edge_block(edge):
         pstyle = "width:560px;height:320px;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px;background:{{t.surface}};color:{{t.text}};border:1px solid {{t.border}};border-bottom:none;border-radius:8px 8px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.35)"
     return f'''<sc-if value="{{{{is_{edge}}}}}" hint-placeholder-val="{{{{ {'true' if edge == 'left' else 'false'} }}}}">
 <div style="{wrap}">
-<sc-if value="{{{{isOpen}}}}" hint-placeholder-val="{{{{ true }}}}"><div data-ui="edge-panel" class="gk" style="{pstyle}">{panel_body(wide=not vertical)}</div>{tab_html(open_dir, edge)}</sc-if>
-<sc-if value="{{{{isHidden}}}}" hint-placeholder-val="{{{{ false }}}}">{tab_html(hidden_dir, edge)}</sc-if>
+<sc-if value="{{{{isOpen}}}}" hint-placeholder-val="{{{{ true }}}}"><div data-ui="edge-panel" class="gk" style="{pstyle}">{panel_body(wide=not vertical)}</div>{tab_html(("open", "open-running"), edge)}</sc-if>
+<sc-if value="{{{{isHidden}}}}" hint-placeholder-val="{{{{ false }}}}">{tab_html(("hidden", "running", "done", "recording", "error"), edge)}</sc-if>
 </div></sc-if>'''
 
 DRAG = '''<sc-if value="{{isDragging}}" hint-placeholder-val="{{ false }}">
@@ -103,13 +97,8 @@ body = f'''<div class="gk" data-ui="edge-desktop" style="{DESK}">{TOPBAR}{APP}
 <div class="gk" style="position:absolute;right:16px;top:40px;z-index:4;font-size:12px;color:rgba(255,255,255,.75);text-align:right;max-width:420px">{{{{caption}}}}</div>
 </div>'''
 
-css = """@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
-@keyframes spin{to{--a:360deg}}
-@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.7}}
-.pulse{animation:pulse 1.6s ease-in-out infinite}
-.sweep{border-color:transparent !important;background:linear-gradient(var(--fill),var(--fill)) padding-box,conic-gradient(from var(--a),var(--fill) 0 65%,var(--sweep) 85%,var(--fill) 100%) border-box !important;border-width:2px !important;animation:spin 2s linear infinite}
-.ring{animation:pulse 2s ease-in-out infinite}
-@media (prefers-reduced-motion: reduce){.sweep{animation:none;background:linear-gradient(var(--fill),var(--fill)) padding-box,linear-gradient(var(--sweep),var(--sweep)) border-box !important}.pulse,.ring{animation:none}}
+css = ES.SWEEP_CSS + """.ring{animation:pulse 2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.ring{animation:none}}
 """
 
 props = json.dumps({
@@ -142,7 +131,8 @@ return {{
   is_left: edge === 'left' && state !== 'dragging', is_right: edge === 'right' && state !== 'dragging', is_bottom: edge === 'bottom' && state !== 'dragging',
   isOpen: open, isHidden: !open, isDragging: state === 'dragging',
   running: state === 'open-running', notRunning: state !== 'open-running',
-  tabClass: (state === 'running' || state === 'open-running') ? 'sweep' : '',
+  tab_hidden: state === 'hidden' || state === 'dragging', tab_running: state === 'running', tab_done: state === 'done',
+  tab_recording: state === 'recording', tab_error: err, tab_open: state === 'open', tab_open_running: state === 'open-running',
   tabBg: t.surface2, tabBorder: hc ? t.borderStrong : 'transparent',
   tabShadow: hc ? 'none' : EL[this.props.theme ?? 'dark'],
   tabArrow: state !== 'done', tabTick: state === 'done',

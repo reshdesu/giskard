@@ -50,38 +50,21 @@ def chips(th, colors=None, small=False):
                    f'background:{t["surface-2"]};border:1px solid {t["border"]};font-size:12px;color:{t["text"]}">{mark}{word}</span>')
     return f'<div style="display:flex;flex-wrap:wrap;gap:6px">{"".join(out)}</div>'
 
+import edgetab_spec as ES
+
 def tab(th, state):
-    """Same tab and badges as the EdgeTab board: status is a corner badge, the arrow stays."""
-    t = T["themes"][th]
-    arrow = f'<svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M1 1 L7 5 L1 9 Z" fill="{t["text-2"]}"/></svg>'
-    extra, cls = "", ""
-    bg, border = t["surface-2"], t["border-strong"]
-    dot = lambda col, c="": (f'<span class="{c}" style="position:absolute;right:-4px;top:-4px;width:8px;height:8px;border-radius:50%;'
-                             f'background:{col};border:1.5px solid {t["bg"]}"></span>')
-    if state == "running":
-        cls = f"sweep-{th}"
-        extra = dot(t["accent"])
-    if state == "done":
-        arrow = (f'<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 5.5 L3.6 7.6 L8.5 2.4" fill="none" '
-                 f'stroke="{t["success-text"]}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
-    if state == "recording":
-        extra = dot(t["recording"], "pulse")
-    if state == "error":
-        ink = t["bg"] if th.startswith("dark") else t["text"]
-        extra = (f'<span style="position:absolute;right:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:{t["warning"]};'
-                 f'border:1.5px solid {t["bg"]};display:flex;align-items:center;justify-content:center;font-size:8px;line-height:1;font-weight:800;color:{ink}">!</span>')
-    edge_style = (f'border:1px solid {border};border-left:none' if th.endswith('-hc')
-                  else f'border:1px solid transparent;border-left:none;box-shadow:{T["elevation"][th]}')
+    """The shared edge tab drawing (same as the EdgeTab board), on a line that marks the screen edge."""
+    t = ES.camel_theme(T["themes"][th])
+    c = ES.static_colours(th, t, T["elevation"])
     return (f'<div style="display:flex;flex-direction:column;align-items:center;gap:6px">'
-            f'<div title="The tab is flush with the screen edge (the line on its left), so that side has no border" style="display:flex;align-items:center;padding:6px 10px 6px 0;border-left:2px solid {t["border"]}">'
-            f'<div class="{cls}" style="position:relative;width:16px;height:46px;border-radius:0 4px 4px 0;background:{bg};'
-            f'{edge_style};display:flex;align-items:center;justify-content:center">{arrow}{extra}</div></div>'
-            f'<span style="font-size:11px;color:{t["text-2"]}">{state.capitalize()}</span></div>')
+            f'<div style="display:flex;align-items:center;padding:6px 10px 6px 0;border-left:2px solid {t["border"]}">'
+            f'{ES.tab(c, state, "left")}</div>'
+            f'<span style="font-size:11px;color:{t["text2"]}">{state.capitalize()}</span></div>')
 
 def theme_col(th):
     t = T["themes"][th]
     groups = "".join(f'<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:11px;font-weight:600;color:{t["text-2"]};text-transform:uppercase;letter-spacing:0.06em;margin:6px 0 2px">{g}</span>{"".join(swatch(th, k) for k in ks)}</div>' for g, ks in GROUPS)
-    tabs = "".join(tab(th, s) for s in ("idle", "running", "done", "recording", "error"))
+    tabs = "".join(tab(th, s) for s in ("hidden", "running", "done", "recording", "error"))
     return (f'<section data-ui="theme-{th}" style="background:{t["bg"]};color:{t["text"]};border-radius:8px;border:1px solid {t["border"]};padding:18px;display:flex;flex-direction:column;gap:12px">'
             f'<h2 style="font-size:17px;font-weight:600">{NAMES[th]}</h2>{groups}'
             f'<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:600;color:{t["text-2"]};text-transform:uppercase;letter-spacing:0.06em">Status chips</span>{chips(th)}</div>'
@@ -102,18 +85,7 @@ def cvd_block(th):
     return (f'<div data-ui="cvd-{th}" style="background:{t["bg"]};border:1px solid {t["border"]};border-radius:8px;padding:16px">'
             f'<h3 style="font-size:14px;font-weight:600;color:{t["text"]};margin-bottom:6px">{NAMES[th]}: colour-blind previews</h3>{body}</div>')
 
-css_sweeps = ""
-for th, t in T["themes"].items():
-    css_sweeps += (f".sweep-{th}{{border-color:transparent !important;background:"
-                   f"linear-gradient({t['surface-2']},{t['surface-2']}) padding-box,"
-                   f"conic-gradient(from var(--a), {t['surface-2']} 0 65%, {t['indicator']} 85%, {t['surface-2']} 100%) border-box !important;"
-                   f"border:2px solid transparent !important;border-left:none !important;animation:spin 2s linear infinite}}\n")
-css = """@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
-@keyframes spin{to{--a:360deg}}
-@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.75}}
-.pulse{animation:pulse 1.6s ease-in-out infinite}
-@media (prefers-reduced-motion: reduce){[class^=sweep-],.pulse{animation:none !important}}
-""" + css_sweeps
+css = ES.SWEEP_CSS
 
 L = T["themes"]["light"]
 body = f'''<div class="gk" data-ui="theme" style="width:100%;box-sizing:border-box;padding:36px;background:{L["bg"]};color:{L["text"]};display:flex;flex-direction:column;gap:22px">

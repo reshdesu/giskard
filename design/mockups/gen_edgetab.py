@@ -10,42 +10,16 @@ ARROW_IN = "M1 1 L7 5 L1 9 Z"      # tab on the left edge: points into the scree
 ARROW_OUT = "M7 1 L1 5 L7 9 Z"     # panel open: points back to the edge (click to close)
 TICK = "M1.5 5.5 L3.6 7.6 L8.5 2.4"
 
+import edgetab_spec as ES
+
 def tab(t, theme, state):
-    """The 1x tab (16x46 on the left edge; 20x46 on hover)."""
-    w = 20 if state == "hover" else 16
-    shadow = EL[theme] if not theme.endswith("hc") else "none"
-    border = "1px solid transparent"
-    cls = ""
-    inner = f'<svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="{ARROW_IN}" fill="{t["text2"] if state != "hover" else t["text"]}"/></svg>'
-    badge = ""
-    bg = t["surface2"]
-    if state == "open":
-        inner = f'<svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="{ARROW_OUT}" fill="{t["text2"]}"/></svg>'
-    if state == "running":
-        cls = "sweep"
-        badge = f'<span style="position:absolute;right:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:{t["accent"]};border:1.5px solid {t["bg"]}"></span>'
-    if state == "done":
-        inner = f'<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="{TICK}" fill="none" stroke="{t["successText"]}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-    if state == "recording":
-        badge = f'<span class="pulse" style="position:absolute;right:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:{t["recording"]};border:1.5px solid {t["bg"]}"></span>'
-    if state == "error":
-        ink = t["bg"] if theme.startswith("dark") else t["text"]
-        badge = (f'<span style="position:absolute;right:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:{t["warning"]};'
-                 f'border:1.5px solid {t["bg"]};display:flex;align-items:center;justify-content:center;font-size:8px;line-height:1;font-weight:800;color:{ink}">!</span>')
-    if state == "error-old":
-        bg = t["warning"]
-        ink = t["bg"] if theme.startswith("dark") else t["text"]
-        inner = f'<span style="font-size:12px;font-weight:800;color:{ink}">!</span>'
+    """The 1x tab from the shared drawing; Open adds a sliver of the panel it hangs from."""
+    c = ES.static_colours(theme, t, EL)
     panel = ""
     if state == "open":
-        panel = f'<div style="width:22px;height:120px;background:{t["surface"]};border:1px solid {t["border"]};border-left:none;border-radius:0 8px 8px 0;box-shadow:{shadow if shadow != "none" else "none"};margin-right:-1px"></div>'
-        radius = "0 4px 4px 0"
-    else:
-        radius = "0 4px 4px 0"
-    return (f'<div style="display:flex;align-items:center">{panel}'
-            f'<div data-ui="edge-tab" class="{cls}" style="position:relative;width:{w}px;height:46px;box-sizing:border-box;border-radius:{radius};'
-            f'background:{bg};border:{border};box-shadow:{shadow};display:flex;align-items:center;justify-content:center;flex:none;'
-            f'--sweep:{t["indicator"]};--fill:{t["surface2"]}">{inner}{badge}</div></div>')
+        panel = (f'<div style="width:22px;height:120px;background:{t["surface"]};border:1px solid {t["border"]};border-left:none;'
+                 f'border-radius:0 8px 8px 0;box-shadow:{c["shadow"]};margin-right:-1px"></div>')
+    return f'<div style="display:flex;align-items:center">{panel}{ES.tab(c, state, "left")}</div>'
 
 STATES = [
     ("hidden", "Hidden", "Arrow points into the screen. Click or touch the edge to open."),
@@ -83,13 +57,7 @@ body = f'''<div class="gk" style="width:1280px;box-sizing:border-box;padding:24p
 always stays visible: green dot while running, green tick when done, red dot while recording, amber "!" when something needs a look.</p></div>
 {sheet("dark", "Dark")}{sheet("light", "Light")}</div>'''
 
-css = """@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
-@keyframes spin{to{--a:360deg}}
-@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.7}}
-.pulse{animation:pulse 1.6s ease-in-out infinite}
-.sweep{border-color:transparent !important;background:linear-gradient(var(--fill),var(--fill)) padding-box,conic-gradient(from var(--a),var(--fill) 0 65%,var(--sweep) 85%,var(--fill) 100%) border-box !important;border-width:2px !important;animation:spin 2s linear infinite}
-@media (prefers-reduced-motion: reduce){.sweep{animation:none;background:linear-gradient(var(--fill),var(--fill)) padding-box,linear-gradient(var(--sweep),var(--sweep)) border-box !important}.pulse{animation:none}}
-"""
+css = ES.SWEEP_CSS
 html = page("giskard edge tab states", body, css, props='{"$preview":{"width":1280,"height":1360}}')
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "EdgeTab.dc.html"), "w").write(html)
 print("ok", len(html))
