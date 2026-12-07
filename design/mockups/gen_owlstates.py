@@ -24,6 +24,12 @@ STATES = [
     ("offline", "Offline", "Service not running"),
 ]
 
+def left_edge(state, u):
+    """Leftmost x of each symbol (owl units, before scaling), so the gap to the ear can be set exactly."""
+    sw = max(6.5, 1.15 * u)
+    return {"paused": 126 - 2.5 - sw, "permission": 118 - sw / 2, "recording": 111.5 + 2.7 * (1 - max(1.1, u / 2.7) / 2),
+            "done": 113 - sw * 0.55, "error": 112.5}.get(state, 110)
+
 def symbol(state, t, u):
     """The one symbol by the top-right ear, centred near (126, 30) in owl units; u = owl units per screen pixel."""
     ink, sw = t["text2"], max(6.5, 1.15 * u)
@@ -51,12 +57,13 @@ def owl(state, theme, size):
     colour = {"running": t["successText"], "error": t["warningText"]}.get(state, t["text2"])
     mid = f"os-{theme}-{state}-{size}"
     k = {48: 1.0, 32: 1.15, 24: 1.3, 16: 1.5}[size]   # symbols grow at small sizes so they still read
-    L = 108.5 + max(4, 1.3 * u)   # symbol's left edge: at least ~1.3 px clear of the ear at every size
-    right = L + 32 * k
+    L = 108.25 + 1.0 * u          # ear's outer edge plus exactly 1 px of air at every size
+    xl = left_edge(state, u / k)
+    right = L + (144 - xl) * k
     vb = f"{VB[0]} {VB[1]} {right - VB[0]:.1f} {VB[3]}"
     w = round(size * (right - VB[0]) / VB[3], 2)
     sym = symbol(state, t, u / k)
-    if sym: sym = f'<g transform="translate({L:.1f} {2 + 28 * k:.1f}) scale({k}) translate(-110 -30)">{sym}</g>'
+    if sym: sym = f'<g transform="translate({L:.1f} {2 + 28 * k:.1f}) scale({k}) translate({-xl:.2f} -30)">{sym}</g>'
     if state == "offline":   # asleep: outline only, eyes closed
         body = (f'<path d="{ES.OWL_BODY}" fill="none" stroke="{colour}" stroke-width="{1.2 * u}" stroke-linejoin="round"/>'
                 f'<path d="M38.5 51 Q48.7 61 58.9 51 M68.5 51 Q78.7 61 88.9 51" fill="none" stroke="{colour}" stroke-width="{max(5, 1.15 * u)}" stroke-linecap="round"/>')
