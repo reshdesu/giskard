@@ -51,11 +51,12 @@ def owl(state, theme, size):
     colour = {"running": t["successText"], "error": t["warningText"]}.get(state, t["text2"])
     mid = f"os-{theme}-{state}-{size}"
     k = {48: 1.0, 32: 1.15, 24: 1.3, 16: 1.5}[size]   # symbols grow at small sizes so they still read
-    right = 126 + 13 * k + 2
+    L = 108.5 + max(4, 1.3 * u)   # symbol's left edge: at least ~1.3 px clear of the ear at every size
+    right = L + 32 * k
     vb = f"{VB[0]} {VB[1]} {right - VB[0]:.1f} {VB[3]}"
     w = round(size * (right - VB[0]) / VB[3], 2)
     sym = symbol(state, t, u / k)
-    if sym: sym = f'<g transform="translate(126 {2 + 28 * k:.1f}) scale({k}) translate(-126 -30)">{sym}</g>'
+    if sym: sym = f'<g transform="translate({L:.1f} {2 + 28 * k:.1f}) scale({k}) translate(-110 -30)">{sym}</g>'
     if state == "offline":   # outline only, eyes kept
         body = (f'<path d="{ES.OWL_BODY}" fill="none" stroke="{colour}" stroke-width="{1.2 * u}" stroke-linejoin="round"/>'
                 f'<circle cx="48.7" cy="53" r="9.6" fill="{colour}"/><circle cx="78.7" cy="53" r="9.6" fill="{colour}"/>')
