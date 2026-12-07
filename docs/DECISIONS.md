@@ -61,3 +61,5 @@ Short log of decisions and why. Newest last. Details live in [SPEC.md](SPEC.md).
 | 2026-12-07 | Sweep uses the same 1 px border as every other tab | One outline weight across states |
 | 2026-12-07 | Owl turns green (success-text) while a job runs | Running needs a signal besides the 1 px sweep; green owl also echoes the brand |
 | 2026-12-07 | Edge tab design signed off | Owl\/status slot over a fixed chevron, sweep in state colour, green owl while running, REC in viewfinder corners, tick until seen, one 1 px border-strong outline |
+| 2026-12-07 | One owl icon family for all state displays: owl colour or one symbol by its top-right ear; states Idle, Running, Paused, Waiting for permission, Recording, Done, Needs a look, Offline (see SPEC "Owl states") | Person asked to use the logo for states and record it; keeps brand and shape-based meaning across tab, tray, notifications and screens |
+| 2026-12-07 | Needs a look on the edge tab: the unchanged owl in amber with a tilted "!" by its ear (replaces the plain "!") | Person chose it from their Gemini example; reads at real size, not colour-only |

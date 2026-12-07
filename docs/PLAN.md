@@ -19,6 +19,8 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
   Running/Recording/Needs a look; outline uses border-strong; Done tick stays until hover or open.
   Owl turns green while running; one 1 px outline for all states. Signed off 2026-12-07.
   To check once built: REC corners on a real screen at 100%/200%.
+- **Owl states (2026-12-07):** one icon family for every state display, written up in SPEC
+  "Owl states". Next: an Owl states board in the mockups (48/32/24/16 px, Dark and Light) for review.
 - **Next step:** Linux recorder (after the PipeWire dev package yes), login start (after a yes),
   Linux hidden desktop as a job target. Edge tab states board is posted for review (EdgeTab).
 - **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with

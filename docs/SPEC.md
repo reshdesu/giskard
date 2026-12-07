@@ -280,11 +280,44 @@ any monitor; it snaps to the nearest real edge (never the seam between two monit
 remembers the spot. Left is the default. Sizes and contents come from the mockups (EdgePanel
 board): 320 x 600 px on a side edge, 560 x 320 px at the top or bottom.
 
-Activity on the hidden tab, coloured from the theme's `indicator`, `recording` and `warning`
-tokens: running = a soft light sweeps around the tab border (2 s loop); recording = a red dot
-with a gentle pulse; error = amber tab with "!" until the panel is opened; idle = plain arrow.
+The tab (16 x 46 px, signed off 2026-12-07; drawn once in `design/mockups/edgetab_spec.py`)
+has two fixed slots: the chevron sits in the lower slot in every state, so it never moves, and
+the upper slot shows the owl or a status symbol (see "Owl states" below). Live states also
+run a light around the tab's 1 px outline (`border-strong`), 2 s per lap: green while running,
+red while recording, amber while something needs a look. Hover changes colour only, never size.
 With reduced motion (GNOME `enable-animations`, Windows client-area animation) there is no
-slide, the sweep becomes a still ring and the dot stops pulsing.
+slide and the sweep becomes a still ring in the same colour.
+
+## Owl states (one icon family for the whole app)
+
+Decided 2026-12-07. Every place that shows giskard's state uses the same owl from `assets/`,
+never a new drawing: full face (face line, wing swooshes) at 48 px and up, the simplified owl
+(outline, eyes, beak) below 48 px. A state changes the owl in only two ways, so it stays
+recognisable: the owl's colour, or one symbol in a fixed spot by its top-right ear. State is
+never colour alone; each state also has its own shape and its own word.
+
+| State | Owl | Symbol by the ear | Word | When |
+|---|---|---|---|---|
+| Idle | grey (`text-2`); full colour logo where the brand shows | none | Ready | nothing running |
+| Running | green (`success-text`) | none (the tab adds the green sweep) | Running | a job is on screen or in the background |
+| Paused | grey | pause bars | Paused: you're using the computer | a screen job waits for 3 s of quiet after the person moved the mouse or typed |
+| Waiting for permission | grey | small key | Needs your OK | the portal or Windows is waiting for the person's yes (screen sharing, input); never silent |
+| Recording | grey | REC: red dot in viewfinder corners | Recording | the person is teaching giskard |
+| Done | grey | green tick | Done | a run finished; stays until hovered or opened, not on a timer |
+| Needs a look | amber (`warning-text`) | tilted "!" in the same amber | Needs a look | a step failed or a target wasn't found |
+| Offline | grey outline only, no fill | none | Service not running | the background service isn't reachable |
+
+Rules:
+- One symbol at a time, in one spot. Priority when several apply: Needs a look, Waiting for
+  permission, Recording, Paused, Running, Done, Idle.
+- Recording and errors win over a running job; the job's own detail lives in the panel.
+- No info, play or sound-wave badges: giskard records clicks and keys, not audio, and a play
+  symbol clashes with the Run button.
+- Where each size is used: edge tab 10 px slot (symbol replaces the owl except for Needs a look,
+  which keeps the owl); tray 16-24 px (simplified owl plus symbol); notifications 48 px (full
+  face plus symbol); empty and Failure screens 96 px and up (full face; Needs a look may use the
+  surprised face there).
+- The Owl states board in the mockups is the drawing of record; build to it.
 
 **Linux (GNOME Wayland):** native Wayland clients can't stay on top or pick their position, so
 the panel window runs under XWayland (`QT_QPA_PLATFORM=xcb`) as an override-redirect window
