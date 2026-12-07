@@ -18,7 +18,7 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 2. `uv venv --python /usr/bin/python3 --system-site-packages .venv && uv pip install --python .venv -e ".[dev]"`
 3. `.venv/bin/pytest` must pass before and after a change.
 4. Live checks on odin: `.venv/bin/giskard bench` and `.venv/bin/python spikes/edge_panel.py`.
-   GNOME asks once to share: All screens, "Allow remote interaction" on, "Remember" ticked.
+   GNOME asks once to share: click each screen (no "all screens" button), "Allow remote interaction" on, "Remember" ticked.
    `giskard forget` drops the saved grant.
 5. Any UI change: update the mockups first and get the person's review.
 6. Commit small, push to main, keep CI green (Ubuntu and Windows), update **Now**.
@@ -53,6 +53,8 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - [ ] Stop shortcut: GlobalShortcuts portal / RegisterHotKey. Accept: stops a run within 100 ms
 - [ ] OCR default chosen (Tesseract vs RapidOCR) after a quick accuracy and speed check; ask
       before any apt install
+- [ ] Missed-screen check: compare shared streams with the OS's monitors and name any screen
+      giskard can't see, with a button to ask again. Accept: share one of two screens, get told
 - [ ] Typing beyond US layout (keysym path on Linux, Unicode SendInput on Windows)
 
 ## Phase 3: UI from the mockups (after sign-off)
