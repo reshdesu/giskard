@@ -55,8 +55,9 @@ Short log of decisions and why. Newest last. Details live in [SPEC.md](SPEC.md).
 | 2026-12-07 | Edge tab state look signed off | Sweep in state colour for Running/Recording/Error, ringless 10 px badges, Done still with tick, hover colour-only |
 | 2026-12-07 | Recording dot pulse is scale-only, no fade | Fade washed out the red; dot stays solid |
 | 2026-12-07 | Recording dot blinks like a camera REC light (1 s on/off), not grow or breathe | Person chose it: most familiar "recording" signal; still under flash limits; still with reduced motion |
-| 2026-12-07 | Status symbols sit inside the edge tab above the chevron; Running has none; Recording is a steady REC symbol (red dot in viewfinder corners, like a camera REC icon), replacing the blink | Self-contained tab; sweep carries motion; symbols keep states apart by shape with reduced motion (proposed, awaiting sign-off) |
-| 2026-12-07 | Edge tab: chevron in a fixed lower slot; upper slot shows the status symbol, or the one-colour giskard owl when there is none | Arrow never moves; tab says whose it is (proposed, awaiting sign-off) |
+| 2026-12-07 | Status symbols sit inside the edge tab above the chevron; Running has none; Recording is a steady REC symbol (red dot in viewfinder corners, like a camera REC icon), replacing the blink | Self-contained tab; sweep carries motion; symbols keep states apart by shape with reduced motion |
+| 2026-12-07 | Edge tab: chevron in a fixed lower slot; upper slot shows the status symbol, or the one-colour giskard owl when there is none | Arrow never moves; tab says whose it is |
 | 2026-12-07 | Tab outline uses border-strong in all themes; Done tick stays until hover or panel open | UX review: outline was ~1.3:1 in Light (now ~2.9:1); 3 s Done was easy to miss |
 | 2026-12-07 | Sweep uses the same 1 px border as every other tab | One outline weight across states |
 | 2026-12-07 | Owl turns green (success-text) while a job runs | Running needs a signal besides the 1 px sweep; green owl also echoes the brand |
+| 2026-12-07 | Edge tab design signed off | Owl\/status slot over a fixed chevron, sweep in state colour, green owl while running, REC in viewfinder corners, tick until seen, one 1 px border-strong outline |

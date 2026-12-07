@@ -17,7 +17,8 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - **Edge tab (2026-12-07, latest):** chevron in a fixed lower slot; upper slot shows the owl, or a
   status symbol (REC dot in viewfinder corners, green tick, amber "!"); sweep in the state colour for
   Running/Recording/Needs a look; outline uses border-strong; Done tick stays until hover or open.
-  Awaiting final sign-off. Open review items: check REC corners on a real screen at 100%/200%.
+  Owl turns green while running; one 1 px outline for all states. Signed off 2026-12-07.
+  To check once built: REC corners on a real screen at 100%/200%.
 - **Next step:** Linux recorder (after the PipeWire dev package yes), login start (after a yes),
   Linux hidden desktop as a job target. Edge tab states board is posted for review (EdgeTab).
 - **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with
