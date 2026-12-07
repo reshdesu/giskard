@@ -25,7 +25,7 @@ STATES = [
     ("hidden", "Hidden", "Arrow points into the screen. Click or touch the edge to open."),
     ("hover", "Hover", "Same size; the tab turns one step stronger and the arrow darkens, so you know it's live."),
     ("open", "Open", "Arrow flips to point back at the edge: click it to close."),
-    ("running", "Running", "Green light sweeps around the tab. No symbol: the sweep says it."),
+    ("running", "Running", "Green light sweeps around the tab and the owl turns green."),
     ("done", "Done", "Green tick above the arrow after a run ends; stays until you hover or open the panel."),
     ("recording", "Recording", "Red sweep, and a steady REC symbol (red dot in viewfinder corners) above the arrow."),
     ("error", "Needs a look", "Amber sweep and an amber \"!\" above the arrow until you open the panel."),

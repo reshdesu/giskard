@@ -59,3 +59,4 @@ Short log of decisions and why. Newest last. Details live in [SPEC.md](SPEC.md).
 | 2026-12-07 | Edge tab: chevron in a fixed lower slot; upper slot shows the status symbol, or the one-colour giskard owl when there is none | Arrow never moves; tab says whose it is (proposed, awaiting sign-off) |
 | 2026-12-07 | Tab outline uses border-strong in all themes; Done tick stays until hover or panel open | UX review: outline was ~1.3:1 in Light (now ~2.9:1); 3 s Done was easy to miss |
 | 2026-12-07 | Sweep uses the same 1 px border as every other tab | One outline weight across states |
+| 2026-12-07 | Owl turns green (success-text) while a job runs | Running needs a signal besides the 1 px sweep; green owl also echoes the brand |

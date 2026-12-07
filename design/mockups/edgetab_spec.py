@@ -55,10 +55,11 @@ def tab(c: dict, state: str, edge: str = "left") -> str:
     # status symbol sits inside the tab, above the chevron (left of it on the bottom edge); Running has none: the sweep says it
     sym = ""
     pos = "position:absolute;top:7px;left:50%;translate:-50% 0;" if vertical else "position:absolute;left:7px;top:50%;translate:0 -50%;"
+    owl_ink = c["successText"] if state in ("running", "open-running") else ink   # the owl turns green while a job runs
     if state in ("hidden", "hover", "open", "open-running", "running"):   # no status: the giskard owl says whose tab this is
         sym = (f'<svg data-ui="edge-tab-owl" width="10" height="10" viewBox="17 10 94 106" aria-hidden="true" style="{pos}flex:none">'
                f'<mask id="gk-owl" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><path d="{OWL_BODY}" fill="white" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>{OWL_CUTS}</mask>'
-               f'<rect x="0" y="0" width="128" height="128" fill="{ink}" mask="url(#gk-owl)"/></svg>')
+               f'<rect x="0" y="0" width="128" height="128" fill="{owl_ink}" mask="url(#gk-owl)"/></svg>')
     if state == "recording":
         sym = (f'<svg data-ui="edge-tab-status" width="11" height="11" viewBox="0 0 11 11" aria-hidden="true" style="{pos}flex:none">'
                f'<path d="{REC_FRAME}" fill="none" stroke="{ink}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>'
