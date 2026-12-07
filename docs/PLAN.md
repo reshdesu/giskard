@@ -9,8 +9,8 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - **Last done (2026-12-07):** edge panel spike on odin, theme tokens, Theme/Type/EdgePanel
   boards, Inter on every board, spec covers both OSes, Windows CI smoke test for the panel.
 - **Waiting on the person:** mockup sign-off (Theme, Type and EdgePanel boards are new).
-- **Next step:** check the Windows CI run of the edge panel test, then Phase 2 (recorder
-  without grabbing, stop shortcut) while the mockups are reviewed.
+- **Next step:** Phase 2, recorder without grabbing, then the stop shortcut, while the
+  mockups are reviewed.
 
 ## How to resume
 
@@ -46,7 +46,7 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
 ## Phase 2: core gaps (both OSes)
 
-- [ ] Windows CI: edge panel opens and hides (test added; confirm the run is green)
+- [x] Windows CI: edge panel opens and hides (green on windows-latest, 3.12 and 3.13)
 - [ ] Recorder without grabbing: evdev events + ScreenCast cursor metadata (PyO3 or ctypes);
       Windows: low-level mouse/keyboard hooks. Accept: record 10 clicks, replay finds all 10
 - [ ] Stop shortcut: GlobalShortcuts portal / RegisterHotKey. Accept: stops a run within 100 ms
