@@ -47,11 +47,12 @@ def tab(c: dict, state: str, edge: str = "left") -> str:
     d = BACK[edge] if state in ("open", "open-running") else INTO[edge]
     vb, sw, sh = ("0 0 8 10", 8, 10) if d in ("left", "right") else ("0 0 10 8", 10, 8)
     ink = c["text"] if state == "hover" else c["text2"]
-    inner = f'<svg width="{sw}" height="{sh}" viewBox="{vb}" aria-hidden="true"><path d="{ARROWS[d]}" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    shift = "translate:0 6px" if vertical else "translate:6px 0"   # chevron always in the lower slot, so it never moves between states
+    inner = f'<svg width="{sw}" height="{sh}" viewBox="{vb}" aria-hidden="true" style="{shift}"><path d="{ARROWS[d]}" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     bg = f'color-mix(in srgb, {c["surface2"]} 88%, {c["text"]})' if state == "hover" else c["surface2"]
     # status symbol sits inside the tab, above the chevron (left of it on the bottom edge); Running has none: the sweep says it
     sym = ""
-    pos = "position:absolute;top:4px;left:50%;translate:-50% 0;" if vertical else "position:absolute;left:4px;top:50%;translate:0 -50%;"
+    pos = "position:absolute;top:7px;left:50%;translate:-50% 0;" if vertical else "position:absolute;left:7px;top:50%;translate:0 -50%;"
     if state == "recording":
         sym = (f'<svg data-ui="edge-tab-status" width="11" height="11" viewBox="0 0 11 11" aria-hidden="true" style="{pos}flex:none">'
                f'<path d="{REC_FRAME}" fill="none" stroke="{ink}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>'
