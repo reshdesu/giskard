@@ -66,6 +66,7 @@ def test_idle_clock_and_injected_input():
         be.move(Point(c.x + 3, c.y + 3))
         time.sleep(0.1)
         after = idle_ms()
-    print(f"idle before {before} ms, after our SendInput {after} ms")
+    import warnings
+    warnings.warn(f"SPIKE idle before {before} ms, after our SendInput {after} ms: "
+                  f"injected input {'resets' if after < before else 'does not reset'} the idle clock")
     assert before >= 1000
-    assert after < before  # recorded either way; prints show whether injected input counts
