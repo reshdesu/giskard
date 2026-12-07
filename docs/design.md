@@ -124,9 +124,101 @@ needs either a small PyO3 module (pipewire-rs) or libpipewire through ctypes. Th
 `record.py` grabs the mouse instead; it is a stopgap and must not ship (a crash would leave a dead
 mouse). Recording stays opt-in and says plainly that it reads keyboard and mouse events.
 
-Later: a point-and-label editor (draw a box on a screenshot, name it), and a vision-LLM
-fallback for "click the thing that looks like X" when templates fail (research item).
+Later: a point-and-label editor (draw a box on a screenshot, name it), and the local
+vision-model fallback described below.
 Playwright is a separate optional add-on for web pages, where DOM selectors beat pixels.
+
+## Edge panel (the always-reachable UI)
+
+Instead of a floating window, giskard lives in a panel that hides at a screen edge. Hidden,
+only a small arrow tab shows; an invisible 3 px strip along the edge senses the pointer.
+Touching the edge (or clicking the tab) slides the panel out in 200 ms with an ease-out; it
+slides back 350 ms after the pointer leaves. The tab rides on the panel's free side, so it can
+always be grabbed. Dragging it moves the panel to any outer edge (left, right, top, bottom) of
+any monitor; it snaps to the nearest real edge (never the seam between two monitors) and
+remembers the spot. Left is the default. Sizes and contents come from the mockups (EdgePanel
+board): 320 x 600 px on a side edge, 560 x 320 px at the top or bottom.
+
+Activity on the hidden tab, coloured from the theme's `indicator`, `recording` and `warning`
+tokens: running = a soft light sweeps around the tab border (2 s loop); recording = a red dot
+with a gentle pulse; error = amber tab with "!" until the panel is opened; idle = plain arrow.
+With reduced motion (GNOME `enable-animations`, Windows client-area animation) there is no
+slide, the sweep becomes a still ring and the dot stops pulsing.
+
+**Linux (GNOME Wayland):** native Wayland clients can't stay on top or pick their position, so
+the panel window runs under XWayland (`QT_QPA_PLATFORM=xcb`) as an override-redirect window
+(`Qt.X11BypassWindowManagerHint`); otherwise mutter pushes it into the work area, off the dock
+and the top bar. Spike results on odin (GNOME 50, two 1920x1080 screens at 180/144 Hz), with the
+pointer driven through the portal (`spikes/edge_panel.py`): the edge opened the panel on every
+touch on all five outer edges tried, fully open in about 230-270 ms after touching the edge
+(including the 200 ms slide), and the slide paints a new frame every 4 ms (median; worst 19 ms).
+Trade-off at the top and bottom: the 3 px strip sits over the top bar or dock along the panel's
+length. Override-redirect windows don't take keyboard focus, so the panel holds no text fields;
+anything that needs typing opens the main window.
+
+**Windows:** the same Qt code (`spikes/edge_panel_window.py`) with a topmost tool window that
+doesn't activate (`WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TOPMOST`). Fully transparent
+pixels of a layered window let clicks through, so the hover strip uses alpha 1/255. Snap targets
+use the monitor rectangles; the taskbar edge is allowed (the panel sits over it, as on GNOME).
+Testing: a GitHub Actions `windows-latest` job launches the panel, moves the pointer to the edge
+with SendInput, screenshots the hidden and open states (uploaded as artifacts) and asserts the
+panel's pixels appear and disappear; plus a short manual checklist in a Windows VM before each
+release (two monitors with different scaling, taskbar on each side, reduced animations on).
+
+## Theme and type
+
+`design/tokens.json` is the single source of colours, type, spacing and motion, for the code
+and for the fidelity score; `design/build_theme.py` generates and checks it. One palette for
+everyone, from the logo green (#468C4E, logo only) with calm greens and greys, in four
+variants: light, dark, high-contrast light and high-contrast dark. Every text pair passes WCAG
+AA. Status colours (success, warning, error, info, recording) are icon and badge fills that
+step in lightness, checked under simulated protanopia, deuteranopia, tritanopia and
+achromatopsia, and state is never shown by colour alone: each status has its own icon and
+word. Type: Inter (text optical size, +0.01em tracking at UI sizes and never negative, no
+ligatures, tabular numbers) and JetBrains Mono for scripts and logs, both bundled.
+
+## Offline (air-gapped) use
+
+giskard works with no network at all. No telemetry and no update checks unless the user opts
+in. An "Offline mode" setting blocks every network call (and turns off the API fallback). Fonts
+and everything else ship in the installer; vision models can be imported from a file or folder
+(USB drive) with a SHA-256 check. CI runs the test suite with networking disabled so this stays
+true.
+
+## Vision-model fallback (optional)
+
+When a template and OCR both fail, giskard can ask a small local vision model "where is the
+Save button?" on the current screenshot. Default: Holo2-4B; optional downloads: Qwen3-VL-2B
+(light, CPU or small GPU) and GroundGUI-8B (most accurate, 8 GB+ GPU). All are freely
+redistributable. They run through llama.cpp's `llama-server` (GGUF; CUDA, Vulkan or CPU) over
+local HTTP, with Ollama as an alternative; bringing your own Anthropic API key is a further
+option when not offline. Models are optional downloads or offline imports, never bundled. When
+the model rescues a step, giskard asks the user to confirm and offers to save a new template, so
+later runs stay deterministic. Skipped for licensing: OmniParser (AGPL) and Moondream (custom).
+Before fixing the default, benchmark Holo2-4B and Qwen3-VL-2B on odin.
+
+## Agent access (MCP server)
+
+`giskard mcp` serves the Model Context Protocol so agents such as Claude can use giskard:
+`screenshot` (or a region), `find_image`, `find_text`, `click`, `type`, `press`, `drag`,
+`list_scripts`, `run_script`. It reuses the one portal session (the user's own GNOME consent and
+restore token) and works the same on Windows. Safety: local stdio transport only by default; off
+until the user enables it; the edge tab shows when an agent is driving; the stop shortcut always
+works; optional confirmation for `type` and `run_script`; respects offline mode. Other Linux MCP
+servers exist (for example wayland-mcp and computer-use-linux, which also use the portal or
+AT-SPI); giskard's angle is image and text targets that replay deterministically, saved scripts,
+and the same tool on Linux and Windows.
+
+## Release and antivirus
+
+Input automation plus Python packaging is a classic false-positive trigger, so: sign Windows
+builds with Authenticode (SignPath Foundation is free for open source; Azure Trusted Signing is
+the alternative); no PyInstaller one-file self-extracting builds (Nuitka or a one-folder build
+inside an MSI/MSIX); no packers or obfuscation; consistent publisher and version metadata;
+reproducible builds with published SHA-256 hashes; CI scans release artifacts with Windows
+Defender and VirusTotal before publishing; report any flag through the vendor's false-positive
+form. Behaviour stays transparent (visible tab and tray, explicit consent, no hidden input
+capture). Linux: Flatpak and signed packages.
 
 ## Testing
 
@@ -145,6 +237,7 @@ Playwright is a separate optional add-on for web pages, where DOM selectors beat
 | 0.1 | Scaffold, design, vision, Bot, fake backend, YAML replay, CLI, CI |
 | 0.2 | Portal backend live-tested on odin; uinput fallback; recorder |
 | 0.3 | Windows backend in CI; OCR actions; debug screenshots |
-| 0.4 | Hotkeys (GlobalShortcuts portal) so scripts can be triggered like AHK |
-| 0.5 | Point-and-label editor |
-| later | Vision-LLM fallback, Playwright add-on |
+| 0.4 | Edge panel and main window in PySide6 from the mockups; hotkeys (GlobalShortcuts portal) |
+| 0.5 | Point-and-label editor; MCP server |
+| 0.6 | Local vision-model fallback; offline model import; signed Windows installer |
+| later | Playwright add-on |

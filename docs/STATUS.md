@@ -12,6 +12,8 @@ Last updated: 2026-12-06.
 | 0.1 | Windows backend (mss + SendInput) + CI on windows-latest | Written; CI runs it live |
 | 0.2 | Live bench on odin: session open, capture, match, capture-to-click (`giskard bench`) | Done 2026-12-07 (results below) |
 | 0.2 | Always-on-top spike (`spikes/always_on_top.py`: Qt on Wayland vs XWayland) | Done: XWayland stays on top, native Wayland doesn't |
+| 0.2 | Edge panel spike: hover, drag to any edge/monitor, snap, remember, 4 ms frames | Done (see design.md) |
+| 0.2 | Theme tokens (design/tokens.json) and the Theme, Type and EdgePanel boards | Done; awaiting review |
 | 0.2 | Recorder without grabbing: evdev events + ScreenCast cursor metadata | Open (pipewiresrc lacks cursor meta) |
 | 0.3 | GlobalShortcuts stop key, notifications, Background portal | |
 | 0.4 | PySide6 UI built from the approved mockups, fidelity score | After mockup approval |
@@ -54,10 +56,14 @@ region match is ~2 ms.
 Linux input and capture only through the portal. No mouse grabbing in shipped code.
 
 **Next, in order:**
-1. Decide the floating window approach: XWayland (`QT_QPA_PLATFORM=xcb`) for the small
-   always-on-top window works; native Wayland needs the tray + notification design.
-2. Recorder: cursor position from ScreenCast metadata (PyO3/pipewire-rs or ctypes), drop the grab.
-3. GlobalShortcuts portal for the stop shortcut.
+1. Mockup sign-off (Theme, Type and EdgePanel boards are new; every board now uses Inter).
+2. Windows CI smoke test for the edge panel (launch, SendInput to the edge, screenshots).
+3. Recorder: cursor position from ScreenCast metadata (PyO3/pipewire-rs or ctypes), drop the grab.
+4. GlobalShortcuts portal for the stop shortcut.
+5. Benchmark Holo2-4B vs Qwen3-VL-2B on odin for the vision fallback.
+
+**Notes from odin:** sharing both screens works (one PipeWire connection per stream). If GNOME's
+"Allow remote interaction" switch is off, the backend now forgets the grant and says so.
 
 **Open questions:** Tesseract vs RapidOCR as the OCR default (nothing installed yet; ask before
 apt installs).
