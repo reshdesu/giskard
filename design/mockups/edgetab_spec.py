@@ -8,7 +8,8 @@ values: real colours for static boards, or ``{{...}}`` template references for E
 """
 
 W, H, HOVER_W = 16, 46, 20
-ARROWS = {"right": "M1 1 L7 5 L1 9 Z", "left": "M7 1 L1 5 L7 9 Z", "up": "M1 7 L5 1 L9 7 Z", "down": "M1 1 L5 7 L9 1 Z"}
+# Thin chevrons, not solid triangles: a solid triangle reads as Play/Run (decided 2026-12-07).
+ARROWS = {"right": "M2.5 1.5 L6 5 L2.5 8.5", "left": "M5.5 1.5 L2 5 L5.5 8.5", "up": "M1.5 5.5 L5 2 L8.5 5.5", "down": "M1.5 2.5 L5 6 L8.5 2.5"}
 TICK = "M1.5 5.5 L3.6 7.6 L8.5 2.4"
 INTO = {"left": "right", "right": "left", "bottom": "up"}       # hidden: arrow points into the screen
 BACK = {"left": "left", "right": "right", "bottom": "down"}     # open: arrow points back at the edge
@@ -43,7 +44,7 @@ def tab(c: dict, state: str, edge: str = "left") -> str:
     d = BACK[edge] if state in ("open", "open-running") else INTO[edge]
     vb, sw, sh = ("0 0 8 10", 8, 10) if d in ("left", "right") else ("0 0 10 8", 10, 8)
     ink = c["text"] if state == "hover" else c["text2"]
-    inner = f'<svg width="{sw}" height="{sh}" viewBox="{vb}" aria-hidden="true"><path d="{ARROWS[d]}" fill="{ink}"/></svg>'
+    inner = f'<svg width="{sw}" height="{sh}" viewBox="{vb}" aria-hidden="true"><path d="{ARROWS[d]}" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     if state == "done":
         inner = (f'<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="{TICK}" fill="none" '
                  f'stroke="{c["successText"]}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
