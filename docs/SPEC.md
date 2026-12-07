@@ -318,6 +318,58 @@ vendor. A docs page lets enterprises allow giskard by publisher. Behaviour stays
 (visible tab and tray, explicit consent, no hidden input capture). The first weeks of a new
 release may show a SmartScreen prompt until reputation builds; the download page says so.
 
+## Releases and CI/CD
+
+Added 2026-12-07, approved by the person. Kept small for a solo project where most commits go
+straight to `main`.
+
+**Versions and tags.** SemVer, `0.x` until the first stable release. A release is an annotated
+tag on `main`: `v0.3.0` for stable, `v0.3.0b1` for a beta (PEP 440 form, so the tag, the Python
+package and the installers all show the same version). The version comes from the tag through
+`hatch-vcs`, so there are no version-bump commits. Two channels only: stable and beta.
+
+**Changelog.** `CHANGELOG.md` keeps an "Unreleased" section that each change adds a line to, the
+same way PLAN.md is ticked. The release job turns that section into the release notes. Commit
+messages stay in the repo's current "Area: what changed" style; release-please and Conventional
+Commits were considered and left out because they would need a new commit style and a bot PR for
+little gain on a solo project.
+
+**Hooks (local, fast, optional).** The repo had no git hooks and no pre-commit config on
+2026-12-07. Add one `.pre-commit-config.yaml`, every hook pinned to a commit SHA: ruff (lint and
+format), check-yaml and check-toml, end-of-file and trailing whitespace, a large-file guard
+(500 KB, `assets/` and `design/` excepted), and gitleaks for secrets. CI runs the same config
+with `pre-commit run --all-files`, so the hooks only make failures show up sooner and CI stays
+the real gate. No pre-push test hook: the suite runs in CI on both OSes.
+
+**On every push and pull request** (`ci.yml`, extends today's matrix):
+
+| Job | Runs on | What |
+| --- | --- | --- |
+| lint | Ubuntu | pre-commit (ruff, gitleaks, file checks) |
+| test | Ubuntu and Windows, Python 3.12 and 3.13 | pytest; Windows live edge-panel test (as today) |
+| offline | Ubuntu and Windows | pytest with networking blocked |
+| audit | Ubuntu | pip-audit on dependencies |
+| decks | Ubuntu | render generated .pptx with LibreOffice, compare snapshots (once the deck builder lands) |
+| package | Windows, nightly and on changes to packaging files | unsigned folder build plus a Defender scan, so false flags show up weeks before a release |
+
+**On a tag** (`release.yml`):
+
+1. Build the wheel and sdist, the Windows folder and MSIX, the .deb, and the Flatpak bundle.
+2. Send Windows binaries to SignPath. Its per-release manual approval is the person's sign-off.
+3. Scan the signed files: Defender on `windows-latest`, ClamAV on Ubuntu, `signtool verify` on every PE.
+4. Create a draft GitHub Release with the files, SHA-256 checksums, an SBOM, build provenance
+   (`actions/attest-build-provenance`), and the notes from CHANGELOG.md. Betas are marked
+   pre-release.
+5. Manual check on a Windows 11 VM with Smart App Control on, then the person presses Publish.
+6. On publish: upload to PyPI with trusted publishing (no stored token). For stable releases
+   only, open the winget-pkgs update and the Flathub manifest update. Betas go to GitHub and PyPI
+   only.
+
+Publishing jobs run in a GitHub `release` environment that needs the person's approval. The only
+stored secrets are the SignPath API token and a token for the winget-pkgs pull request. Each
+release also attaches an offline bundle (the MSIX, the .deb, and a wheelhouse zip for `pipx`)
+for air-gapped machines.
+
 ## Speed (measured on odin, 2026-12-07)
 
 | Step | Median |

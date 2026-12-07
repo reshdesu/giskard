@@ -106,6 +106,11 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
 ## Phase 5: release
 
+- [ ] Hooks: `.pre-commit-config.yaml` (ruff, file checks, 500 KB guard, gitleaks; SHA-pinned) + CI lint job
+- [ ] CI: offline job, pip-audit, nightly unsigned package build + Defender scan
+- [ ] Versions from tags (`hatch-vcs`), `CHANGELOG.md` with an Unreleased section
+- [ ] `release.yml` on `v*` tags: build, SignPath, rescan, draft release with checksums/SBOM/provenance,
+      `release` environment approval, PyPI trusted publishing, winget + Flathub updates for stable only
 - [ ] Packaging spike: embeddable CPython + signed launcher vs Nuitka standalone (folder), scanned side by side
 - [ ] Windows: MSIX on GitHub Releases + winget manifest (no Store); Linux: Flathub + .deb; PyPI for pipx
 - [ ] Apply to SignPath Foundation after the first public release; "Code signing policy" page; sign every own PE
