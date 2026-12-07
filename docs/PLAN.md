@@ -6,16 +6,15 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
 ## Now
 
-- **Last done (2026-12-07):** spec, plan and decision log; Windows CI edge panel test green;
-  theme moved to pearl and slate (no pure white or black) on every board; soft shadow on the
-  edge tab; 4/8 px corner rule; first-run share step redrawn from a real GNOME screenshot.
-- **Waiting on the person:** architecture review (8 decisions on the diagram page), mockup sign-off (Theme, Type, EdgePanel, and the re-themed screens).
+- **Last done (2026-12-07):** architecture approved; three spikes done (see SPEC "Spike results");
+  first slice of the giskard service: local socket, job queue with a screen lock per desktop,
+  CLI client (`giskard service`, `submit`, `jobs`, `service-stop`), 12 tests on the fake backend.
+- **Waiting on the person:** mockup sign-off (Theme, Type, EdgePanel, re-themed screens); a yes
+  on the Error tab "!" badge; a yes before installing the login service (systemd user unit).
 - **Mockup feedback to apply first (2026-12-07):** Error tab keeps its arrow with a small amber "!"
   badge instead of turning fully amber (asked; waiting for a yes). Add a visible green status: Running
   keeps the green sweep plus a static green dot, and a short green "Done" tick after a run finishes.
-- **Next step:** architecture rethink. New use cases (deck builder, background and scheduled jobs,
-  hidden desktop, app packs, testing, MCP) need a fresh architecture; an architecture diagram
-  is posted (Phase 1.5) and waiting for the person's review. After sign-off: spikes, then Phase 2.
+- **Next step:** own-input bookkeeping and the "user is back" pause, then the scheduler.
 - **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with
   `python3 design/build_theme.py`, then the `gen_*.py` scripts, and publish the boards to the
   mockups artifact as files under `project/`.
@@ -66,9 +65,9 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
 ## Phase 2: the giskard service (both OSes)
 
-- [ ] `giskard service`: JSON-RPC over a current-user-only socket (Unix 0600 / named pipe ACL)
-- [ ] Job queue with a screen lock (one screen job per desktop) and parallel background jobs
-- [ ] Front doors as thin clients: CLI first (`giskard jobs`, `run --via-service`), MCP and UI later
+- [x] `giskard service`: JSON-RPC over a current-user-only socket (Unix 0600 / named pipe ACL)
+- [x] Job queue with a screen lock (one screen job per desktop) and parallel background jobs
+- [ ] Front doors as thin clients: CLI done (`giskard service | submit | jobs | service-stop`); MCP and UI later
 - [ ] Own-input bookkeeping and "user is back" pause (idle monitor + pointer check)
 - [ ] Scheduler (cron-style times, stored as plain files)
 - [ ] Login start: systemd user unit / MSIX StartupTask, installed only after asking on first run

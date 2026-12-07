@@ -1,0 +1,169 @@
+"""The service process: listens for front doors and runs their jobs."""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import threading
+import time
+from multiprocessing import AuthenticationError
+from multiprocessing.connection import Listener
+from pathlib import Path
+from typing import Any, Callable
+
+from .. import __version__
+from .jobs import Job, JobQueue
+from .transport import authkey, endpoint
+
+
+class Service:
+    """One per user. ``backend`` names the screen backend screen jobs use (``auto`` = portal on
+    Linux, Windows backend on Windows); it is opened lazily on the first screen job and kept, so
+    the user's screen-sharing approval is asked for once and shared by every front door."""
+
+    def __init__(self, backend: str = "auto", *, debug_dir: str | None = None):
+        self.backend_name = backend
+        self.debug_dir = debug_dir
+        self.queue = JobQueue()
+        self.started = time.time()
+        self._bot = None
+        self._bot_lock = threading.Lock()
+        self._listener: Listener | None = None
+        self._stop = threading.Event()
+        self._methods: dict[str, Callable[..., Any]] = {
+            "ping": lambda: "pong",
+            "status": self.status,
+            "submit": self.submit,
+            "jobs": lambda: [j.info() for j in self.queue.list()],
+            "job": lambda id: self.queue.get(int(id)).info(),
+            "wait": lambda id, timeout=None: self.queue.wait(int(id), timeout).info(),
+            "cancel": lambda id: self.queue.cancel(int(id)).info(),
+            "stop_all": self.queue.stop_all,
+            "shutdown": self.shutdown,
+        }
+        self._register_builtin_kinds()
+
+    # -- jobs ---------------------------------------------------------------------------------
+    def bot(self):
+        with self._bot_lock:
+            if self._bot is None:
+                from ..actions import Bot
+                self._bot = Bot.connect(self.backend_name, debug_dir=self.debug_dir)
+            return self._bot
+
+    def _register_builtin_kinds(self) -> None:
+        def sleep(job: Job):                       # for tests and demos: a cancellable wait
+            end = time.monotonic() + float(job.params.get("seconds", 1))
+            while time.monotonic() < end:
+                job.check()
+                time.sleep(0.01)
+            return "slept"
+
+        def play(job: Job):                        # run a YAML script on this desktop
+            from ..script import Script
+            script = Script.load(job.params["path"])
+            bot = self.bot()
+            script.run(bot, log=job.log.append, check=job.check)
+            return {"steps": len(script.steps)}
+
+        self.queue.register("sleep", sleep, screen=False)
+        self.queue.register("screen-sleep", sleep, screen=True)
+        self.queue.register("play", play, screen=True)
+
+    def submit(self, kind: str, params: dict | None = None, desktop: str = "local") -> dict:
+        return self.queue.submit(kind, params, desktop).info()
+
+    def status(self) -> dict:
+        jobs = self.queue.list()
+        return {"version": __version__, "pid": os.getpid(), "started": self.started,
+                "backend": self.backend_name, "screen_open": self._bot is not None,
+                "kinds": self.queue.kinds(),
+                "queued": sum(j.state.value == "queued" for j in jobs),
+                "running": sum(j.state.value == "running" for j in jobs)}
+
+    # -- serving ------------------------------------------------------------------------------
+    def serve(self, ready: threading.Event | None = None) -> None:
+        address, family = endpoint()
+        if family == "AF_UNIX" and os.path.exists(address):
+            from .client import Client, ServiceNotRunning
+            try:
+                Client(timeout=0.5).call("ping")
+                raise RuntimeError("the giskard service is already running")
+            except ServiceNotRunning:
+                os.unlink(address)                 # stale socket from a crash
+        old = os.umask(0o177) if family == "AF_UNIX" else None
+        try:
+            self._listener = Listener(address, family, authkey=authkey(create=True))
+        finally:
+            if old is not None:
+                os.umask(old)
+        if family == "AF_UNIX":
+            os.chmod(address, 0o600)
+        if ready:
+            ready.set()
+        try:
+            while not self._stop.is_set():
+                try:
+                    conn = self._listener.accept()
+                except (OSError, EOFError, AuthenticationError):
+                    if self._stop.is_set():
+                        break
+                    continue                       # failed handshake (wrong key): ignore
+                threading.Thread(target=self._handle, args=(conn,), daemon=True).start()
+        finally:
+            self._cleanup()
+
+    def _handle(self, conn) -> None:
+        with conn:
+            while True:
+                try:
+                    raw = conn.recv_bytes()
+                except (EOFError, OSError):
+                    return
+                try:
+                    req = json.loads(raw)
+                    fn = self._methods[req["method"]]
+                    resp = {"id": req.get("id"), "result": fn(**req.get("params", {}))}
+                except KeyError as e:
+                    resp = {"id": None, "error": f"not found: {e}"}
+                except Exception as e:  # noqa: BLE001
+                    resp = {"id": None, "error": f"{type(e).__name__}: {e}"}
+                try:
+                    conn.send_bytes(json.dumps(resp, default=str).encode())
+                except (OSError, EOFError):
+                    return
+
+    def shutdown(self) -> str:
+        self._stop.set()
+        self.queue.shutdown()
+        # unblock accept() by connecting once
+        threading.Thread(target=self._poke, daemon=True).start()
+        return "bye"
+
+    def _poke(self) -> None:
+        time.sleep(0.05)
+        try:
+            from .client import Client
+            Client(timeout=0.5).call("ping")
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _cleanup(self) -> None:
+        if self._listener is not None:
+            try:
+                self._listener.close()
+            except OSError:
+                pass
+        if self._bot is not None:
+            try:
+                self._bot.close()
+            except Exception:  # noqa: BLE001
+                pass
+        address, family = endpoint()
+        from .transport import key_file
+        for f in ([address] if family == "AF_UNIX" else []) + [str(key_file())]:
+            try:
+                os.unlink(f)
+            except OSError:
+                pass

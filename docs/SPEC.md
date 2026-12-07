@@ -67,6 +67,23 @@ https://claude.ai/artifact/6M9NRudvjpvvhuoXrBKbPq
 | Can a background process reuse the saved grant? | Yes: a detached process (no terminal) connected in 385 ms with no dialog and both screens. | The portal ties a grant to the caller's app id (taken from its systemd unit / cgroup). The service runs as its own app id (`io.github.reshdesu.giskard`, also fixing "An app" in the dialog), so the first service start asks once, then reuses its own grant. |
 | Hidden desktop on Linux? | Works. A nested `gnome-shell --headless --virtual-monitor 1920x1080` on its own D-Bus session came up in seconds; Mutter's own RemoteDesktop + ScreenCast API gave a session in 46 ms, 1920x1080 frames, and clicks and typing landed in an app. No portal dialog, because giskard owns that whole session. | Use it for scheduled jobs on Linux, but give it its **own home and config folders**: in the spike the app restored the user's own open documents and typing changed one (caught and restored, nothing saved to disk). Apps in the hidden desktop only see files the job is given. |
 
+## The service (first slice, in code)
+
+`src/giskard/service/`: `transport` (where it listens and the key), `jobs` (queue), `server`,
+`client`. Messages are JSON over `multiprocessing.connection`:
+
+- Linux: Unix socket `$XDG_RUNTIME_DIR/giskard-<uid>/service.sock`, folder 0700, socket 0600.
+  Windows: named pipe `\\.\pipe\giskard-<user hash>-service` (default DACL: user, SYSTEM, admins).
+- Both: an HMAC handshake with a random 32-byte key in `service.key` (0600), so reaching the
+  endpoint is not enough. Key and socket are removed when the service stops.
+- Methods: `ping`, `status`, `submit(kind, params, desktop)`, `jobs`, `job`, `wait`, `cancel`,
+  `stop_all`, `shutdown`.
+- Screen jobs (`play`, `screen-sleep`) run one at a time per desktop, in order; background jobs
+  (`sleep` for now; deck builds and reports later) run on a small thread pool. A job checks for
+  cancel between steps; a failing job is recorded and the queue keeps going.
+- The screen backend opens on the first screen job and stays open, so the screen-sharing
+  approval is shared by every front door.
+
 ## Current code (library layer)
 
 The library below is what exists today; the service wraps it.

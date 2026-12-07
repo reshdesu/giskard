@@ -215,6 +215,74 @@ def cmd_forget(args) -> int:
     return 0
 
 
+def cmd_service(args) -> int:
+    """Run the per-user service in the foreground (front doors connect to it)."""
+    from .service import Service
+    svc = Service(args.backend, debug_dir=args.debug_dir)
+    print(f"giskard service {__version__} listening (Ctrl+C to stop)")
+    try:
+        svc.serve()
+    except KeyboardInterrupt:
+        svc.shutdown()
+    return 0
+
+
+def _client():
+    from .service import Client
+    return Client()
+
+
+def _job_line(j: dict) -> str:
+    took = ""
+    if j.get("started") and j.get("finished"):
+        took = f" {j['finished'] - j['started']:.1f}s"
+    what = j["params"].get("path") or ""
+    err = f"  {j['error']}" if j.get("error") else ""
+    return f"{j['id']:>4}  {j['state']:<9} {j['kind']:<12} {what}{took}{err}"
+
+
+def cmd_submit(args) -> int:
+    import json as _json
+    params = _json.loads(args.params) if args.params else {}
+    if args.kind == "play" and args.target:
+        params["path"] = str(Path(args.target).resolve())
+    with _client() as c:
+        j = c.call("submit", kind=args.kind, params=params, desktop=args.desktop)
+        if args.wait:
+            j = c.call("wait", id=j["id"])
+            for line in j["log"]:
+                print(line)
+        print(_job_line(j))
+        return 0 if j["state"] in ("queued", "running", "done") else 1
+
+
+def cmd_jobs(args) -> int:
+    with _client() as c:
+        if args.cancel is not None:
+            print(_job_line(c.call("cancel", id=args.cancel)))
+            return 0
+        if args.stop_all:
+            print(f"stopped {c.call('stop_all')} job(s)")
+            return 0
+        jobs = c.call("jobs")
+        if not jobs:
+            print("no jobs")
+        for j in jobs:
+            print(_job_line(j))
+    return 0
+
+
+def cmd_service_stop(args) -> int:
+    from .service import ServiceNotRunning
+    try:
+        with _client() as c:
+            c.call("shutdown")
+        print("stopped the giskard service")
+    except ServiceNotRunning:
+        print("the giskard service is not running")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="giskard", description=__doc__)
     p.add_argument("--version", action="version", version=__version__)
@@ -257,6 +325,25 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--rounds", type=int, default=30)
     s.add_argument("--click", action="store_true", help="also click (at the centre of the first screen)")
     s.set_defaults(fn=cmd_bench)
+
+    s = sub.add_parser("service", help="run the giskard service in the foreground")
+    s.set_defaults(fn=cmd_service)
+
+    s = sub.add_parser("service-stop", help="stop the running giskard service")
+    s.set_defaults(fn=cmd_service_stop)
+
+    s = sub.add_parser("submit", help="queue a job on the giskard service")
+    s.add_argument("kind", help="play | sleep | ...")
+    s.add_argument("target", nargs="?", help="script path for 'play'")
+    s.add_argument("--params", help="extra job parameters as JSON")
+    s.add_argument("--desktop", default="local", help="which desktop runs screen jobs")
+    s.add_argument("--wait", action="store_true", help="wait for the job and print its log")
+    s.set_defaults(fn=cmd_submit)
+
+    s = sub.add_parser("jobs", help="list jobs on the giskard service")
+    s.add_argument("--cancel", type=int, metavar="ID")
+    s.add_argument("--stop-all", action="store_true", help="cancel everything (the stop shortcut)")
+    s.set_defaults(fn=cmd_jobs)
 
     s = sub.add_parser("forget", help="forget the saved screen-sharing grant")
     s.set_defaults(fn=cmd_forget)
