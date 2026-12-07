@@ -36,7 +36,7 @@ def camel_theme(t: dict) -> dict:
 def static_colours(theme: str, t: dict, elevation: dict) -> dict:
     hc = theme.endswith("hc")
     return {**t, "shadow": "none" if hc else elevation[theme],
-            "edgeBorder": t["borderStrong"] if hc else "transparent",
+            "edgeBorder": t["borderStrong"] if hc else t["border"],
             "ink": t["bg"] if theme.startswith("dark") else t["text"]}
 
 

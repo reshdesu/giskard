@@ -133,7 +133,7 @@ return {{
   running: state === 'open-running', notRunning: state !== 'open-running',
   tab_hidden: state === 'hidden' || state === 'dragging', tab_running: state === 'running', tab_done: state === 'done',
   tab_recording: state === 'recording', tab_error: err, tab_open: state === 'open', tab_open_running: state === 'open-running',
-  tabBg: t.surface2, tabBorder: hc ? t.borderStrong : 'transparent',
+  tabBg: t.surface2, tabBorder: hc ? t.borderStrong : t.border,
   tabShadow: hc ? 'none' : EL[this.props.theme ?? 'dark'],
   tabArrow: state !== 'done', tabTick: state === 'done',
   tabBadge: err || state === 'running' || state === 'open-running' || state === 'recording',
