@@ -26,7 +26,7 @@ def script_rows():
 def panel_body(wide=False):
     status = '''<sc-if value="{{running}}" hint-placeholder-val="{{ false }}">
 <div data-ui="run-status" style="border-radius:8px;background:{{t.surface2}};border:1px solid {{t.border}};padding:12px;display:flex;flex-direction:column;gap:8px">
-<div style="display:flex;align-items:center;gap:8px"><span class="ring" style="width:10px;height:10px;border-radius:50%;border:2px solid {{t.indicator}}"></span><span style="font-size:12px;font-weight:600;color:{{t.text2}};text-transform:uppercase;letter-spacing:0.06em">Running</span></div>
+<div style="display:flex;align-items:center;gap:8px"><span class="ring" style="width:10px;height:10px;border-radius:50%;background:{{t.accent}}"></span><span style="font-size:12px;font-weight:600;color:{{t.successText}};text-transform:uppercase;letter-spacing:0.06em">Running</span></div>
 <span style="font-size:15px;font-weight:600">timesheet-sign-in</span>
 <span class="num" style="font-size:13px;color:{{t.text2}}">Step 3 of 7 · Click “Sign in”</span>
 <div style="height:4px;border-radius:2px;background:{{t.border}}"><div style="width:43%;height:4px;border-radius:2px;background:{{t.accent}}"></div></div>
@@ -134,7 +134,7 @@ const caps = {{
   recording: 'Recording while hidden: a red dot with a gentle pulse.',
   error: 'Something needs a look: the arrow stays and a small amber "!" badge sits on the corner until you open the panel.',
   open: 'Open: slides out in 200 ms with an ease-out; slides back 350 ms after the pointer leaves.',
-  'open-running': 'Open while a script runs: progress and a Stop button with the shortcut.',
+  'open-running': 'Open while a script runs: the tab keeps its green sweep and green dot; the panel shows progress and a Stop button with the shortcut.',
   dragging: 'Dragging the tab: real outer edges light up; release to snap to the nearest. The spot is remembered.'
 }};
 return {{
@@ -142,12 +142,12 @@ return {{
   is_left: edge === 'left' && state !== 'dragging', is_right: edge === 'right' && state !== 'dragging', is_bottom: edge === 'bottom' && state !== 'dragging',
   isOpen: open, isHidden: !open, isDragging: state === 'dragging',
   running: state === 'open-running', notRunning: state !== 'open-running',
-  tabClass: state === 'running' ? 'sweep' : '',
+  tabClass: (state === 'running' || state === 'open-running') ? 'sweep' : '',
   tabBg: t.surface2, tabBorder: hc ? t.borderStrong : 'transparent',
   tabShadow: hc ? 'none' : EL[this.props.theme ?? 'dark'],
   tabArrow: state !== 'done', tabTick: state === 'done',
-  tabBadge: err || state === 'running' || state === 'recording',
-  badgeBg: err ? t.warning : state === 'running' ? t.accent : t.recording,
+  tabBadge: err || state === 'running' || state === 'open-running' || state === 'recording',
+  badgeBg: err ? t.warning : (state === 'running' || state === 'open-running') ? t.accent : t.recording,
   badgeText: err ? '!' : '', badgeSize: err ? '11px' : '9px',
   badgeClass: state === 'recording' ? 'pulse' : '',
   bangInk: (this.props.theme ?? 'dark').startsWith('dark') ? t.bg : t.text,
