@@ -33,3 +33,5 @@ Short log of decisions and why. Newest last. Details live in [SPEC.md](SPEC.md).
 | 2026-12-07 | Background daemon with job queue and scheduler; screen jobs run when idle or on a hidden desktop | Person's request (scheduled decks) |
 | 2026-12-07 | Also in scope: quick lookups, app packs (teach a tool or website), visual testing of desktop apps and websites, agents via MCP | Person's requests |
 | 2026-12-07 | Rethink the architecture for these use cases; diagram for the person's review before building further | Person's request |
+| 2026-12-07 | Windows: signed MSIX on GitHub Releases + winget, no Microsoft Store; Ubuntu: Flathub + .deb; folder build, never one-file | Person dislikes the Store; one file works online and air-gapped; onefile and packers are top false-positive triggers |
+| 2026-12-07 | Signing free with SignPath Foundation; Certum Open Source cert (EUR 49/yr) only if a Smart App Control VM test blocks the unsigned numpy/OpenCV DLLs; no EV, no Azure | Person: $10 a month too steep for a hobby project; EV gives no SmartScreen advantage since 2024 |

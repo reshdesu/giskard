@@ -204,7 +204,7 @@ done, and how Windows is tested:
 | Local vision fallback | llama.cpp server (CUDA/Vulkan/CPU) | llama.cpp server (CUDA/Vulkan/CPU) | CI on CPU with the smallest model and a saved screenshot |
 | Offline mode | No network calls; offline model import | Same | CI job with networking disabled on both OSes |
 | MCP server | `giskard mcp` over stdio, portal session | Same over stdio | CI: MCP client runs screenshot/find/click against the live desktop |
-| Signed, clean packages | Flatpak and signed packages | Authenticode-signed MSI/MSIX, no one-file packer | CI: Defender + VirusTotal scan of release artifacts |
+| Signed, clean packages | Flathub and a .deb | SignPath-signed MSIX on GitHub Releases + winget, no one-file packer | CI: Defender scan and signature check of every PE; VM test with Smart App Control on |
 
 ## Edge panel (the always-reachable UI)
 
@@ -292,14 +292,31 @@ and the same tool on Linux and Windows.
 
 ## Release and antivirus
 
-Input automation plus Python packaging is a classic false-positive trigger, so: sign Windows
-builds with Authenticode (SignPath Foundation is free for open source; Azure Trusted Signing is
-the alternative); no PyInstaller one-file self-extracting builds (Nuitka or a one-folder build
-inside an MSI/MSIX); no packers or obfuscation; consistent publisher and version metadata;
-reproducible builds with published SHA-256 hashes; CI scans release artifacts with Windows
-Defender and VirusTotal before publishing; report any flag through the vendor's false-positive
-form. Behaviour stays transparent (visible tab and tray, explicit consent, no hidden input
-capture). Linux: Flatpak and signed packages.
+Confirmed 2026-12-07. Full review: https://claude.ai/artifact/6M9NRudvjpvvhuoXrBKbPq
+
+Windows: a signed MSIX downloaded from GitHub Releases is the main channel (signed MSI if MSIX
+causes trouble), the same file for connected and air-gapped machines, plus a winget manifest
+pointing at it. No Microsoft Store. Ubuntu: Flathub, plus a .deb on GitHub Releases for offline
+installs. Developers: `pipx install giskard` from PyPI.
+
+Build: a folder layout inside the package (official embeddable CPython plus a small signed
+launcher, or Nuitka standalone; a spike scans both). Never a one-file self-extracting build, no
+UPX, no obfuscation. Consistent publisher, product name and version metadata in every binary.
+
+Signing: SignPath Foundation (free for open source) signs every binary built from our source,
+SHA-256 digests, RFC 3161 timestamps, one identity for life. SignPath cannot sign third-party
+files, which leaves about 22 unsigned numpy and OpenCV DLLs (PySide6's are all signed by The Qt
+Company). Drop OpenCV's unused FFmpeg DLL, then test the package on a Windows 11 VM with Smart App
+Control on. Only if that blocks: Certum Open Source certificate (EUR 49 a year, signed on the
+person's computer with a phone code) for the remaining third-party DLLs. No EV, no Azure.
+
+Release gate: Defender scan (`MpCmdRun`, fresh signatures) of the signed package on
+`windows-latest`, ClamAV on Ubuntu, signature check of every PE file; any hit blocks the release.
+Publish SHA-256 hashes, an SBOM and a build attestation. VirusTotal upload is a manual maintainer
+step, never done by giskard. Any false positive is reported the same day to Microsoft and the
+vendor. A docs page lets enterprises allow giskard by publisher. Behaviour stays transparent
+(visible tab and tray, explicit consent, no hidden input capture). The first weeks of a new
+release may show a SmartScreen prompt until reputation builds; the download page says so.
 
 ## Speed (measured on odin, 2026-12-07)
 

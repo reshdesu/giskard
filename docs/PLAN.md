@@ -8,7 +8,10 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
 - **Last done (2026-12-07):** spec, plan and decision log; Windows CI edge panel test green;
   theme moved to pearl and slate (no pure white or black) on every board; soft shadow on the
-  edge tab; 4/8 px corner rule; first-run share step redrawn from a real GNOME screenshot.
+  edge tab; 4/8 px corner rule; first-run share step redrawn from a real GNOME screenshot. Antivirus review: distribution and
+  signing plan confirmed (SPEC "Release and antivirus"); its proposed architecture changes (login task via
+  MSIX, no Windows hidden desktop, hooks only while recording, untrusted scripts need an allow) await review
+  with the architecture page.
 - **Waiting on the person:** architecture review (8 decisions on the diagram page), mockup sign-off (Theme, Type, EdgePanel, and the re-themed screens).
 - **Mockup feedback to apply first (2026-12-07):** Error tab keeps its arrow with a small amber "!"
   badge instead of turning fully amber (asked; waiting for a yes). Add a visible green status: Running
@@ -103,9 +106,14 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
 ## Phase 5: release
 
-- [ ] Packaging: Nuitka or one-folder build; Windows MSI/MSIX; Linux Flatpak
-- [ ] Authenticode signing (SignPath Foundation or Azure Trusted Signing)
-- [ ] CI scan of release artifacts (Defender, VirusTotal); published SHA-256 hashes
+- [ ] Packaging spike: embeddable CPython + signed launcher vs Nuitka standalone (folder), scanned side by side
+- [ ] Windows: MSIX on GitHub Releases + winget manifest (no Store); Linux: Flathub + .deb; PyPI for pipx
+- [ ] Apply to SignPath Foundation after the first public release; "Code signing policy" page; sign every own PE
+- [ ] Drop OpenCV's FFmpeg DLL; test the signed package on a Windows 11 VM with Smart App Control on;
+      Certum Open Source cert (EUR 49/yr) only if third-party DLLs are blocked
+- [ ] CI release gate: Defender (MpCmdRun) on windows-latest, ClamAV on Ubuntu, signtool verify of every PE;
+      SHA-256 hashes, SBOM, build attestation; manual VirusTotal check; false-positive report routine
+- [ ] Enterprise allowlisting docs page (publisher, thumbprint, hashes, WDAC/AppLocker rules, behaviours)
 - [ ] Offline installer; no telemetry or update checks unless opted in
 - [ ] Docs: user guide, script format, MCP setup
 
