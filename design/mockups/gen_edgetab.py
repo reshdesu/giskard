@@ -54,7 +54,7 @@ def sheet(theme, title):
 body = f'''<div class="gk" style="width:1280px;box-sizing:border-box;padding:24px;background:{TH["light"]["bg"]};display:flex;flex-direction:column;gap:20px">
 <div><h1 style="font-size:22px;font-weight:600;color:{TH["light"]["text"]}">Edge tab: every state, zoomed 4x (real size bottom right)</h1>
 <p style="margin:6px 0 0;font-size:14px;color:{TH["light"]["text2"]};max-width:900px">The tab sits on the screen edge (the line on the left). Status lives inside the tab, above the arrow, so nothing
-sticks out: a sweep in the state colour while live, a steady REC symbol while recording, a green tick when done, an amber "!" when something needs a look.</p></div>
+sticks out: a sweep in the state colour while live, a steady REC symbol while recording, a green tick when done, an amber "!" when something needs a look. With no status, the giskard owl sits there.</p></div>
 {sheet("dark", "Dark")}{sheet("light", "Light")}</div>'''
 
 css = ES.SWEEP_CSS

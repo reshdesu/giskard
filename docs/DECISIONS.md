@@ -56,3 +56,4 @@ Short log of decisions and why. Newest last. Details live in [SPEC.md](SPEC.md).
 | 2026-12-07 | Recording dot pulse is scale-only, no fade | Fade washed out the red; dot stays solid |
 | 2026-12-07 | Recording dot blinks like a camera REC light (1 s on/off), not grow or breathe | Person chose it: most familiar "recording" signal; still under flash limits; still with reduced motion |
 | 2026-12-07 | Status symbols sit inside the edge tab above the chevron; Running has none; Recording is a steady REC symbol (red dot in viewfinder corners, like a camera REC icon), replacing the blink | Self-contained tab; sweep carries motion; symbols keep states apart by shape with reduced motion (proposed, awaiting sign-off) |
+| 2026-12-07 | Edge tab: chevron in a fixed lower slot; upper slot shows the status symbol, or the one-colour giskard owl when there is none | Arrow never moves; tab says whose it is (proposed, awaiting sign-off) |
