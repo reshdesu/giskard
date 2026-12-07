@@ -58,8 +58,8 @@ def tab_html(direction):
     sw, shh = (8, 10) if vertical else (10, 8)
     return f'''<div data-ui="edge-tab" class="{{{{tabClass}}}}" style="position:relative;width:{w}px;height:{h}px;box-sizing:border-box;border-radius:{rad};background:{{{{tabBg}}}};border:1px solid {{{{tabBorder}}}};box-shadow:{{{{tabShadow}}}};display:flex;align-items:center;justify-content:center;flex:none;--sweep:{{{{t.indicator}}}};--fill:{{{{t.surface2}}}}">
 <sc-if value="{{{{tabArrow}}}}" hint-placeholder-val="{{{{ true }}}}"><svg width="{sw}" height="{shh}" viewBox="{vb}" aria-hidden="true"><path d="{{{{arrow_{direction}}}}}" fill="{{{{t.text2}}}}"/></svg></sc-if>
-<sc-if value="{{{{tabBang}}}}" hint-placeholder-val="{{{{ false }}}}"><span style="font-size:12px;font-weight:800;color:{{{{bangInk}}}}">!</span></sc-if>
-<sc-if value="{{{{tabDot}}}}" hint-placeholder-val="{{{{ false }}}}"><span class="pulse" style="position:absolute;{'right:-5px;top:-5px' if vertical else 'right:-5px;top:-5px'};width:10px;height:10px;border-radius:50%;background:{{{{t.recording}}}};border:2px solid {{{{t.surface}}}}"></span></sc-if>
+<sc-if value="{{{{tabTick}}}}" hint-placeholder-val="{{{{ false }}}}"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 5.5 L3.6 7.6 L8.5 2.4" fill="none" stroke="{{{{t.successText}}}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if>
+<sc-if value="{{{{tabBadge}}}}" hint-placeholder-val="{{{{ false }}}}"><span data-ui="edge-tab-badge" class="{{{{badgeClass}}}}" style="position:absolute;right:-5px;top:-5px;width:{{{{badgeSize}}}};height:{{{{badgeSize}}}};box-sizing:border-box;border-radius:50%;background:{{{{badgeBg}}}};border:1.5px solid {{{{t.bg}}}};display:flex;align-items:center;justify-content:center;font-size:8px;line-height:1;font-weight:800;color:{{{{bangInk}}}}">{{{{badgeText}}}}</span></sc-if>
 </div>'''
 
 DESK = '''position:relative;width:1280px;height:800px;overflow:hidden;background:radial-gradient(1200px 700px at 70% 20%, #2B3A5C 0%, #141B2E 55%, #0B0F19 100%)'''
@@ -111,7 +111,7 @@ css = """@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
 """
 
 props = json.dumps({
-    "state": {"editor": "enum", "options": ["hidden", "running", "recording", "error", "open", "open-running", "dragging"], "default": "open-running"},
+    "state": {"editor": "enum", "options": ["hidden", "running", "done", "recording", "error", "open", "open-running", "dragging"], "default": "open-running"},
     "edge": {"editor": "enum", "options": ["left", "right", "bottom"], "default": "left"},
     "theme": {"editor": "enum", "options": ["light", "dark", "light-hc", "dark-hc"], "default": "dark"},
     "$preview": {"width": 1280, "height": 800}})
@@ -127,9 +127,10 @@ const open = state === 'open' || state === 'open-running';
 const err = state === 'error';
 const caps = {{
   hidden: 'Hidden: only the arrow tab shows. Touch the edge or click the tab to open.',
-  running: 'Running while hidden: a soft light sweeps around the tab (a still ring with reduced motion).',
+  running: 'Running while hidden: a soft green light sweeps around the tab, plus a steady green dot.',
+  done: 'Done: a green tick replaces the arrow for 3 s after a run ends, then the arrow comes back.',
   recording: 'Recording while hidden: a red dot with a gentle pulse.',
-  error: 'Something needs a look: the tab turns amber with "!" until you open the panel.',
+  error: 'Something needs a look: the arrow stays and a small amber "!" badge sits on the corner until you open the panel.',
   open: 'Open: slides out in 200 ms with an ease-out; slides back 350 ms after the pointer leaves.',
   'open-running': 'Open while a script runs: progress and a Stop button with the shortcut.',
   dragging: 'Dragging the tab: real outer edges light up; release to snap to the nearest. The spot is remembered.'
@@ -140,9 +141,13 @@ return {{
   isOpen: open, isHidden: !open, isDragging: state === 'dragging',
   running: state === 'open-running', notRunning: state !== 'open-running',
   tabClass: state === 'running' ? 'sweep' : '',
-  tabBg: err ? t.warning : t.surface2, tabBorder: hc ? (err ? t.warning : t.borderStrong) : 'transparent',
+  tabBg: t.surface2, tabBorder: hc ? t.borderStrong : 'transparent',
   tabShadow: hc ? 'none' : EL[this.props.theme ?? 'dark'],
-  tabArrow: !err, tabBang: err, tabDot: state === 'recording',
+  tabArrow: state !== 'done', tabTick: state === 'done',
+  tabBadge: err || state === 'running' || state === 'recording',
+  badgeBg: err ? t.warning : state === 'running' ? t.accent : t.recording,
+  badgeText: err ? '!' : '', badgeSize: err ? '11px' : '9px',
+  badgeClass: state === 'recording' ? 'pulse' : '',
   bangInk: (this.props.theme ?? 'dark').startsWith('dark') ? t.bg : t.text,
   arrow_right: 'M1 1 L7 5 L1 9 Z', arrow_left: 'M7 1 L1 5 L7 9 Z', arrow_up: 'M1 7 L5 1 L9 7 Z', arrow_down: 'M1 1 L5 7 L9 1 Z'
 }};

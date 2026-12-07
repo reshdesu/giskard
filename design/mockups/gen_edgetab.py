@@ -54,8 +54,7 @@ STATES = [
     ("running", "Running", "Green light sweeps around the tab, plus a steady green dot."),
     ("done", "Done", "Green tick for 3 s after a run ends, then back to the arrow."),
     ("recording", "Recording", "Arrow stays; red dot pulses gently in the corner."),
-    ("error", "Needs a look", "Proposed: arrow stays, small amber \"!\" badge until you open the panel."),
-    ("error-old", "Needs a look (before)", "Current board: the whole tab turns amber. Shown to compare."),
+    ("error", "Needs a look", "Arrow stays; small amber \"!\" badge until you open the panel."),
 ]
 
 def cell(theme, key, label, desc):
