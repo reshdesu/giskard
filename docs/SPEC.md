@@ -284,7 +284,7 @@ done, and how Windows is tested:
 | Local vision fallback | llama.cpp server (CUDA/Vulkan/CPU) | llama.cpp server (CUDA/Vulkan/CPU) | CI on CPU with the smallest model and a saved screenshot |
 | Offline mode | No network calls; offline model import | Same | CI job with networking disabled on both OSes |
 | MCP server | `giskard mcp` over stdio, portal session | Same over stdio | CI: MCP client runs screenshot/find/click against the live desktop |
-| Signed, clean packages | Flatpak and signed packages | Authenticode-signed MSI/MSIX, no one-file packer | CI: Defender + VirusTotal scan of release artifacts |
+| Signed, clean packages | Flathub and a .deb | SignPath-signed MSIX on GitHub Releases + winget, no one-file packer | CI: Defender scan and signature check of every PE; VM test with Smart App Control on |
 
 ## Edge panel (the always-reachable UI)
 
@@ -411,14 +411,83 @@ and the same tool on Linux and Windows.
 
 ## Release and antivirus
 
-Input automation plus Python packaging is a classic false-positive trigger, so: sign Windows
-builds with Authenticode (SignPath Foundation is free for open source; Azure Trusted Signing is
-the alternative); no PyInstaller one-file self-extracting builds (Nuitka or a one-folder build
-inside an MSI/MSIX); no packers or obfuscation; consistent publisher and version metadata;
-reproducible builds with published SHA-256 hashes; CI scans release artifacts with Windows
-Defender and VirusTotal before publishing; report any flag through the vendor's false-positive
-form. Behaviour stays transparent (visible tab and tray, explicit consent, no hidden input
-capture). Linux: Flatpak and signed packages.
+Confirmed 2026-12-07. Full review: https://claude.ai/artifact/6M9NRudvjpvvhuoXrBKbPq
+
+Windows: a signed MSIX downloaded from GitHub Releases is the main channel (signed MSI if MSIX
+causes trouble), the same file for connected and air-gapped machines, plus a winget manifest
+pointing at it. No Microsoft Store. Ubuntu: Flathub, plus a .deb on GitHub Releases for offline
+installs. Developers: `pipx install giskard` from PyPI.
+
+Build: a folder layout inside the package (official embeddable CPython plus a small signed
+launcher, or Nuitka standalone; a spike scans both). Never a one-file self-extracting build, no
+UPX, no obfuscation. Consistent publisher, product name and version metadata in every binary.
+
+Signing: SignPath Foundation (free for open source) signs every binary built from our source,
+SHA-256 digests, RFC 3161 timestamps, one identity for life. SignPath cannot sign third-party
+files, which leaves about 22 unsigned numpy and OpenCV DLLs (PySide6's are all signed by The Qt
+Company). Drop OpenCV's unused FFmpeg DLL, then test the package on a Windows 11 VM with Smart App
+Control on. Only if that blocks: Certum Open Source certificate (EUR 49 a year, signed on the
+person's computer with a phone code) for the remaining third-party DLLs. No EV, no Azure.
+
+Release gate: Defender scan (`MpCmdRun`, fresh signatures) of the signed package on
+`windows-latest`, ClamAV on Ubuntu, signature check of every PE file; any hit blocks the release.
+Publish SHA-256 hashes, an SBOM and a build attestation. VirusTotal upload is a manual maintainer
+step, never done by giskard. Any false positive is reported the same day to Microsoft and the
+vendor. A docs page lets enterprises allow giskard by publisher. Behaviour stays transparent
+(visible tab and tray, explicit consent, no hidden input capture). The first weeks of a new
+release may show a SmartScreen prompt until reputation builds; the download page says so.
+
+## Releases and CI/CD
+
+Added 2026-12-07, approved by the person. Kept small for a solo project where most commits go
+straight to `main`.
+
+**Versions and tags.** SemVer, `0.x` until the first stable release. A release is an annotated
+tag on `main`: `v0.3.0` for stable, `v0.3.0b1` for a beta (PEP 440 form, so the tag, the Python
+package and the installers all show the same version). The version comes from the tag through
+`hatch-vcs`, so there are no version-bump commits. Two channels only: stable and beta.
+
+**Changelog.** `CHANGELOG.md` keeps an "Unreleased" section that each change adds a line to, the
+same way PLAN.md is ticked. The release job turns that section into the release notes. Commit
+messages stay in the repo's current "Area: what changed" style; release-please and Conventional
+Commits were considered and left out because they would need a new commit style and a bot PR for
+little gain on a solo project.
+
+**Hooks (local, fast, optional).** The repo had no git hooks and no pre-commit config on
+2026-12-07. Add one `.pre-commit-config.yaml`, every hook pinned to a commit SHA: ruff (lint and
+format), check-yaml and check-toml, end-of-file and trailing whitespace, a large-file guard
+(500 KB, `assets/` and `design/` excepted), and gitleaks for secrets. CI runs the same config
+with `pre-commit run --all-files`, so the hooks only make failures show up sooner and CI stays
+the real gate. No pre-push test hook: the suite runs in CI on both OSes.
+
+**On every push and pull request** (`ci.yml`, extends today's matrix):
+
+| Job | Runs on | What |
+| --- | --- | --- |
+| lint | Ubuntu | pre-commit (ruff, gitleaks, file checks) |
+| test | Ubuntu and Windows, Python 3.12 and 3.13 | pytest; Windows live edge-panel test (as today) |
+| offline | Ubuntu and Windows | pytest with networking blocked |
+| audit | Ubuntu | pip-audit on dependencies |
+| decks | Ubuntu | render generated .pptx with LibreOffice, compare snapshots (once the deck builder lands) |
+| package | Windows, nightly and on changes to packaging files | unsigned folder build plus a Defender scan, so false flags show up weeks before a release |
+
+**On a tag** (`release.yml`):
+
+1. Build the wheel and sdist, the Windows folder and MSIX, the .deb, and the Flatpak bundle.
+2. Send Windows binaries to SignPath. Its per-release manual approval is the person's sign-off.
+3. Scan the signed files: Defender on `windows-latest`, ClamAV on Ubuntu, `signtool verify` on every PE.
+4. Create a draft GitHub Release with the files, SHA-256 checksums, an SBOM, build provenance
+   (`actions/attest-build-provenance`), and the notes from CHANGELOG.md. Betas are marked
+   pre-release.
+5. Manual check on a Windows 11 VM with Smart App Control on, then the person presses Publish.
+6. On publish: upload to PyPI with trusted publishing (no stored token). For stable releases
+   only, open the winget-pkgs update and the Flathub manifest update. Betas go to GitHub and PyPI
+   only.
+
+Publishing jobs run in a GitHub `release` environment that needs the person's approval. The only
+stored secrets are the SignPath API token and a token for the winget-pkgs pull request. Each
+release also attaches an offline bundle (the MSIX, the .deb, and a wheelhouse zip for `pipx`)
+for air-gapped machines.
 
 ## Speed (measured on odin, 2026-12-07)
 
