@@ -35,6 +35,7 @@ SC_IFACE = "org.freedesktop.portal.ScreenCast"
 DEVICE_KEYBOARD, DEVICE_POINTER = 1, 2
 SOURCE_MONITOR = 1
 CURSOR_HIDDEN = 1
+CURSOR_METADATA = 4   # cursor not drawn into frames; its position comes as stream metadata
 PERSIST_UNTIL_REVOKED = 2
 BTN_CODES = {"left": 0x110, "right": 0x111, "middle": 0x112}
 
@@ -100,7 +101,8 @@ def register_app_id(bus, Gio, GLib) -> str | None:
 class PortalBackend(Backend):
     name = "portal"
 
-    def __init__(self, *, persist: bool = True, timeout: float = 120.0, keysym_typing: bool = True):
+    def __init__(self, *, persist: bool = True, timeout: float = 120.0, keysym_typing: bool = True,
+                 track_cursor: bool = False):
         import gi
         gi.require_version("Gst", "1.0")
         from gi.repository import Gio, GLib, Gst
@@ -114,6 +116,9 @@ class PortalBackend(Backend):
         self.session: str | None = None
         self.streams: list[_Stream] = []
         self._pointer: Point | None = None
+        self.track_cursor = track_cursor          # real pointer from cursor metadata (the recorder)
+        self.cursor_readers: list = []
+        self.cursor_error: str | None = None
         self._closed = False
         self.app_id = register_app_id(self.bus, Gio, GLib)
         try:
@@ -194,7 +199,7 @@ class PortalBackend(Backend):
         self._request(SC_IFACE, "SelectSources", "o", (self.session,), {
             "types": GLib.Variant("u", SOURCE_MONITOR),
             "multiple": GLib.Variant("b", True),
-            "cursor_mode": GLib.Variant("u", CURSOR_HIDDEN),
+            "cursor_mode": GLib.Variant("u", self._cursor_mode()),
         })
         r = self._request(RD_IFACE, "Start", "os", (self.session, ""), {})
         if persist:
@@ -216,6 +221,38 @@ class PortalBackend(Backend):
             mon = Monitor(f"stream-{node}", Rect(x, y, w, h), 1.0, node)
             self.streams.append(self._pipeline(self._pipewire_fd(), node, mon))
         self._wait_first_frames()
+        if self.track_cursor:
+            self._start_cursor_readers()
+
+    def _cursor_mode(self) -> int:
+        """Metadata where the portal offers it (GNOME does), so the recorder can see the real
+        pointer; frames look the same either way (no cursor drawn)."""
+        try:
+            r = self.bus.call_sync(BUS_NAME, OBJ_PATH, "org.freedesktop.DBus.Properties", "Get",
+                                   self._GLib.Variant("(ss)", (SC_IFACE, "AvailableCursorModes")),
+                                   None, self._Gio.DBusCallFlags.NONE, 2000, None)
+            return CURSOR_METADATA if r.unpack()[0] & CURSOR_METADATA else CURSOR_HIDDEN
+        except Exception:  # noqa: BLE001
+            return CURSOR_HIDDEN
+
+    def _start_cursor_readers(self) -> None:
+        """One pw_cursor helper per stream, each on its own PipeWire connection."""
+        from ..native import CursorReader, NativeBuildError
+        try:
+            for st in self.streams:
+                self.cursor_readers.append(
+                    CursorReader(self._pipewire_fd(), st.node, lambda pos, st=st: self._on_cursor(st, pos)))
+        except (NativeBuildError, OSError) as e:
+            self.cursor_error = str(e)
+
+    def _on_cursor(self, st: "_Stream", pos) -> None:
+        if pos is None:
+            return
+        r = st.monitor.rect
+        img = st.last
+        sx = r.w / img.shape[1] if img is not None and img.shape[1] else 1.0   # stream px -> layout
+        sy = r.h / img.shape[0] if img is not None and img.shape[0] else 1.0
+        self._pointer = Point(r.x + round(pos[0] * sx), r.y + round(pos[1] * sy))
 
     def _pipewire_fd(self) -> int:
         GLib = self._GLib
@@ -313,10 +350,17 @@ class PortalBackend(Backend):
             if interval:
                 time.sleep(interval)
 
+    @property
+    def pointer_is_real(self) -> bool:
+        return bool(self.cursor_readers) and any(c.proc.poll() is None for c in self.cursor_readers)
+
     def pointer(self) -> Point | None:
         return self._pointer
 
     def close(self) -> None:
+        for c in self.cursor_readers:
+            c.close()
+        self.cursor_readers = []
         for s in self.streams:
             s.pipeline.set_state(self._Gst.State.NULL)
         self.streams = []

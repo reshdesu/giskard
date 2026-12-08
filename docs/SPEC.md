@@ -268,6 +268,7 @@ done, and how Windows is tested:
 | Capture and input | One portal session (RemoteDesktop + ScreenCast), restore token | mss (DXcam later) + SendInput, per-monitor DPI aware | Live in CI on `windows-latest` (already running) |
 | Edge panel and tab indicator | Qt under XWayland, override-redirect window | Same Qt code; topmost no-activate tool window, alpha-1 hover strip | CI: SendInput to the edge, screenshots of hidden/open; VM checklist per release |
 | Theme, type, high contrast | tokens.json; follows GNOME dark style and reduce-animations | Same tokens; follows Windows dark mode, contrast themes and animation setting | Screenshots of each theme in CI, compared with the mockups (fidelity score) |
+| Recorder | evdev read only + real pointer from ScreenCast cursor metadata (`pw_cursor` helper); grabs nothing | Low-level hooks while recording | CI plays the user on a test window; replay finds every crop |
 | Stop shortcut (default Ctrl+Alt+End) | GlobalShortcuts portal (GNOME asks once, person can change the key) | RegisterHotKey | CI: send the hotkey during a run, assert it stops within 100 ms |
 | Local vision fallback | llama.cpp server (CUDA/Vulkan/CPU) | llama.cpp server (CUDA/Vulkan/CPU) | CI on CPU with the smallest model and a saved screenshot |
 | Offline mode | No network calls; offline model import | Same | CI job with networking disabled on both OSes |

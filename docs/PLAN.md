@@ -96,7 +96,10 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
       the click; CI plays the user on a test window and replay finds every crop
 - [ ] Linux recorder without grabbing: evdev events + ScreenCast cursor metadata. pipewiresrc
       doesn't pass cursor metadata on, so this needs a small native PipeWire reader, which needs
-      `libpipewire-0.3-dev` (asked 2026-12-07). Accept: record 10 clicks, replay finds all 10
+      `libpipewire-0.3-dev` (asked 2026-12-07). Accept: record 10 clicks, replay finds all 10.
+      Built 2026-12-08: `src/giskard/native/pw_cursor.c` (built on first use, CI builds it),
+      portal asks for cursor metadata, `giskard record` watches the real pointer and grabs nothing
+      (falls back to grabbing if the helper can't run). Needs the live 10-click check on odin
 - [ ] Stop shortcut: GlobalShortcuts portal / RegisterHotKey. Accept: stops a run within 100 ms.
       Built 2026-12-08 (default Ctrl+Alt+End, `giskard service --stop-key`); Windows CI green (hotkey fires and cancels a running job in under 100 ms);
       Linux portal path needs a live check (GNOME shows its shortcut dialog once)

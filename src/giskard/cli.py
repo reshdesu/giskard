@@ -140,7 +140,9 @@ def cmd_record(args) -> int:
     out = Path(args.out)
     out_dir = out.parent if out.suffix in (".yaml", ".yml") else out
     path = out if out.suffix in (".yaml", ".yml") else out / "flow.yaml"
-    with _bot(args) as bot:
+    from .actions import Bot
+    opts = {"track_cursor": True} if sys.platform.startswith("linux") and args.backend in ("auto", "portal", "portal+uinput") else {}
+    with Bot.connect(args.backend, backend_options=opts, debug_dir=args.debug_dir) as bot:
         if sys.platform == "win32":
             from .record_windows import WindowsRecorder
             rec = WindowsRecorder(bot.backend, out_dir, stop_combo=args.stop)

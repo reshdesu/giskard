@@ -23,6 +23,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           if [ "$RUNNER_OS" = "Windows" ]; then pip install -e ".[dev,windows]" pyside6; else pip install -e ".[dev]"; fi
+          if [ "$RUNNER_OS" = "Linux" ]; then sudo apt-get update -qq && sudo apt-get install -y -qq libpipewire-0.3-dev; fi
       - name: Tests
         env:
           GISKARD_WINDOWS_LIVE: ${{ runner.os == 'Windows' && '1' || '0' }}

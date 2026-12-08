@@ -21,6 +21,7 @@ class Backend(ABC):
     """
 
     name = "base"
+    pointer_is_real = False   # True when pointer() follows the person's real mouse (not just our moves)
 
     @abstractmethod
     def monitors(self) -> list[Monitor]: ...
