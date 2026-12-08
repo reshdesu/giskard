@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0, '/tmp/claude-1000/s/447185319953/scratchpad/gen')
+import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 sys.path.insert(0, '/home/reshdesu/development/giskard/design')
 from common import T, page
 import build_theme as B
@@ -50,34 +50,25 @@ def chips(th, colors=None, small=False):
                    f'background:{t["surface-2"]};border:1px solid {t["border"]};font-size:12px;color:{t["text"]}">{mark}{word}</span>')
     return f'<div style="display:flex;flex-wrap:wrap;gap:6px">{"".join(out)}</div>'
 
+import edgetab_spec as ES
+
 def tab(th, state):
-    t = T["themes"][th]
-    arrow = f'<svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M1 1 L7 5 L1 9 Z" fill="{t["text-2"]}"/></svg>'
-    extra, cls = "", ""
-    bg, border = t["surface-2"], t["border-strong"]
-    if state == "running":
-        cls = f"sweep-{th}"
-    if state == "recording":
-        extra = f'<span class="pulse" style="position:absolute;right:-4px;top:-4px;width:9px;height:9px;border-radius:50%;background:{t["recording"]};border:2px solid {t["surface"]}"></span>'
-    if state == "error":
-        bg, border = t["warning"], t["warning"]
-        arrow = f'<span style="font-size:12px;font-weight:800;color:{t["bg"] if th in ("dark","dark-hc") else t["text"]}">!</span>'
-    edge_style = (f'border:1px solid {border};border-left:none' if th.endswith('-hc')
-                  else f'border:1px solid transparent;border-left:none;box-shadow:{T["elevation"][th]}')
+    """The shared edge tab drawing (same as the EdgeTab board), on a line that marks the screen edge."""
+    t = ES.camel_theme(T["themes"][th])
+    c = ES.static_colours(th, t, T["elevation"])
     return (f'<div style="display:flex;flex-direction:column;align-items:center;gap:6px">'
-            f'<div title="The tab is flush with the screen edge (the line on its left), so that side has no border" style="display:flex;align-items:center;padding:6px 10px 6px 0;border-left:2px solid {t["border"]}">'
-            f'<div class="{cls}" style="position:relative;width:16px;height:46px;border-radius:0 4px 4px 0;background:{bg};'
-            f'{edge_style};display:flex;align-items:center;justify-content:center">{arrow}{extra}</div></div>'
-            f'<span style="font-size:11px;color:{t["text-2"]}">{state.capitalize()}</span></div>')
+            f'<div style="display:flex;align-items:center;padding:6px 10px 6px 0;border-left:2px solid {t["border"]}">'
+            f'{ES.tab(c, state, "left")}</div>'
+            f'<span style="font-size:11px;color:{t["text2"]}">{state.capitalize()}</span></div>')
 
 def theme_col(th):
     t = T["themes"][th]
     groups = "".join(f'<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:11px;font-weight:600;color:{t["text-2"]};text-transform:uppercase;letter-spacing:0.06em;margin:6px 0 2px">{g}</span>{"".join(swatch(th, k) for k in ks)}</div>' for g, ks in GROUPS)
-    tabs = "".join(tab(th, s) for s in ("idle", "running", "recording", "error"))
+    tabs = "".join(tab(th, s) for s in ("hidden", "running", "done", "recording", "error"))
     return (f'<section data-ui="theme-{th}" style="background:{t["bg"]};color:{t["text"]};border-radius:8px;border:1px solid {t["border"]};padding:18px;display:flex;flex-direction:column;gap:12px">'
             f'<h2 style="font-size:17px;font-weight:600">{NAMES[th]}</h2>{groups}'
             f'<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:600;color:{t["text-2"]};text-transform:uppercase;letter-spacing:0.06em">Status chips</span>{chips(th)}</div>'
-            f'<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:600;color:{t["text-2"]};text-transform:uppercase;letter-spacing:0.06em">Edge tab states (line = screen edge)</span><div style="display:flex;gap:22px;padding-left:4px">{tabs}</div></div>'
+            f'<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:600;color:{t["text-2"]};text-transform:uppercase;letter-spacing:0.06em">Edge tab states (line = screen edge)</span><div style="display:flex;gap:12px;padding-left:4px">{tabs}</div></div>'
             f'<div style="display:flex;gap:8px;align-items:center"><button type="button" style="height:36px;padding:0 16px;border-radius:4px;border:none;background:{t["accent"]};color:{t["on-accent"]};font:inherit;font-weight:600;font-size:14px">Run script</button>'
             f'<button type="button" style="height:36px;padding:0 14px;border-radius:4px;border:1px solid {t["border-strong"]};background:{t["surface"]};color:{t["text"]};font:inherit;font-size:14px;outline:2px solid {t["focus"]};outline-offset:2px">Focused</button></div>'
             f'</section>')
@@ -94,18 +85,7 @@ def cvd_block(th):
     return (f'<div data-ui="cvd-{th}" style="background:{t["bg"]};border:1px solid {t["border"]};border-radius:8px;padding:16px">'
             f'<h3 style="font-size:14px;font-weight:600;color:{t["text"]};margin-bottom:6px">{NAMES[th]}: colour-blind previews</h3>{body}</div>')
 
-css_sweeps = ""
-for th, t in T["themes"].items():
-    css_sweeps += (f".sweep-{th}{{border-color:transparent !important;background:"
-                   f"linear-gradient({t['surface-2']},{t['surface-2']}) padding-box,"
-                   f"conic-gradient(from var(--a), transparent 0 70%, {t['indicator']} 85%, transparent 100%) border-box !important;"
-                   f"border:2px solid transparent !important;border-left:none !important;animation:spin 2s linear infinite}}\n")
-css = """@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
-@keyframes spin{to{--a:360deg}}
-@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.75}}
-.pulse{animation:pulse 1.6s ease-in-out infinite}
-@media (prefers-reduced-motion: reduce){[class^=sweep-],.pulse{animation:none !important}}
-""" + css_sweeps
+css = ES.SWEEP_CSS
 
 L = T["themes"]["light"]
 body = f'''<div class="gk" data-ui="theme" style="width:100%;box-sizing:border-box;padding:36px;background:{L["bg"]};color:{L["text"]};display:flex;flex-direction:column;gap:22px">
@@ -119,7 +99,7 @@ body = f'''<div class="gk" data-ui="theme" style="width:100%;box-sizing:border-b
 <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;font-size:13px;color:{L["text-2"]}">
 <p style="margin:0"><strong style="color:{L["text"]}">Status colours step in lightness</strong> (light: warning, then error, success, info, from light to dark), so they stay apart in greyscale and for red-green colour blindness. Error and Recording are both red on purpose; one is a "!" and the other a dot.</p>
 <p style="margin:0"><strong style="color:{L["text"]}">Status messages</strong> use normal text on a soft tint next to the icon. The strong status colours are only for icons, dots and badges.</p>
-<p style="margin:0"><strong style="color:{L["text"]}">Activity on the edge tab</strong> uses the theme's indicator colour: a light that sweeps around the tab while running, a pulsing dot while recording, amber with "!" on error. With reduced motion, the sweep becomes a still ring.</p>
+<p style="margin:0"><strong style="color:{L["text"]}">Activity on the edge tab</strong> shows status inside the tab, above the arrow: a green light sweeps around the tab and the owl turns green while running, a green tick when done that stays until you hover or open the panel, a red sweep and a steady REC symbol (red dot in viewfinder corners) while recording, an amber sweep and an amber owl with a tilted "!" on error. With reduced motion, the sweep becomes a still ring. The Edge tab board shows each state up close.</p>
 </div>
 </div>'''
 open('' + __import__('os').path.dirname(__import__('os').path.abspath(__file__)) + '/Theme.dc.html', 'w').write(

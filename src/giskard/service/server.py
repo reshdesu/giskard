@@ -1,0 +1,242 @@
+"""The service process: listens for front doors and runs their jobs."""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import threading
+import time
+from multiprocessing import AuthenticationError
+from multiprocessing.connection import Listener
+from pathlib import Path
+from typing import Any, Callable
+
+from .. import __version__
+from .jobs import Job, JobQueue, JobState
+from .presence import Presence, TrackedBackend, default_idle_source
+from .transport import authkey, endpoint
+
+
+class Service:
+    """One per user. ``backend`` names the screen backend screen jobs use (``auto`` = portal on
+    Linux, Windows backend on Windows); it is opened lazily on the first screen job and kept, so
+    the user's screen-sharing approval is asked for once and shared by every front door."""
+
+    def __init__(self, backend: str = "auto", *, debug_dir: str | None = None,
+                 presence: Presence | None = None, schedules: bool = True,
+                 stop_shortcut: str | None = None, hotkeys: bool = False):
+        self.backend_name = backend
+        self.presence = presence if presence is not None else Presence(
+            None if backend == "fake" else default_idle_source())
+        self.debug_dir = debug_dir
+        self.queue = JobQueue()
+        self.started = time.time()
+        self._bot = None
+        self._bot_lock = threading.Lock()
+        self._listener: Listener | None = None
+        self._stop = threading.Event()
+        self._methods: dict[str, Callable[..., Any]] = {
+            "ping": lambda: "pong",
+            "status": self.status,
+            "submit": self.submit,
+            "jobs": lambda: [j.info() for j in self.queue.list()],
+            "job": lambda id: self.queue.get(int(id)).info(),
+            "wait": lambda id, timeout=None: self.queue.wait(int(id), timeout).info(),
+            "cancel": lambda id: self.queue.cancel(int(id)).info(),
+            "stop_all": self.queue.stop_all,
+            "shutdown": self.shutdown,
+        }
+        self._register_builtin_kinds()
+        from .schedule import Scheduler
+        self.scheduler = Scheduler(lambda kind, params, desktop: self.queue.submit(kind, params, desktop))
+        self._schedules_on = schedules
+        self.stop_shortcut_combo = stop_shortcut
+        self._hotkeys_on = hotkeys
+        self.shortcut = None
+        self.hotkeys, self.hotkey_errors = [], {}
+        self.stops: list[dict] = []               # each stop-shortcut press: when, jobs cancelled
+        self._methods["schedules"] = self.scheduler.info
+        self._methods["hotkeys"] = self.hotkeys_info
+
+    # -- jobs ---------------------------------------------------------------------------------
+    def bot(self):
+        with self._bot_lock:
+            if self._bot is None:
+                from ..actions import Bot
+                from ..backends import open_backend
+                self._bot = Bot(TrackedBackend(open_backend(self.backend_name), self.presence),
+                                debug_dir=self.debug_dir)
+            return self._bot
+
+    def _register_builtin_kinds(self) -> None:
+        def sleep(job: Job):                       # for tests and demos: a cancellable wait
+            end = time.monotonic() + float(job.params.get("seconds", 1))
+            while time.monotonic() < end:
+                job.check()
+                time.sleep(0.01)
+            return "slept"
+
+        def play(job: Job):                        # run a YAML script on this desktop
+            from ..script import Script
+            script = Script.load(job.params["path"])
+            bot = self.bot()
+            script.run(bot, log=job.log.append, check=lambda: self._step_gate(job))
+            return {"steps": len(script.steps)}
+
+        self.queue.register("sleep", sleep, screen=False)
+        self.queue.register("screen-sleep", sleep, screen=True)
+        self.queue.register("play", play, screen=True)
+
+    def _step_gate(self, job: Job) -> None:
+        """Before each screen step: stop if cancelled; wait while the person uses the computer."""
+        job.check()
+
+        def pause():
+            job.state = JobState.PAUSED
+            job.log.append("paused: you're using the computer")
+
+        def resume():
+            job.state = JobState.RUNNING
+            job.log.append("resumed")
+
+        self.presence.wait_until_away(check=job.check, on_pause=pause, on_resume=resume)
+
+    def start_shortcuts(self, stop_combo: str | None, hotkeys: bool = True, folder=None, wait: float = 0.5):
+        """Register the stop shortcut and the person's hotkeys (one YAML file each). On GNOME the
+        first time shows the portal's own dialog listing them; that's answered later, so this
+        doesn't wait for it."""
+        from .hotkeys import Shortcuts, load_hotkeys
+
+        sc = Shortcuts()
+        if stop_combo:
+            def on_stop():
+                n = self.queue.stop_all()
+                self.stops.append({"at": time.time(), "cancelled": n})
+            sc.add("stop", stop_combo, "Stop giskard (cancel all jobs)", on_stop)
+        self.hotkeys, self.hotkey_errors = (load_hotkeys(folder, {stop_combo: "the stop shortcut"} if stop_combo else None)
+                                            if hotkeys else ([], {}))
+        for h in self.hotkeys:
+            def run(h=h):
+                self.queue.submit(h.job, h.params, h.desktop)
+            sc.add(f"hk-{h.name}", h.keys, f"giskard: {h.name}", run)
+        self.shortcut = sc
+        sc.start(timeout=wait)
+        return sc
+
+    def start_stop_shortcut(self, combo: str, wait: float = 0.5):
+        return self.start_shortcuts(combo, hotkeys=False, wait=wait)
+
+    def hotkeys_info(self) -> dict:
+        from .hotkeys import hotkeys_dir
+        return {"folder": str(hotkeys_dir()),
+                "shortcuts": [] if self.shortcut is None else self.shortcut.info(),
+                "errors": self.hotkey_errors}
+
+    def submit(self, kind: str, params: dict | None = None, desktop: str = "local") -> dict:
+        return self.queue.submit(kind, params, desktop).info()
+
+    def status(self) -> dict:
+        jobs = self.queue.list()
+        return {"version": __version__, "pid": os.getpid(), "started": self.started,
+                "backend": self.backend_name, "screen_open": self._bot is not None,
+                "kinds": self.queue.kinds(),
+                "queued": sum(j.state.value == "queued" for j in jobs),
+                "running": sum(j.state.value == "running" for j in jobs),
+                "paused": sum(j.state.value == "paused" for j in jobs),
+                "person_active": self.presence.person_active(),
+                "shortcuts": None if self.shortcut is None else self.shortcut.info(),
+                "stops": len(self.stops)}
+
+    # -- serving ------------------------------------------------------------------------------
+    def serve(self, ready: threading.Event | None = None) -> None:
+        address, family = endpoint()
+        if family == "AF_UNIX" and os.path.exists(address):
+            from .client import Client, ServiceNotRunning
+            try:
+                Client(timeout=0.5).call("ping")
+                raise RuntimeError("the giskard service is already running")
+            except ServiceNotRunning:
+                os.unlink(address)                 # stale socket from a crash
+        old = os.umask(0o177) if family == "AF_UNIX" else None
+        try:
+            self._listener = Listener(address, family, authkey=authkey(create=True))
+        finally:
+            if old is not None:
+                os.umask(old)
+        if family == "AF_UNIX":
+            os.chmod(address, 0o600)
+        if self._schedules_on:
+            self.scheduler.start()
+        if self.stop_shortcut_combo or self._hotkeys_on:
+            self.start_shortcuts(self.stop_shortcut_combo, hotkeys=self._hotkeys_on)
+        if ready:
+            ready.set()
+        try:
+            while not self._stop.is_set():
+                try:
+                    conn = self._listener.accept()
+                except (OSError, EOFError, AuthenticationError):
+                    if self._stop.is_set():
+                        break
+                    continue                       # failed handshake (wrong key): ignore
+                threading.Thread(target=self._handle, args=(conn,), daemon=True).start()
+        finally:
+            self._cleanup()
+
+    def _handle(self, conn) -> None:
+        with conn:
+            while True:
+                try:
+                    raw = conn.recv_bytes()
+                except (EOFError, OSError):
+                    return
+                try:
+                    req = json.loads(raw)
+                    fn = self._methods[req["method"]]
+                    resp = {"id": req.get("id"), "result": fn(**req.get("params", {}))}
+                except KeyError as e:
+                    resp = {"id": None, "error": f"not found: {e}"}
+                except Exception as e:  # noqa: BLE001
+                    resp = {"id": None, "error": f"{type(e).__name__}: {e}"}
+                try:
+                    conn.send_bytes(json.dumps(resp, default=str).encode())
+                except (OSError, EOFError):
+                    return
+
+    def shutdown(self) -> str:
+        self._stop.set()
+        if self.shortcut:
+            self.shortcut.stop()
+        self.scheduler.stop()
+        self.queue.shutdown()
+        # unblock accept() by connecting once
+        threading.Thread(target=self._poke, daemon=True).start()
+        return "bye"
+
+    def _poke(self) -> None:
+        time.sleep(0.05)
+        try:
+            from .client import Client
+            Client(timeout=0.5).call("ping")
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _cleanup(self) -> None:
+        if self._listener is not None:
+            try:
+                self._listener.close()
+            except OSError:
+                pass
+        if self._bot is not None:
+            try:
+                self._bot.close()
+            except Exception:  # noqa: BLE001
+                pass
+        address, family = endpoint()
+        from .transport import key_file
+        for f in ([address] if family == "AF_UNIX" else []) + [str(key_file())]:
+            try:
+                os.unlink(f)
+            except OSError:
+                pass

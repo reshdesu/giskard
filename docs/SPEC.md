@@ -8,11 +8,6 @@ Giskard is an AutoHotkey-like desktop automation tool that can **see** the scree
 it: find a button by its picture or its text, click it, wait for a window, close a popup, type.
 It is for GUI work that a command line can't reach.
 
-> **Architecture is being rethought (2026-12-07).** The use cases below (deck builder, background
-> and scheduled jobs, hidden virtual desktop, app packs, testing, MCP, vision fallback, offline)
-> go well beyond the first design. Before building further, an architecture diagram goes to the
-> person for review; sections on architecture below describe the current code and may change.
-
 ## Goals
 
 1. Scripts that are readable and editable: a Python API first, and a small YAML step format
@@ -33,7 +28,80 @@ Non-goals for v1: giskard itself being an LLM agent (agents drive giskard throug
 Stack (decided 2026-12-06): Python core, **PySide6 (Qt)** UI built from the approved mockups,
 OpenCV 5.x. Rust only as an optional escape hatch for the Linux PipeWire piece.
 
-## Architecture
+## Target architecture (approved 2026-12-07)
+
+Diagram and the 8 decisions: https://claude.ai/artifact/FQ4yLY17Sw1J3W2DcTedy3 (source
+`docs/architecture/index.html`). Antivirus review that shaped it:
+https://claude.ai/artifact/6M9NRudvjpvvhuoXrBKbPq
+
+- **One giskard service per user owns the screen.** The edge panel, CLI, MCP server, hotkeys, CI
+  and the scheduler are front doors that send jobs over one local socket (JSON-RPC). The socket is
+  the current user's only: a Unix socket with mode 0600, a named pipe with a current-user ACL.
+  Only the service opens the portal session, so the user approves once and every front door
+  shares the grant. Closing the UI doesn't stop jobs.
+- **Starts at login, after asking on first run.** Linux: a systemd user service named
+  `app-io.github.reshdesu.giskard.service` (tied to `graphical-session.target`), plus a `.desktop`
+  file and icon with the same id; the portal reads the app id from the unit name, and every
+  giskard process also registers it (host Registry portal), so GNOME's dialog says "giskard" and
+  the screen grant is shared by the service and the CLI. `giskard autostart on | off | status`.
+  Windows: the MSIX StartupTask (declared, visible in Settings and Task Manager), never a Run key;
+  nothing to switch on until giskard ships as an MSIX.
+- **Job queue and scheduler.** Screen jobs run one at a time per desktop (screen lock); deck
+  builds, reports and OCR on saved shots run in parallel.
+- **Where screen jobs run.** On the user's desktop when they're idle or away, pausing the moment
+  they touch the mouse or keyboard, or right away when asked. Linux may add a hidden desktop (a
+  nested headless GNOME session) if the spike proves it. Windows has no hidden desktop (that's the
+  hVNC pattern antivirus hunts); a VM or Windows Sandbox the user sets up is the alternative.
+- **Runner, targeting, library, outputs** as in the diagram: image match, then OCR, then the
+  optional local vision model; scripts, app packs, layouts and templates as plain files; the deck
+  builder (python-pptx) and test reports.
+- **Guards.** Consent through the portal, stop shortcut always wins, offline unless opted in, MCP
+  off by default and local only. Hotkeys via the GlobalShortcuts portal / RegisterHotKey; low-level
+  keyboard hooks and evdev reads only while visibly recording. Python scripts and app packs from
+  other people are untrusted until the user allows them; YAML packs by default; no double-click
+  auto-run. Normal user only: no admin, no injection into other processes, no self-updater.
+- **Windows specifics from the antivirus review.** Windows.Graphics.Capture for capture (not GDI
+  BitBlt), Windows.Media.Ocr for OCR (Tesseract stays on Linux), llama.cpp bound to 127.0.0.1 and
+  downloaded only when used.
+
+### Spike results (2026-12-07, odin and windows-latest)
+
+| Question | Result | What the design does |
+| --- | --- | --- |
+| Does giskard's own input count as "user activity"? | Yes on both. GNOME's idle time (Mutter IdleMonitor) went from 3.7 s to 0.13 s after one portal move; Windows' GetLastInputInfo from 1.6 s to 0.09 s after SendInput. | The runner records every input it sends. Activity within ~150 ms of our own input is ours; anything else, or the pointer not where we left it (cursor metadata / GetCursorPos), is the user, and the job pauses. |
+| Can a background process reuse the saved grant? | Yes: a detached process (no terminal) connected in 385 ms with no dialog and both screens. | The portal ties a grant to the caller's app id (taken from its systemd unit / cgroup). The service runs as its own app id (`io.github.reshdesu.giskard`, also fixing "An app" in the dialog), so the first service start asks once, then reuses its own grant. |
+| Hidden desktop on Linux? | Works. A nested `gnome-shell --headless --virtual-monitor 1920x1080` on its own D-Bus session came up in seconds; Mutter's own RemoteDesktop + ScreenCast API gave a session in 46 ms, 1920x1080 frames, and clicks and typing landed in an app. No portal dialog, because giskard owns that whole session. | Use it for scheduled jobs on Linux, but give it its **own home and config folders**: in the spike the app restored the user's own open documents and typing changed one (caught and restored, nothing saved to disk). Apps in the hidden desktop only see files the job is given. |
+
+## The service (first slice, in code)
+
+`src/giskard/service/`: `transport` (where it listens and the key), `jobs` (queue), `server`,
+`client`. Messages are JSON over `multiprocessing.connection`:
+
+- Linux: Unix socket `$XDG_RUNTIME_DIR/giskard-<uid>/service.sock`, folder 0700, socket 0600.
+  Windows: named pipe `\\.\pipe\giskard-<user hash>-service` (default DACL: user, SYSTEM, admins).
+- Both: an HMAC handshake with a random 32-byte key in `service.key` (0600), so reaching the
+  endpoint is not enough. Key and socket are removed when the service stops.
+- Methods: `ping`, `status`, `submit(kind, params, desktop)`, `jobs`, `job`, `wait`, `cancel`,
+  `stop_all`, `shutdown`.
+- Screen jobs (`play`, `screen-sleep`) run one at a time per desktop, in order; background jobs
+  (`sleep` for now; deck builds and reports later) run on a small thread pool. A job checks for
+  cancel between steps; a failing job is recorded and the queue keeps going.
+- The screen backend opens on the first screen job and stays open, so the screen-sharing
+  approval is shared by every front door.
+- "Person is back" pause (`presence.py`): every input giskard sends is stamped; if the OS idle
+  clock (Mutter IdleMonitor / GetLastInputInfo) was reset more than 150 ms after giskard's last
+  input, the person did it. A screen job then shows **paused** before its next step and resumes
+  after 3 s of quiet. No idle source (hidden desktop) means nobody is there.
+- Scheduler (`schedule.py`): one YAML file per schedule in `~/.config/giskard/schedules/`
+  (Windows `%APPDATA%\giskard\schedules`): `job`, `params`, then `at: "08:30"` (or a list) with
+  optional `days: [mon, ...]`, or `every: 30m`. The service re-reads the folder every 10 s, so
+  editing a file is enough. Runs missed while the computer was off are not replayed; broken
+  files are listed by `giskard schedules` with the reason.
+
+## Current code (library layer)
+
+The library below is what exists today; the service wraps it.
+
 
 ```
  scripts / CLI / recorder
@@ -160,6 +228,17 @@ mouse or keyboard), or on an isolated hidden desktop (Linux: a headless nested s
 separate session or VM, still to be tested). Building the deck from captured shots runs fully in
 the background. The queue shows in the edge panel, with notifications when jobs finish or fail.
 
+### Hotkeys
+
+The person's own system-wide shortcuts start jobs. One YAML file per hotkey in the hotkeys folder
+(`~/.config/giskard/hotkeys/`, Windows `%APPDATA%\giskard\hotkeys\`): `keys` (at least one
+modifier plus one key, e.g. `ctrl+alt+g`), `job` and `params` like a schedule, optional `desktop`
+and `enabled`. The service registers them at start together with the stop shortcut (Windows:
+RegisterHotKey; GNOME: one GlobalShortcuts session, so GNOME's dialog lists them all and the person
+can change any key). Clashes are reported, never silently dropped: the first file (by name) keeps a
+combo, and nothing may take the stop shortcut's. `giskard hotkeys` lists them with their state.
+Editing them in the UI comes with the edge panel and needs mockups first.
+
 ### Quick lookups
 
 A hotkey takes the selected text (or a typed prompt) and opens a Google search, or a new chat on
@@ -200,7 +279,8 @@ done, and how Windows is tested:
 | Capture and input | One portal session (RemoteDesktop + ScreenCast), restore token | mss (DXcam later) + SendInput, per-monitor DPI aware | Live in CI on `windows-latest` (already running) |
 | Edge panel and tab indicator | Qt under XWayland, override-redirect window | Same Qt code; topmost no-activate tool window, alpha-1 hover strip | CI: SendInput to the edge, screenshots of hidden/open; VM checklist per release |
 | Theme, type, high contrast | tokens.json; follows GNOME dark style and reduce-animations | Same tokens; follows Windows dark mode, contrast themes and animation setting | Screenshots of each theme in CI, compared with the mockups (fidelity score) |
-| Stop shortcut | GlobalShortcuts portal | RegisterHotKey | CI: send the hotkey during a run, assert it stops |
+| Recorder | evdev read only + real pointer from ScreenCast cursor metadata (`pw_cursor` helper); grabs nothing | Low-level hooks while recording | CI plays the user on a test window; replay finds every crop |
+| Stop shortcut (default Ctrl+Alt+End) | GlobalShortcuts portal (GNOME asks once, person can change the key) | RegisterHotKey | CI: send the hotkey during a run, assert it stops within 100 ms |
 | Local vision fallback | llama.cpp server (CUDA/Vulkan/CPU) | llama.cpp server (CUDA/Vulkan/CPU) | CI on CPU with the smallest model and a saved screenshot |
 | Offline mode | No network calls; offline model import | Same | CI job with networking disabled on both OSes |
 | MCP server | `giskard mcp` over stdio, portal session | Same over stdio | CI: MCP client runs screenshot/find/click against the live desktop |
@@ -217,11 +297,50 @@ any monitor; it snaps to the nearest real edge (never the seam between two monit
 remembers the spot. Left is the default. Sizes and contents come from the mockups (EdgePanel
 board): 320 x 600 px on a side edge, 560 x 320 px at the top or bottom.
 
-Activity on the hidden tab, coloured from the theme's `indicator`, `recording` and `warning`
-tokens: running = a soft light sweeps around the tab border (2 s loop); recording = a red dot
-with a gentle pulse; error = amber tab with "!" until the panel is opened; idle = plain arrow.
+The tab (16 x 46 px, signed off 2026-12-07; drawn once in `design/mockups/edgetab_spec.py`)
+has two fixed slots: the chevron sits in the lower slot in every state, so it never moves, and
+the upper slot shows the owl or a status symbol (see "Owl states" below). Live states also
+run a light around the tab's 1 px outline (`border-strong`), 2 s per lap: green while running,
+red while recording, amber while something needs a look. Hover changes colour only, never size.
 With reduced motion (GNOME `enable-animations`, Windows client-area animation) there is no
-slide, the sweep becomes a still ring and the dot stops pulsing.
+slide and the sweep becomes a still ring in the same colour.
+
+## Owl states (one icon family for the whole app)
+
+Decided 2026-12-07. Every place that shows giskard's state uses the same owl from `assets/`,
+never a new drawing: full face (face line, wing swooshes) at 48 px and up, the simplified owl
+(outline, eyes, beak) below 48 px. A state changes the owl in only two ways, so it stays
+recognisable: the owl's colour, or one symbol at its top-right ear (where it goes depends on size,
+see "Symbol placement" below). State is
+never colour alone; each state also has its own shape and its own word.
+
+| State | Owl | Symbol | Word | When |
+|---|---|---|---|---|
+| Idle | grey (`text-2`); full colour logo where the brand shows | none | Ready | nothing running |
+| Running | green (`success-text`) | none (the tab adds the green sweep) | Running | a job is on screen or in the background |
+| Paused | grey | pause bars | Paused: you're using the computer | a screen job waits for 3 s of quiet after the person moved the mouse or typed |
+| Waiting for permission | grey | small key | Needs your OK | the portal or Windows is waiting for the person's yes (screen sharing, input); never silent |
+| Recording | grey | REC: red dot in viewfinder corners | Recording | the person is teaching giskard |
+| Done | grey | green tick | Done | a run finished; stays until hovered or opened, not on a timer |
+| Needs a look | amber (`warning-text`) | tilted "!" in the same amber | Needs a look | a step failed or a target wasn't found |
+| Offline | asleep: grey outline, eyes closed, beak kept | none | Service not running | the background service isn't reachable |
+
+Rules:
+- One symbol at a time, in one spot. Priority when several apply: Needs a look, Waiting for
+  permission, Recording, Paused, Running, Done, Idle.
+- Recording and errors win over a running job; the job's own detail lives in the panel.
+- No info, play or sound-wave badges: giskard records clicks and keys, not audio, and a play
+  symbol clashes with the Run button.
+- Where each size is used: edge tab 10 px slot (symbol replaces the owl except for Needs a look,
+  which keeps the owl); tray 16-24 px (simplified owl plus corner badge); notifications 48 px (full
+  face plus speech bubble); empty and Failure screens 96 px and up (full face; Needs a look may use the
+  surprised face there).
+- **Symbol placement (decided 2026-12-08):** in square slots below 48 px (tray, small icons) the
+  symbol is a **corner badge** on the owl's top-right ear, with a 1 px cut-out around it, so the
+  owl keeps about 90% of the slot. At 48 px and up (notifications, empty and Failure screens) the
+  owl "says" the state in a **speech bubble** at its top right. The edge tab keeps its own signed-off
+  layout (symbol in the upper slot; owl with "!" beside it for Needs a look).
+- The Owl states board in the mockups is the drawing of record; build to it.
 
 **Linux (GNOME Wayland):** native Wayland clients can't stay on top or pick their position, so
 the panel window runs under XWayland (`QT_QPA_PLATFORM=xcb`) as an override-redirect window

@@ -33,7 +33,44 @@ Short log of decisions and why. Newest last. Details live in [SPEC.md](SPEC.md).
 | 2026-12-07 | Background daemon with job queue and scheduler; screen jobs run when idle or on a hidden desktop | Person's request (scheduled decks) |
 | 2026-12-07 | Also in scope: quick lookups, app packs (teach a tool or website), visual testing of desktop apps and websites, agents via MCP | Person's requests |
 | 2026-12-07 | Rethink the architecture for these use cases; diagram for the person's review before building further | Person's request |
+| 2026-12-07 | Architecture approved: one per-user giskard service owns the screen; front doors (panel, CLI, MCP, hotkeys, CI, scheduler) talk to it over a current-user-only socket; all 8 recommendations on the architecture page | Person: "accept the build giskard" |
+| 2026-12-07 | From the antivirus review: MSIX StartupTask (not a Run key), no Windows hidden desktop (user VM instead), keyboard hooks only while recording, shared scripts and packs need a one-time allow, WGC capture, Windows OCR | Patterns EDR flags; keeps giskard from looking like malware |
+| 2026-12-07 | No macOS: Ubuntu and Windows only | Person decided to skip it |
+| 2026-12-07 | Service transport: multiprocessing.connection (Unix socket 0600 / named pipe) + HMAC key file | Standard library, both OSes, no new dependency; key stops other local users |
+| 2026-12-07 | Schedules are one YAML file each; missed runs are not replayed | KISS; editing a file is the UI until the Scheduler window exists |
+| 2026-12-07 | Screen jobs pause between steps when the idle clock was reset more than 150 ms after giskard's own input | Spike showed own input resets the idle clock on both OSes |
+| 2026-12-07 | Windows recorder uses low-level hooks only while recording, pass-through only | Never block or re-send input; hooks removed on stop (antivirus-friendly) |
+| 2026-12-07 | Edge tab status is a corner badge; the arrow always stays (green dot running, green tick done, red dot recording, amber "!" error) | Person said "start on this" on the Error tab comment |
+| 2026-12-07 | One edge tab drawing (`design/mockups/edgetab_spec.py`) used by every board; the EdgeTab board is the source of truth | Boards drew the tab separately and drifted (corners, sizes, dot) |
+| 2026-12-07 | Edge panel and edge tab mockups signed off | Person: "looks good" |
+| 2026-12-07 | Edge tab uses a thin chevron, not a solid triangle | A solid triangle reads as Play/Run next to the script Play buttons (person flagged it) |
+| 2026-12-07 | Done is a green tick badge on the corner; the arrow never changes | Person: keep the arrow, put every status in the badge spot |
+| 2026-12-07 | Every edge tab badge is one 10 px circle in one spot; only colour and symbol change | Person asked if the circles were the same shape |
+| 2026-12-07 | Running keeps the sweep plus a steady green dot; only Recording pulses | Distinct motion per state (helps colour-blind users); person likes the sweep |
+| 2026-12-07 | Recording uses the same sweep as Running, in red; its dot keeps a gentle pulse | Person asked for the pulse to look like Running; Done and Error stay still |
+| 2026-12-07 | Edge tab gets a 1 px outline (theme border token) | Shadow alone hid the top edge, mostly in Light; high contrast keeps borderStrong |
+| 2026-12-07 | Badges have no ring | Person wanted the sweep to run into the dot; all badges drop the ring to stay one style |
+| 2026-12-07 | Error (Needs a look) gets the sweep in amber | Person asked; Done stays still (shows 3 s only) |
+| 2026-12-07 | Edge tab hover changes colour only, no growth | Same size in every state; tab one shade stronger, chevron darker |
+| 2026-12-07 | Edge tab state look signed off | Sweep in state colour for Running/Recording/Error, ringless 10 px badges, Done still with tick, hover colour-only |
+| 2026-12-07 | Recording dot pulse is scale-only, no fade | Fade washed out the red; dot stays solid |
+| 2026-12-07 | Recording dot blinks like a camera REC light (1 s on/off), not grow or breathe | Person chose it: most familiar "recording" signal; still under flash limits; still with reduced motion |
+| 2026-12-07 | Status symbols sit inside the edge tab above the chevron; Running has none; Recording is a steady REC symbol (red dot in viewfinder corners, like a camera REC icon), replacing the blink | Self-contained tab; sweep carries motion; symbols keep states apart by shape with reduced motion |
+| 2026-12-07 | Edge tab: chevron in a fixed lower slot; upper slot shows the status symbol, or the one-colour giskard owl when there is none | Arrow never moves; tab says whose it is |
+| 2026-12-07 | Tab outline uses border-strong in all themes; Done tick stays until hover or panel open | UX review: outline was ~1.3:1 in Light (now ~2.9:1); 3 s Done was easy to miss |
+| 2026-12-07 | Sweep uses the same 1 px border as every other tab | One outline weight across states |
+| 2026-12-07 | Owl turns green (success-text) while a job runs | Running needs a signal besides the 1 px sweep; green owl also echoes the brand |
+| 2026-12-07 | Edge tab design signed off | Owl\/status slot over a fixed chevron, sweep in state colour, green owl while running, REC in viewfinder corners, tick until seen, one 1 px border-strong outline |
+| 2026-12-07 | One owl icon family for all state displays: owl colour or one symbol by its top-right ear; states Idle, Running, Paused, Waiting for permission, Recording, Done, Needs a look, Offline (see SPEC "Owl states") | Person asked to use the logo for states and record it; keeps brand and shape-based meaning across tab, tray, notifications and screens |
+| 2026-12-07 | Needs a look on the edge tab: the unchanged owl in amber with a tilted "!" by its ear (replaces the plain "!") | Person chose it from their Gemini example; reads at real size, not colour-only |
+| 2026-12-07 | Offline owl is asleep: outline only with closed eyes | Person suggested it; reads as "not running" by shape, not just by dimming |
 | 2026-12-07 | Windows: signed MSIX on GitHub Releases + winget, no Microsoft Store; Ubuntu: Flathub + .deb; folder build, never one-file | Person dislikes the Store; one file works online and air-gapped; onefile and packers are top false-positive triggers |
 | 2026-12-07 | Signing free with SignPath Foundation; Certum Open Source cert (EUR 49/yr) only if a Smart App Control VM test blocks the unsigned numpy/OpenCV DLLs; no EV, no Azure | Person: $10 a month too steep for a hobby project; EV gives no SmartScreen advantage since 2024 |
 | 2026-12-07 | Releases: SemVer tags on main (`v0.3.0`, `v0.3.0b1`), version from tag, stable and beta channels, hand-kept CHANGELOG; tag triggers build, SignPath, scans, draft release, person publishes | KISS for a solo project; no release-please or Conventional Commits, which would change the commit style |
 | 2026-12-07 | Pre-commit hooks (ruff, file checks, gitleaks), SHA-pinned; CI runs the same set as the real gate | Repo had no hooks; catches problems sooner without a second source of truth |
+| 2026-12-08 | Owl state symbol: corner badge on the ear (1 px cut-out) below 48 px; speech bubble at 48 px and up; edge tab unchanged | Person approved the recommendation from the placement comparison; badge keeps the owl big where space is tight, bubble adds character where lines stay crisp |
+| 2026-12-08 | Installed libpipewire-0.3-dev on odin (also pulled pipewire 1.6.2 point-release upgrades) | Person approved; needed for the native PipeWire cursor reader in the Linux recorder |
+| 2026-12-08 | giskard starts at login on Linux via systemd user unit app-io.github.reshdesu.giskard.service; every giskard process registers that app id with the host Registry portal; Windows waits for the MSIX StartupTask (no Run key) | Person approved login start and one more sharing prompt under giskard's own name; unit name and Registry give the portal one app id, so service and CLI share one grant |
+| 2026-12-08 | Stop shortcut defaults to Ctrl+Alt+End ("end the run"), changeable with `giskard service --stop-key` | Free on Windows and stock GNOME (Ctrl+Alt+Esc is GNOME cycle-panels, Ctrl+Shift+Esc is Task Manager); on GNOME the portal dialog lets the person pick another |
+| 2026-12-08 | Linux recorder reads the real pointer from ScreenCast cursor metadata via a small C helper (pw_cursor, built on first use) and grabs no device; the portal session asks for cursor metadata | pipewiresrc drops cursor metadata; no grab means the person's input reaches apps untouched; C helper kept tiny and optional (falls back to the old grab path) |
+| 2026-12-08 | Custom hotkeys are one YAML file each (keys, job, params), registered by the service with the stop shortcut; first file by name wins a clash; nothing may take the stop key; CLI only until the edge panel UI (mockups first) | Person approved hotkeys as the next feature; same shape as schedules keeps it simple and scriptable |

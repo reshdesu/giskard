@@ -39,3 +39,99 @@ def test_bot_finds_what_it_captured():
             pytest.skip("screen centre is a flat colour; nothing distinctive to find")
         m = bot.find(crop)
         assert m is not None
+
+
+def test_idle_clock_and_injected_input():
+    """Spike: does our own SendInput reset Windows' idle clock (GetLastInputInfo)?
+    The service needs this to tell 'user is away' from 'giskard is moving the mouse'."""
+    import ctypes
+    import time
+    from ctypes import wintypes
+
+    from giskard.backends.windows import WindowsBackend
+    from giskard.geometry import Point
+
+    class LASTINPUTINFO(ctypes.Structure):
+        _fields_ = [("cbSize", wintypes.UINT), ("dwTime", wintypes.DWORD)]
+
+    def idle_ms():
+        li = LASTINPUTINFO(ctypes.sizeof(LASTINPUTINFO), 0)
+        assert ctypes.windll.user32.GetLastInputInfo(ctypes.byref(li))
+        return ctypes.windll.kernel32.GetTickCount() - li.dwTime
+
+    time.sleep(1.5)
+    before = idle_ms()
+    with WindowsBackend() as be:
+        c = be.monitors()[0].rect.center
+        be.move(Point(c.x + 3, c.y + 3))
+        time.sleep(0.1)
+        after = idle_ms()
+    import warnings
+    warnings.warn(f"SPIKE idle before {before} ms, after our SendInput {after} ms: "
+                  f"injected input {'resets' if after < before else 'does not reset'} the idle clock")
+    assert before >= 1000
+
+
+def test_recorder_hooks_record_clicks_and_typing_then_replay_finds_them(tmp_path):
+    """Plays the user with SendInput on a test window, records it, then finds every crop again."""
+    import threading
+    import time
+    import tkinter as tk
+
+    from giskard import Bot
+    from giskard.backends.windows import WindowsBackend
+    from giskard.geometry import Point
+    from giskard.record_windows import WindowsRecorder
+
+    root = tk.Tk()
+    root.geometry("600x400+100+100")
+    root.attributes("-topmost", True)
+    cv = tk.Canvas(root, width=600, height=400, bg="#EEECE5", highlightthickness=0)
+    cv.pack()
+    shapes = [((80, 80), "#2E7638", "A"), ((300, 200), "#C0392B", "B"), ((500, 320), "#1F4E9C", "C")]
+    for (x, y), col, label in shapes:
+        cv.create_rectangle(x - 30, y - 20, x + 30, y + 20, fill=col, outline="")
+        cv.create_text(x, y, text=label, fill="white", font=("Segoe UI", 14, "bold"))
+    entry = tk.Entry(root)
+    cv.create_window(300, 370, window=entry, width=200)
+    for _ in range(20):
+        root.update()
+        time.sleep(0.02)
+    ox, oy = cv.winfo_rootx(), cv.winfo_rooty()
+
+    be = WindowsBackend()
+    rec = WindowsRecorder(be, tmp_path, include_injected=True, log=lambda s: None)
+    result = {}
+    t = threading.Thread(target=lambda: result.setdefault("s", rec.run()), daemon=True)
+    t.start()
+    rec.hooked.wait(5)
+    time.sleep(0.3)
+    targets = [Point(ox + x, oy + y) for (x, y), _, _ in shapes]
+    for p in targets:
+        be.move(p)
+        be.button("left", True)
+        be.button("left", False)
+        for _ in range(10):
+            root.update()
+            time.sleep(0.03)
+    be.move(Point(ox + 300, oy + 370))
+    be.button("left", True)
+    be.button("left", False)
+    root.update()
+    be.type_text("hi")
+    for _ in range(10):
+        root.update()
+        time.sleep(0.03)
+    rec.stop()
+    t.join(10)
+    script = result["s"]
+    actions = [s.action for s in script.steps]
+    assert actions[:4] == ["click"] * 4, actions
+    assert script.steps[-1].action == "type" and script.steps[-1].value == "hi", script.steps
+
+    with Bot(be, debug_dir=None) as bot:
+        for p, step in zip(targets, script.steps[:3]):
+            m = bot.find(str(tmp_path / step.value))
+            assert m is not None, step.value
+            assert abs(m.click.x - p.x) <= 2 and abs(m.click.y - p.y) <= 2, (step.value, p, m.click)
+    root.destroy()

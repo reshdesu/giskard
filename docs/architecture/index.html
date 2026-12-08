@@ -44,7 +44,7 @@ ol{padding-left:22px}li{margin-bottom:6px}
 <body>
 <div class="band">
 <h1>One giskard service owns the screen; everything else talks to it</h1>
-<p class="lead">Proposed architecture for review, 7 Dec 2026. The edge panel, the CLI, agents over MCP, hotkeys and the scheduler all send jobs to a single background service. That service holds the one screen-sharing grant, runs one screen job at a time per desktop, and builds decks and test reports in the background. Everything stays on this computer and works offline, on Ubuntu and Windows.</p>
+<p class="lead"><strong>Approved 7 Dec 2026</strong>, with the antivirus review's changes folded in. The edge panel, the CLI, agents over MCP, hotkeys and the scheduler all send jobs to a single background service. That service holds the one screen-sharing grant, runs one screen job at a time per desktop, and builds decks and test reports in the background. Everything stays on this computer and works offline, on Ubuntu and Windows.</p>
 
 <figure class="fig">
 <svg viewBox="0 0 1200 700" role="img" aria-label="Front doors on the left send jobs over a local socket to one giskard service in the middle, which drives your desktop or a hidden desktop on the right through the Linux portal or the Windows backend, and writes decks, reports and screenshots to files on disk.">
@@ -64,12 +64,12 @@ ol{padding-left:22px}li{margin-bottom:6px}
 <line x1="220" y1="72" x2="298" y2="80"/><line x1="220" y1="142" x2="298" y2="84"/><line x1="220" y1="212" x2="298" y2="88"/><line x1="220" y1="282" x2="298" y2="92"/><line x1="220" y1="352" x2="298" y2="96"/>
 </g>
 <text x="20" y="420" font-size="12" opacity=".75">All send jobs over one local socket</text>
-<text x="20" y="437" font-size="12" opacity=".75">(Unix socket / named pipe, JSON-RPC).</text>
+<text x="20" y="437" font-size="12" opacity=".75">(current user only, JSON-RPC).</text>
 <text x="20" y="454" font-size="12" opacity=".75">The UI can close; jobs keep running.</text>
 
 <!-- service -->
 <rect x="300" y="44" width="560" height="560" rx="8" fill="var(--soft)" stroke="var(--accent)" stroke-width="1.5"/>
-<text x="318" y="70" font-weight="650" font-size="15">giskard service</text><text x="452" y="70" font-size="12" opacity=".75">one per user, starts at login</text>
+<text x="318" y="70" font-weight="650" font-size="15">giskard service</text><text x="452" y="70" font-size="12" opacity=".75">one per user, starts at login (systemd user unit / MSIX StartupTask)</text>
 <g stroke="currentColor" stroke-opacity=".35" fill="var(--surface)">
 <rect x="318" y="84" width="524" height="40" rx="4"/>
 <rect x="318" y="140" width="524" height="86" rx="4"/>
@@ -120,7 +120,7 @@ ol{padding-left:22px}li{margin-bottom:6px}
 <text x="936" y="240" font-weight="600">Hidden desktop</text><text x="1048" y="240" font-size="12" fill="var(--warn)">needs a spike</text>
 <text x="936" y="260" font-size="12" opacity=".8">Linux: nested headless GNOME</text>
 <text x="936" y="276" font-size="12" opacity=".8">session with its own portal.</text>
-<text x="936" y="292" font-size="12" opacity=".8">Windows: second session or VM.</text>
+<text x="936" y="292" font-size="12" opacity=".8">Windows: none (antivirus); your own VM.</text>
 <text x="936" y="316" font-size="12" opacity=".8">Lets scheduled jobs run while</text>
 <text x="936" y="332" font-size="12" opacity=".8">you keep working.</text>
 <rect x="920" y="384" width="260" height="76" rx="8" fill="var(--surface)" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="5 4"/>
@@ -129,10 +129,10 @@ ol{padding-left:22px}li{margin-bottom:6px}
 <text x="936" y="446" font-size="12" opacity=".8">started only when needed</text>
 <rect x="920" y="480" width="260" height="106" rx="8" fill="var(--surface)" stroke="currentColor" stroke-opacity=".35"/>
 <text x="936" y="506" font-weight="600">Files on disk</text>
-<text x="936" y="526" font-size="12" opacity=".8">~/.local/share/giskard or</text>
-<text x="936" y="542" font-size="12" opacity=".8">%APPDATA%\giskard: library,</text>
-<text x="936" y="558" font-size="12" opacity=".8">job history, decks, reports.</text>
-<text x="936" y="574" font-size="12" opacity=".8">Git-friendly, shareable packs.</text>
+<text x="936" y="526" font-size="12" opacity=".8">Linux: ~/.local/share/giskard</text>
+<text x="936" y="542" font-size="12" opacity=".8">Windows: %APPDATA%\giskard</text>
+<text x="936" y="558" font-size="12" opacity=".8">Library, job history, decks,</text>
+<text x="936" y="574" font-size="12" opacity=".8">reports. Shareable packs.</text>
 <g stroke="currentColor" stroke-width="1.4" marker-end="url(#ar)" opacity=".8" fill="none">
 <line x1="842" y1="300" x2="918" y2="130"/>
 <line x1="842" y1="310" x2="918" y2="290"/>
@@ -154,14 +154,14 @@ ol{padding-left:22px}li{margin-bottom:6px}
 <div class="band">
 <h2>Decisions for your review</h2>
 <div class="grid">
-<div class="card"><h3>1. One background service owns the screen</h3><p>Today each part opens its own portal session. A service means one GNOME approval shared by the panel, CLI, MCP and scheduled jobs, and jobs that keep running when the window closes.</p><span class="rec">Recommend: yes</span></div>
-<div class="card"><h3>2. It starts at login</h3><p>A systemd user service on Ubuntu, a Startup entry on Windows. Without it, schedules only fire while giskard is open. Installing it is a system change, so first run asks you.</p><span class="rec">Recommend: ask on first run, default on</span></div>
-<div class="card"><h3>3. One screen job at a time per desktop</h3><p>Two jobs moving one pointer break each other. Screen jobs wait in line; deck building, reports and OCR on saved shots run in parallel.</p><span class="rec">Recommend: yes</span></div>
-<div class="card"><h3>4. Where scheduled jobs run</h3><p>On your desktop only when you're away or idle, pausing the moment you move the mouse. A hidden desktop would let them run while you work, but needs a spike on both OSes first.</p><span class="rec">Recommend: idle first, hidden desktop after a spike</span></div>
-<div class="card"><h3>5. Decks are built from files, not by driving PowerPoint</h3><p>python-pptx fills named slots in your own template, so it works on Linux, runs in the background and is testable in CI by rendering with LibreOffice.</p><span class="rec">Recommend: yes</span></div>
-<div class="card"><h3>6. App packs are plain files in the library</h3><p>A pack is labelled element pictures plus named actions (YAML), so people can share, review and version them like code. Agents call pack actions through MCP.</p><span class="rec">Recommend: yes</span></div>
-<div class="card"><h3>7. Python service, small native helpers only where needed</h3><p>Measured speed is fine in Python (3.8 ms capture to click). Keep Rust or C only for hot spots like PipeWire cursor metadata if a spike shows a need.</p><span class="rec">Recommend: yes</span></div>
-<div class="card"><h3>8. Agents use the same API</h3><p>The MCP server is a thin adapter on the service API, off by default, local only, with the stop shortcut and edge tab indicator always in force.</p><span class="rec">Recommend: yes</span></div>
+<div class="card"><h3>1. One background service owns the screen</h3><p>Today each part opens its own portal session. A service means one GNOME approval shared by the panel, CLI, MCP and scheduled jobs, and jobs that keep running when the window closes.</p><span class="rec">Approved</span></div>
+<div class="card"><h3>2. It starts at login</h3><p>A systemd user service on Ubuntu, the MSIX StartupTask on Windows (never a Run key, which antivirus treats as malware persistence). Without it, schedules only fire while giskard is open. Installing it is a system change, so first run asks you.</p><span class="rec">Approved: ask on first run, default on</span></div>
+<div class="card"><h3>3. One screen job at a time per desktop</h3><p>Two jobs moving one pointer break each other. Screen jobs wait in line; deck building, reports and OCR on saved shots run in parallel.</p><span class="rec">Approved</span></div>
+<div class="card"><h3>4. Where scheduled jobs run</h3><p>On your desktop only when you're away or idle, pausing the moment you move the mouse. A hidden desktop on Linux would let them run while you work, if the spike proves it. Not on Windows: a hidden desktop with injected input is how banking trojans work, so antivirus would flag giskard.</p><span class="rec">Approved: idle first, Linux hidden desktop after a spike</span></div>
+<div class="card"><h3>5. Decks are built from files, not by driving PowerPoint</h3><p>python-pptx fills named slots in your own template, so it works on Linux, runs in the background and is testable in CI by rendering with LibreOffice.</p><span class="rec">Approved</span></div>
+<div class="card"><h3>6. App packs are plain files in the library</h3><p>A pack is labelled element pictures plus named actions (YAML), so people can share, review and version them like code. Agents call pack actions through MCP.</p><span class="rec">Approved</span></div>
+<div class="card"><h3>7. Python service, small native helpers only where needed</h3><p>Measured speed is fine in Python (3.8 ms capture to click). Keep Rust or C only for hot spots like PipeWire cursor metadata if a spike shows a need.</p><span class="rec">Approved</span></div>
+<div class="card"><h3>8. Agents use the same API</h3><p>The MCP server is a thin adapter on the service API, off by default, local only, with the stop shortcut and edge tab indicator always in force.</p><span class="rec">Approved</span></div>
 </div>
 </div>
 
@@ -181,14 +181,14 @@ ol{padding-left:22px}li{margin-bottom:6px}
 </div>
 
 <div class="band">
-<h2>What needs a spike before building</h2>
+<h2>Spikes running now</h2>
 <ol>
 <li><span class="rec risk">Hidden desktop on Linux</span> Can a nested headless GNOME session run apps and give giskard its own portal grant without a dialog nobody sees?</li>
-<li><span class="rec risk">Hidden desktop on Windows</span> A second desktop object doesn't render for capture. A loopback RDP session or a small VM may be needed.</li>
+<li><span class="rec risk">Idle on Windows</span> GetLastInputInfo for away, and pausing on real input while giskard's own injected input is ignored.</li>
 <li><span class="rec risk">Service and the portal</span> Confirm GNOME accepts the restore token from a background service started at login, and still shows the sharing icon.</li>
 <li><span class="rec risk">Idle detection</span> Reliable "user is away" and "user touched the mouse" signals on GNOME Wayland (idle monitor, portal input events) and Windows.</li>
 </ol>
-<p>Once you approve or change this, I'll update SPEC.md to match, re-order the plan, and start with these spikes.</p>
+<p>Also from the antivirus review: hotkeys through the portal or RegisterHotKey, keyboard hooks only while visibly recording, scripts and packs from other people need a one-time allow, Windows.Graphics.Capture and Windows OCR on Windows.</p>
 </div>
 </body>
 </html>

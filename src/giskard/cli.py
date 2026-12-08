@@ -137,12 +137,18 @@ def cmd_play(args) -> int:
 
 
 def cmd_record(args) -> int:
-    from .record import LinuxRecorder
     out = Path(args.out)
     out_dir = out.parent if out.suffix in (".yaml", ".yml") else out
     path = out if out.suffix in (".yaml", ".yml") else out / "flow.yaml"
-    with _bot(args) as bot:
-        rec = LinuxRecorder(bot.backend, out_dir, stop_combo=args.stop)
+    from .actions import Bot
+    opts = {"track_cursor": True} if sys.platform.startswith("linux") and args.backend in ("auto", "portal", "portal+uinput") else {}
+    with Bot.connect(args.backend, backend_options=opts, debug_dir=args.debug_dir) as bot:
+        if sys.platform == "win32":
+            from .record_windows import WindowsRecorder
+            rec = WindowsRecorder(bot.backend, out_dir, stop_combo=args.stop)
+        else:
+            from .record import LinuxRecorder
+            rec = LinuxRecorder(bot.backend, out_dir, stop_combo=args.stop)
         script = rec.run()
     script.name = path.stem
     script.save(path)
@@ -215,6 +221,152 @@ def cmd_forget(args) -> int:
     return 0
 
 
+def cmd_service(args) -> int:
+    """Run the per-user service in the foreground (front doors connect to it)."""
+    from .service import Service
+    combo = None if args.stop_key == "none" else args.stop_key
+    svc = Service(args.backend, debug_dir=args.debug_dir, stop_shortcut=combo, hotkeys=not args.no_hotkeys)
+    print(f"giskard service {__version__} listening (Ctrl+C to stop)"
+          + (f"; {combo} stops every job" if combo else ""))
+    try:
+        svc.serve()
+    except KeyboardInterrupt:
+        svc.shutdown()
+    return 0
+
+
+def cmd_autostart(args) -> int:
+    """Start the giskard service at login (asks nothing: running this is the person's yes)."""
+    from .service.autostart import autostart
+    a = autostart()
+    if args.action == "on":
+        for p in a.enable(start=not args.no_start):
+            print(f"added {p}")
+        print("giskard now starts when you log in" + ("" if args.no_start else ", and is running now"))
+    elif args.action == "off":
+        removed = a.disable()
+        for p in removed:
+            print(f"removed {p}")
+        print("giskard no longer starts at login" if removed else "autostart was not set up")
+    else:
+        st = a.status()
+        print(", ".join(f"{k}: {v}" for k, v in st.items()))
+    return 0
+
+
+def _client():
+    from .service import Client
+    return Client()
+
+
+def _job_line(j: dict) -> str:
+    took = ""
+    if j.get("started") and j.get("finished"):
+        took = f" {j['finished'] - j['started']:.1f}s"
+    what = j["params"].get("path") or ""
+    err = f"  {j['error']}" if j.get("error") else ""
+    return f"{j['id']:>4}  {j['state']:<9} {j['kind']:<12} {what}{took}{err}"
+
+
+def cmd_submit(args) -> int:
+    import json as _json
+    params = _json.loads(args.params) if args.params else {}
+    if args.kind == "play" and args.target:
+        params["path"] = str(Path(args.target).resolve())
+    with _client() as c:
+        j = c.call("submit", kind=args.kind, params=params, desktop=args.desktop)
+        if args.wait:
+            j = c.call("wait", id=j["id"])
+            for line in j["log"]:
+                print(line)
+        print(_job_line(j))
+        return 0 if j["state"] in ("queued", "running", "done") else 1
+
+
+def cmd_jobs(args) -> int:
+    with _client() as c:
+        if args.cancel is not None:
+            print(_job_line(c.call("cancel", id=args.cancel)))
+            return 0
+        if args.stop_all:
+            print(f"stopped {c.call('stop_all')} job(s)")
+            return 0
+        jobs = c.call("jobs")
+        if not jobs:
+            print("no jobs")
+        for j in jobs:
+            print(_job_line(j))
+    return 0
+
+
+def cmd_hotkeys(args) -> int:
+    """List your hotkeys (from the service, or the files if it's off)."""
+    from .service import ServiceNotRunning
+    from .service.hotkeys import DEFAULT_STOP, hotkeys_dir, load_hotkeys
+    try:
+        with _client() as c:
+            info = c.call("hotkeys")
+        print(f"hotkeys folder: {info['folder']}")
+        for sc in info["shortcuts"]:
+            state = "ready" if sc["ready"] else (sc["error"] or "waiting for GNOME's dialog")
+            print(f"  {sc['keys']:<16} {sc['what']:<34} {state}")
+        errors = info["errors"]
+    except ServiceNotRunning:
+        hks, errors = load_hotkeys(None, {DEFAULT_STOP: "the stop shortcut"})
+        print(f"hotkeys folder: {hotkeys_dir()} (service not running)")
+        print(f"  {DEFAULT_STOP:<16} Stop giskard (cancel all jobs)")
+        for h in hks:
+            print(f"  {h.keys:<16} {h.name}: {h.job} {h.params.get('path', '')}")
+    for f, e in errors.items():
+        print(f"  {f}: {e}")
+    return 0
+
+
+def cmd_schedules(args) -> int:
+    """List scheduled jobs and when they run next (from the service, or the files if it's off)."""
+    from .service import ServiceNotRunning
+    try:
+        with _client() as c:
+            info = c.call("schedules")
+    except ServiceNotRunning:
+        from datetime import datetime
+
+        from .service.schedule import load_all, schedules_dir
+        good, bad = load_all()
+        now = datetime.now()
+        info = {"folder": str(schedules_dir()), "errors": bad,
+                "schedules": [{"name": s.name, "job": s.job, "enabled": s.enabled, "last": None,
+                               "next": s.next_run(now).isoformat(timespec="seconds") if s.enabled else None}
+                              for s in good]}
+        print("(the service is not running; nothing will start until it is)")
+    print(f"folder: {info['folder']}")
+    for s in info["schedules"]:
+        when = s["next"] or ("off" if not s["enabled"] else "planning")
+        print(f"  {s['name']:<24} {s['job']:<10} next {when}")
+    for f, e in info["errors"].items():
+        print(f"  {f}: {e}")
+    if not info["schedules"] and not info["errors"]:
+        print("  no schedules")
+    return 0
+
+
+def cmd_mcp(args) -> int:
+    from .mcp import McpServer
+    McpServer().serve()
+    return 0
+
+
+def cmd_service_stop(args) -> int:
+    from .service import ServiceNotRunning
+    try:
+        with _client() as c:
+            c.call("shutdown")
+        print("stopped the giskard service")
+    except ServiceNotRunning:
+        print("the giskard service is not running")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="giskard", description=__doc__)
     p.add_argument("--version", action="version", version=__version__)
@@ -248,7 +400,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("script")
     s.set_defaults(fn=cmd_play)
 
-    s = sub.add_parser("record", help="record clicks and keys into a YAML script (Linux)")
+    s = sub.add_parser("record", help="record clicks and keys into a YAML script")
     s.add_argument("out", help="script path (.yaml) or folder")
     s.add_argument("--stop", default="ctrl+alt+q", help="key combo that stops recording")
     s.set_defaults(fn=cmd_record)
@@ -257,6 +409,42 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--rounds", type=int, default=30)
     s.add_argument("--click", action="store_true", help="also click (at the centre of the first screen)")
     s.set_defaults(fn=cmd_bench)
+
+    s = sub.add_parser("service", help="run the giskard service in the foreground")
+    s.add_argument("--stop-key", default="ctrl+alt+end",
+                   help="system-wide shortcut that cancels every job ('none' to turn off)")
+    s.add_argument("--no-hotkeys", action="store_true", help="don't register your hotkey files")
+    s.set_defaults(fn=cmd_service)
+
+    s = sub.add_parser("autostart", help="start the giskard service at login (on | off | status)")
+    s.add_argument("action", choices=["on", "off", "status"], nargs="?", default="status")
+    s.add_argument("--no-start", action="store_true", help="don't start it now, only at next login")
+    s.set_defaults(fn=cmd_autostart)
+
+    s = sub.add_parser("service-stop", help="stop the running giskard service")
+    s.set_defaults(fn=cmd_service_stop)
+
+    s = sub.add_parser("submit", help="queue a job on the giskard service")
+    s.add_argument("kind", help="play | sleep | ...")
+    s.add_argument("target", nargs="?", help="script path for 'play'")
+    s.add_argument("--params", help="extra job parameters as JSON")
+    s.add_argument("--desktop", default="local", help="which desktop runs screen jobs")
+    s.add_argument("--wait", action="store_true", help="wait for the job and print its log")
+    s.set_defaults(fn=cmd_submit)
+
+    s = sub.add_parser("mcp", help="MCP server on stdio for agents (talks to the giskard service)")
+    s.set_defaults(fn=cmd_mcp)
+
+    s = sub.add_parser("hotkeys", help="list your hotkeys (YAML files in the hotkeys folder)")
+    s.set_defaults(fn=cmd_hotkeys)
+
+    s = sub.add_parser("schedules", help="list scheduled jobs and their next run")
+    s.set_defaults(fn=cmd_schedules)
+
+    s = sub.add_parser("jobs", help="list jobs on the giskard service")
+    s.add_argument("--cancel", type=int, metavar="ID")
+    s.add_argument("--stop-all", action="store_true", help="cancel everything (the stop shortcut)")
+    s.set_defaults(fn=cmd_jobs)
 
     s = sub.add_parser("forget", help="forget the saved screen-sharing grant")
     s.set_defaults(fn=cmd_forget)

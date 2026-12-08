@@ -107,8 +107,11 @@ class Script:
             return self.base / value
         raise ScriptError(f"bad target {value!r}: give an image path or [x, y]")
 
-    def run(self, bot: Bot, log: Callable[[str], None] = lambda s: None) -> None:
+    def run(self, bot: Bot, log: Callable[[str], None] = lambda s: None,
+            check: Callable[[], None] = lambda: None) -> None:
+        """Run every step. ``check`` is called before each step; it raises to stop the run."""
         for i, step in enumerate(self.steps):
+            check()
             opts = {**self.defaults, **step.options}
             optional = opts.pop("optional", False)
             label = f"{i + 1}/{len(self.steps)} {step.action}: {step.value}"

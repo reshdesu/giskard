@@ -6,19 +6,35 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
 ## Now
 
-- **Last done (2026-12-07):** spec, plan and decision log; Windows CI edge panel test green;
-  theme moved to pearl and slate (no pure white or black) on every board; soft shadow on the
-  edge tab; 4/8 px corner rule; first-run share step redrawn from a real GNOME screenshot. Antivirus review: distribution and
-  signing plan confirmed (SPEC "Release and antivirus"); its proposed architecture changes (login task via
-  MSIX, no Windows hidden desktop, hooks only while recording, untrusted scripts need an allow) await review
-  with the architecture page.
-- **Waiting on the person:** architecture review (8 decisions on the diagram page), mockup sign-off (Theme, Type, EdgePanel, and the re-themed screens).
-- **Mockup feedback to apply first (2026-12-07):** Error tab keeps its arrow with a small amber "!"
-  badge instead of turning fully amber (asked; waiting for a yes). Add a visible green status: Running
-  keeps the green sweep plus a static green dot, and a short green "Done" tick after a run finishes.
-- **Next step:** architecture rethink. New use cases (deck builder, background and scheduled jobs,
-  hidden desktop, app packs, testing, MCP) need a fresh architecture; an architecture diagram
-  is posted (Phase 1.5) and waiting for the person's review. After sign-off: spikes, then Phase 2.
+- **Last done (2026-12-07):** architecture approved; three spikes done (see SPEC "Spike results");
+  first slice of the giskard service: local socket, job queue with a screen lock per desktop,
+  CLI client (`giskard service`, `submit`, `jobs`, `service-stop`); screen jobs pause while the
+  person uses the computer (own input is ignored); scheduler reads one YAML file per schedule;
+  Windows recorder with hooks (CI green); EdgeTab mockup board.
+- **Waiting on the person:** mockup sign-off (Theme, Type, re-themed screens; EdgePanel and EdgeTab signed off 2026-12-07);
+  the one screen-sharing prompt (see 2026-12-08 below).
+- **Edge tab (2026-12-07, latest):** chevron in a fixed lower slot; upper slot shows the owl, or a
+  status symbol (REC dot in viewfinder corners, green tick, amber "!"); sweep in the state colour for
+  Running/Recording/Needs a look; outline uses border-strong; Done tick stays until hover or open.
+  Owl turns green while running; one 1 px outline for all states. Signed off 2026-12-07.
+  To check once built: REC corners on a real screen at 100%/200%.
+- **Owl states:** one icon family for every state display (SPEC "Owl states"); placement decided
+  2026-12-08: corner badge below 48 px, speech bubble at 48 px and up (OwlStates board). Tray icons
+  exported to `assets/tray/` (8 states x 16/24 px x dark/light panel) by `design/mockups/export_tray.py`.
+- **2026-12-08:** person approved the four open items. Done: libpipewire-0.3-dev installed; giskard
+  starts at login (systemd user unit, running); giskard registers its app id with the portal.
+  Waiting: the one screen-sharing prompt under the name "giskard". It needs odin unlocked (GNOME
+  refuses while locked; giskard now says so). Retry with a one-step `play` job via `giskard submit`.
+- **Also 2026-12-08 (odin locked, person at work):** stop shortcut and custom hotkeys (Windows CI
+  green), tray icons, Linux recorder pointer reader (pw_cursor; builds in CI). Needs odin unlocked:
+  1) restart the service (`systemctl --user restart app-io.github.reshdesu.giskard.service`) and
+  submit a one-step `play` job: GNOME asks for sharing (named giskard) and shows the shortcut
+  dialog; 2) `giskard record` 10 clicks without grabbing, replay finds all 10.
+- **Release plan (2026-12-07, confirmed):** signed MSIX on GitHub Releases + winget, Flathub + .deb,
+  SignPath signing (Certum only if a Smart App Control VM test blocks), tag-driven releases and
+  pre-commit hooks; see SPEC "Release and antivirus" and "Releases and CI/CD", Phase 5.
+- **Next step:** the live checks above, then Linux hidden desktop as a job target. (MCP server is
+  being built in a separate thread.)
 - **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with
   `python3 design/build_theme.py`, then the `gen_*.py` scripts, and publish the boards to the
   mockups artifact as files under `project/`.
@@ -60,21 +76,46 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
 - [x] Architecture diagram covering every use case in SPEC, both OSes, offline:
       https://claude.ai/artifact/FQ4yLY17Sw1J3W2DcTedy3 (source `docs/architecture/index.html`)
-- [ ] Person reviews and approves it; record the outcome in DECISIONS
-- [ ] Update SPEC architecture sections and re-order the phases below to match
+- [x] Person approved it (2026-12-07); recorded in DECISIONS with the antivirus changes
+- [x] SPEC has the target architecture
+- [x] Spike: idle and input detection (own input counts as activity on both; see SPEC)
+- [x] Spike: a background process reuses the grant (grant is per app id)
+- [x] Spike: hidden desktop on Linux works via Mutter's API; needs its own home folder
+- [x] Re-order the phases below around the service
 
-## Phase 2: core gaps (both OSes)
+## Phase 2: the giskard service (both OSes)
+
+- [x] `giskard service`: JSON-RPC over a current-user-only socket (Unix 0600 / named pipe ACL)
+- [x] Job queue with a screen lock (one screen job per desktop) and parallel background jobs
+- [ ] Front doors as thin clients: CLI done (`giskard service | submit | jobs | service-stop`); MCP and UI later
+- [x] Own-input bookkeeping and "user is back" pause (idle clock minus own input; pauses between steps)
+- [ ] Real pointer check from ScreenCast cursor metadata (with the recorder), and pausing inside a long wait step
+- [x] Scheduler: one YAML file per schedule (`at` + `days`, or `every`), `giskard schedules`
+- [x] Login start (Linux): `giskard autostart on|off|status`, systemd user unit `app-io.github.reshdesu.giskard.service`;
+      on on odin since 2026-12-08. Windows MSIX StartupTask comes with packaging. First-run ask comes with the UI
+- [ ] Linux hidden desktop as a job target, with its own home and config folders
+
+## Phase 2b: core gaps (both OSes)
 
 - [x] Windows CI: edge panel opens and hides (green on windows-latest, 3.12 and 3.13)
-- [ ] Recorder without grabbing: evdev events + ScreenCast cursor metadata (PyO3 or ctypes);
-      Windows: low-level mouse/keyboard hooks. Accept: record 10 clicks, replay finds all 10
-- [ ] Stop shortcut: GlobalShortcuts portal / RegisterHotKey. Accept: stops a run within 100 ms
+- [x] Windows recorder: low-level hooks only while recording, pass-through, frame from before
+      the click; CI plays the user on a test window and replay finds every crop
+- [ ] Linux recorder without grabbing: evdev events + ScreenCast cursor metadata. pipewiresrc
+      doesn't pass cursor metadata on, so this needs a small native PipeWire reader, which needs
+      `libpipewire-0.3-dev` (asked 2026-12-07). Accept: record 10 clicks, replay finds all 10.
+      Built 2026-12-08: `src/giskard/native/pw_cursor.c` (built on first use, CI builds it),
+      portal asks for cursor metadata, `giskard record` watches the real pointer and grabs nothing
+      (falls back to grabbing if the helper can't run). Needs the live 10-click check on odin
+- [ ] Stop shortcut: GlobalShortcuts portal / RegisterHotKey. Accept: stops a run within 100 ms.
+      Built 2026-12-08 (default Ctrl+Alt+End, `giskard service --stop-key`); Windows CI green (hotkey fires and cancels a running job in under 100 ms);
+      Linux portal path needs a live check (GNOME shows its shortcut dialog once)
 - [ ] OCR default chosen (Tesseract vs RapidOCR) after a quick accuracy and speed check; ask
       before any apt install
 - [ ] Missed-screen check: compare shared streams with the OS's monitors and name any screen
       giskard can't see, with a button to ask again. Accept: share one of two screens, get told
 - [ ] GNOME's share dialog says "An app": install a `.desktop` file and register the app id
-      (host Registry portal) so it says giskard. Accept: dialog names giskard
+      (host Registry portal) so it says giskard. Accept: dialog names giskard. Built 2026-12-08
+      (`autostart on` installs the .desktop file; PortalBackend registers the id); check the dialog
 - [ ] Typing beyond US layout (keysym path on Linux, Unicode SendInput on Windows)
 
 ## Phase 3: UI from the mockups (after sign-off)
@@ -95,11 +136,16 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
       python-pptx export; LibreOffice render + snapshot test in CI
 - [ ] Background daemon, job queue and scheduler; idle/away runs that pause on input; hidden
       desktop on Linux (nested headless session) and Windows (separate session or VM)
+- [x] Custom hotkeys (2026-12-08): YAML file per hotkey, registered by the service with the stop key;
+      `giskard hotkeys`; Windows CI presses one and sees the job start. GNOME dialog: live check
 - [ ] Quick lookup templates (search, chat site)
 - [ ] App packs: label elements, name actions, loop over data lists, share packs
 - [ ] Visual testing mode: assertions, failure shots, CI exit codes, MCP-driven runs
 
-- [ ] MCP server (`giskard mcp`, stdio, off by default, consent, indicator, stop wins)
+- [x] MCP server first slice: `giskard mcp` (stdio, no library, off unless an agent config runs
+      it); tools status, run_script, jobs, job, cancel, stop_all, schedules, all through the service
+- [ ] MCP: screenshot and find tools, per-agent consent on first use, on-screen indicator while an
+      agent drives
 - [ ] Local vision fallback: benchmark Holo2-4B vs Qwen3-VL-2B on odin, pick the default,
       llama.cpp server integration, confirm-and-save-template flow, optional bigger models
 - [ ] Offline mode setting; offline model import with SHA-256 check; CI run with no network
