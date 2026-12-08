@@ -231,6 +231,25 @@ def cmd_service(args) -> int:
     return 0
 
 
+def cmd_autostart(args) -> int:
+    """Start the giskard service at login (asks nothing: running this is the person's yes)."""
+    from .service.autostart import autostart
+    a = autostart()
+    if args.action == "on":
+        for p in a.enable(start=not args.no_start):
+            print(f"added {p}")
+        print("giskard now starts when you log in" + ("" if args.no_start else ", and is running now"))
+    elif args.action == "off":
+        removed = a.disable()
+        for p in removed:
+            print(f"removed {p}")
+        print("giskard no longer starts at login" if removed else "autostart was not set up")
+    else:
+        st = a.status()
+        print(", ".join(f"{k}: {v}" for k, v in st.items()))
+    return 0
+
+
 def _client():
     from .service import Client
     return Client()
@@ -366,6 +385,11 @@ def main(argv: list[str] | None = None) -> int:
 
     s = sub.add_parser("service", help="run the giskard service in the foreground")
     s.set_defaults(fn=cmd_service)
+
+    s = sub.add_parser("autostart", help="start the giskard service at login (on | off | status)")
+    s.add_argument("action", choices=["on", "off", "status"], nargs="?", default="status")
+    s.add_argument("--no-start", action="store_true", help="don't start it now, only at next login")
+    s.set_defaults(fn=cmd_autostart)
 
     s = sub.add_parser("service-stop", help="stop the running giskard service")
     s.set_defaults(fn=cmd_service_stop)

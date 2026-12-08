@@ -12,26 +12,21 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
   person uses the computer (own input is ignored); scheduler reads one YAML file per schedule;
   Windows recorder with hooks (CI green); EdgeTab mockup board.
 - **Waiting on the person:** mockup sign-off (Theme, Type, re-themed screens; EdgePanel and EdgeTab signed off 2026-12-07);
-  a yes before installing the login service (systemd user unit); a yes to
-  `sudo apt install libpipewire-0.3-dev` for the Linux recorder.
+  the one screen-sharing prompt (see 2026-12-08 below).
 - **Edge tab (2026-12-07, latest):** chevron in a fixed lower slot; upper slot shows the owl, or a
   status symbol (REC dot in viewfinder corners, green tick, amber "!"); sweep in the state colour for
   Running/Recording/Needs a look; outline uses border-strong; Done tick stays until hover or open.
   Owl turns green while running; one 1 px outline for all states. Signed off 2026-12-07.
   To check once built: REC corners on a real screen at 100%/200%.
-- **Owl states (2026-12-07):** one icon family for every state display, written up in SPEC
-  "Owl states" (Idle, Running, Paused, Waiting for permission, Recording, Done, Needs a look,
-  Offline = sleeping owl). Board: OwlStates (`design/mockups/gen_owlstates.py`), posted for review.
-  Its lower half compares where the symbol goes (side as now, corner badge, speech bubble).
-  My recommendation there: corner badge below 48 px, speech bubble at 48 px and up. Waiting on the person's pick.
-- **Handoff (2026-12-07, paused at usage limit):** all work committed and pushed; boards published.
-  Open, waiting on the person: pick a symbol placement (OwlStates board); review the Owl states
-  board; yes for the login service; yes for `libpipewire-0.3-dev`; screen-sharing re-prompt on
-  odin (GNOME asked again; check the saved restore token, `giskard forget` resets it).
-  Once a placement is picked: update SPEC "Owl states" and DECISIONS, then make tray SVGs in
-  `assets/` from the board.
-- **Next step:** Linux recorder (after the PipeWire dev package yes), login start (after a yes),
-  Linux hidden desktop as a job target.
+- **Owl states:** one icon family for every state display (SPEC "Owl states"); placement decided
+  2026-12-08: corner badge below 48 px, speech bubble at 48 px and up (OwlStates board). Next for
+  icons: tray SVGs in `assets/` from the board.
+- **2026-12-08:** person approved the four open items. Done: libpipewire-0.3-dev installed; giskard
+  starts at login (systemd user unit, running); giskard registers its app id with the portal.
+  Waiting: the one screen-sharing prompt under the name "giskard". It needs odin unlocked (GNOME
+  refuses while locked; giskard now says so). Retry with a one-step `play` job via `giskard submit`.
+- **Next step:** Linux recorder (native PipeWire cursor reader, now unblocked), then Linux hidden
+  desktop as a job target.
 - **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with
   `python3 design/build_theme.py`, then the `gen_*.py` scripts, and publish the boards to the
   mockups artifact as files under `project/`.
@@ -88,7 +83,8 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - [x] Own-input bookkeeping and "user is back" pause (idle clock minus own input; pauses between steps)
 - [ ] Real pointer check from ScreenCast cursor metadata (with the recorder), and pausing inside a long wait step
 - [x] Scheduler: one YAML file per schedule (`at` + `days`, or `every`), `giskard schedules`
-- [ ] Login start: systemd user unit / MSIX StartupTask, installed only after asking on first run
+- [x] Login start (Linux): `giskard autostart on|off|status`, systemd user unit `app-io.github.reshdesu.giskard.service`;
+      on on odin since 2026-12-08. Windows MSIX StartupTask comes with packaging. First-run ask comes with the UI
 - [ ] Linux hidden desktop as a job target, with its own home and config folders
 
 ## Phase 2b: core gaps (both OSes)
@@ -105,7 +101,8 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - [ ] Missed-screen check: compare shared streams with the OS's monitors and name any screen
       giskard can't see, with a button to ask again. Accept: share one of two screens, get told
 - [ ] GNOME's share dialog says "An app": install a `.desktop` file and register the app id
-      (host Registry portal) so it says giskard. Accept: dialog names giskard
+      (host Registry portal) so it says giskard. Accept: dialog names giskard. Built 2026-12-08
+      (`autostart on` installs the .desktop file; PortalBackend registers the id); check the dialog
 - [ ] Typing beyond US layout (keysym path on Linux, Unicode SendInput on Windows)
 
 ## Phase 3: UI from the mockups (after sign-off)

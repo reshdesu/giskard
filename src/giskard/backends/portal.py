@@ -81,6 +81,22 @@ class _Stream:
         self.lock = threading.Lock()
 
 
+APP_ID = "io.github.reshdesu.giskard"
+
+
+def register_app_id(bus, Gio, GLib) -> str | None:
+    """Tell the portal who we are, so its dialog says "giskard" (not "An app") and the screen
+    grant belongs to giskard whether the service or the CLI asks. Must come before any other
+    portal call on this connection. Returns the app id, or None where the portal can't do it
+    (older portal, or the id was already set from our systemd unit name)."""
+    try:
+        bus.call_sync(BUS_NAME, OBJ_PATH, "org.freedesktop.host.portal.Registry", "Register",
+                      GLib.Variant("(sa{sv})", (APP_ID, {})), None, Gio.DBusCallFlags.NONE, 2000, None)
+        return APP_ID
+    except Exception:  # noqa: BLE001
+        return None
+
+
 class PortalBackend(Backend):
     name = "portal"
 
@@ -99,7 +115,21 @@ class PortalBackend(Backend):
         self.streams: list[_Stream] = []
         self._pointer: Point | None = None
         self._closed = False
-        self._open(persist)
+        self.app_id = register_app_id(self.bus, Gio, GLib)
+        try:
+            self._open(persist)
+        except PortalError as e:
+            if not isinstance(e, PortalDenied) and self._screen_locked():
+                raise PortalError("the screen is locked, so GNOME won't share it; unlock and try again") from e
+            raise
+
+    def _screen_locked(self) -> bool:
+        try:
+            r = self.bus.call_sync("org.gnome.ScreenSaver", "/org/gnome/ScreenSaver", "org.gnome.ScreenSaver",
+                                   "GetActive", None, None, self._Gio.DBusCallFlags.NONE, 1000, None)
+            return bool(r.unpack()[0])
+        except Exception:  # noqa: BLE001
+            return False
 
     # -- portal plumbing ---------------------------------------------------------------
     def _request(self, iface: str, method: str, args_fmt: str, args: tuple, options: dict) -> dict:

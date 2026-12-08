@@ -39,8 +39,13 @@ https://claude.ai/artifact/6M9NRudvjpvvhuoXrBKbPq
   the current user's only: a Unix socket with mode 0600, a named pipe with a current-user ACL.
   Only the service opens the portal session, so the user approves once and every front door
   shares the grant. Closing the UI doesn't stop jobs.
-- **Starts at login, after asking on first run.** Linux: a systemd user service. Windows: the MSIX
-  StartupTask (declared, visible in Settings and Task Manager), never a Run key.
+- **Starts at login, after asking on first run.** Linux: a systemd user service named
+  `app-io.github.reshdesu.giskard.service` (tied to `graphical-session.target`), plus a `.desktop`
+  file and icon with the same id; the portal reads the app id from the unit name, and every
+  giskard process also registers it (host Registry portal), so GNOME's dialog says "giskard" and
+  the screen grant is shared by the service and the CLI. `giskard autostart on | off | status`.
+  Windows: the MSIX StartupTask (declared, visible in Settings and Task Manager), never a Run key;
+  nothing to switch on until giskard ships as an MSIX.
 - **Job queue and scheduler.** Screen jobs run one at a time per desktop (screen lock); deck
   builds, reports and OCR on saved shots run in parallel.
 - **Where screen jobs run.** On the user's desktop when they're idle or away, pausing the moment
@@ -293,10 +298,11 @@ slide and the sweep becomes a still ring in the same colour.
 Decided 2026-12-07. Every place that shows giskard's state uses the same owl from `assets/`,
 never a new drawing: full face (face line, wing swooshes) at 48 px and up, the simplified owl
 (outline, eyes, beak) below 48 px. A state changes the owl in only two ways, so it stays
-recognisable: the owl's colour, or one symbol in a fixed spot by its top-right ear. State is
+recognisable: the owl's colour, or one symbol at its top-right ear (where it goes depends on size,
+see "Symbol placement" below). State is
 never colour alone; each state also has its own shape and its own word.
 
-| State | Owl | Symbol by the ear | Word | When |
+| State | Owl | Symbol | Word | When |
 |---|---|---|---|---|
 | Idle | grey (`text-2`); full colour logo where the brand shows | none | Ready | nothing running |
 | Running | green (`success-text`) | none (the tab adds the green sweep) | Running | a job is on screen or in the background |
@@ -314,9 +320,14 @@ Rules:
 - No info, play or sound-wave badges: giskard records clicks and keys, not audio, and a play
   symbol clashes with the Run button.
 - Where each size is used: edge tab 10 px slot (symbol replaces the owl except for Needs a look,
-  which keeps the owl); tray 16-24 px (simplified owl plus symbol); notifications 48 px (full
-  face plus symbol); empty and Failure screens 96 px and up (full face; Needs a look may use the
+  which keeps the owl); tray 16-24 px (simplified owl plus corner badge); notifications 48 px (full
+  face plus speech bubble); empty and Failure screens 96 px and up (full face; Needs a look may use the
   surprised face there).
+- **Symbol placement (decided 2026-12-08):** in square slots below 48 px (tray, small icons) the
+  symbol is a **corner badge** on the owl's top-right ear, with a 1 px cut-out around it, so the
+  owl keeps about 90% of the slot. At 48 px and up (notifications, empty and Failure screens) the
+  owl "says" the state in a **speech bubble** at its top right. The edge tab keeps its own signed-off
+  layout (symbol in the upper slot; owl with "!" beside it for Needs a look).
 - The Owl states board in the mockups is the drawing of record; build to it.
 
 **Linux (GNOME Wayland):** native Wayland clients can't stay on top or pick their position, so

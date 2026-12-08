@@ -83,8 +83,8 @@ def sheet(theme, title):
     head = "".join(f'<div style="font-size:11px;color:{t["text2"]};text-align:center">{s} px</div>' for s in SIZES)
     rows = ""
     for key, label, word in STATES:
-        cells = "".join(f'<div style="display:flex;align-items:center;justify-content:center;height:56px">{owl(key, theme, s)}</div>' for s in SIZES)
-        zoom = f'<div style="display:flex;align-items:center;justify-content:center;height:56px"><div style="transform:scale(3);transform-origin:center">{owl(key, theme, 16)}</div></div>'
+        cells = "".join(f'<div style="display:flex;align-items:center;justify-content:center;height:56px">{decided(key, theme, s)}</div>' for s in SIZES)
+        zoom = f'<div style="display:flex;align-items:center;justify-content:center;height:56px"><div style="transform:scale(3);transform-origin:center">{decided(key, theme, 16)}</div></div>'
         rows += (f'<div style="display:flex;flex-direction:column;justify-content:center;height:56px"><div style="font-size:14px;font-weight:600">{label}</div>'
                  f'<div style="font-size:12px;color:{t["text2"]}">"{word}"</div></div>{cells}{zoom}')
     return f'''<section style="background:{t["surface"]};color:{t["text"]};padding:18px 22px;border-radius:8px;display:flex;flex-direction:column;gap:10px;flex:1">
@@ -163,7 +163,21 @@ def compare(theme, title):
             f'<div style="display:grid;grid-template-columns:200px repeat(16,54px);column-gap:8px;row-gap:2px;align-items:center">'
             f'<div></div>{head}<div></div>{sizes}{rows}</div></section>')
 
-CMP_INTRO = ('<div><h1 style="font-size:20px;font-weight:600;color:{c}">Where should the symbol go? Side, corner badge or speech bubble</h1>'
+def decided(key, theme, size):
+    """The approved layout (2026-12-08): corner badge below 48 px, speech bubble at 48 px and up."""
+    if key in SYM_BOX:
+        return (place_bubble if size >= 48 else place_corner)(key, theme, size)
+    u = SQ[3] / size
+    if key == "offline":
+        c = TH[theme]["text2"]
+        inner = (f'<path d="{ES.OWL_BODY}" fill="none" stroke="{c}" stroke-width="{1.2 * u}" stroke-linejoin="round"/>'
+                 f'<path d="M38.5 51 Q48.7 61 58.9 51 M68.5 51 Q78.7 61 88.9 51" fill="none" stroke="{c}" stroke-width="{max(5, 1.15 * u)}" stroke-linecap="round"/>'
+                 f'<path d="M64 73.5 L60 64.6 A4.3 4.3 0 1 1 68 64.6 Z" fill="{c}"/>')
+    else:
+        inner = body_markup(key, theme, u, size >= 48, f"pd-{theme}-{key}-{size}")
+    return slot(inner, size, theme)
+
+CMP_INTRO = ('<div><h1 style="font-size:20px;font-weight:600;color:{c}">Where should the symbol go? Decided 2026-12-08: corner badge below 48 px, speech bubble at 48 px and up</h1>'
              '<p style="margin:6px 0 0;font-size:14px;color:{c2};max-width:1000px;line-height:1.45">Each icon sits in a square slot (the shaded box), '
              'the shape tray and notification icons get. Compare how big the owl stays and how well the symbol reads from 16 to 48 px.</p></div>')
 
@@ -171,7 +185,7 @@ L = TH["light"]
 body = f'''<div class="gk" style="width:1280px;box-sizing:border-box;padding:24px;background:{L["bg"]};display:flex;flex-direction:column;gap:20px">
 <div><h1 style="font-size:22px;font-weight:600;color:{L["text"]}">Owl states: one icon family for every state display</h1>
 <p style="margin:6px 0 0;font-size:14px;color:{L["text2"]};max-width:1000px;line-height:1.45">The same owl everywhere (tray, notifications, edge tab, empty and Failure screens). A state changes it in only two ways:
-the owl's colour (green while running, amber when something needs a look) or one symbol by its right ear. Full face at 48 px, simplified below.
+the owl's colour (green while running, amber when something needs a look) or one symbol at its top-right ear: a corner badge below 48 px, a speech bubble at 48 px and up. Full face at 48 px, simplified below.
 Every state also has its own shape and its own word, so colour is never the only signal. Where the brand shows (app icon, About), Idle uses the full-colour logo.</p></div>
 <div style="display:flex;gap:20px">{sheet("dark", "Dark")}{sheet("light", "Light")}</div>
 {CMP_INTRO.format(c=L["text"], c2=L["text2"])}{compare("dark", "Dark")}{compare("light", "Light")}</div>'''
