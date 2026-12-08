@@ -19,8 +19,8 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
   Owl turns green while running; one 1 px outline for all states. Signed off 2026-12-07.
   To check once built: REC corners on a real screen at 100%/200%.
 - **Owl states:** one icon family for every state display (SPEC "Owl states"); placement decided
-  2026-12-08: corner badge below 48 px, speech bubble at 48 px and up (OwlStates board). Next for
-  icons: tray SVGs in `assets/` from the board.
+  2026-12-08: corner badge below 48 px, speech bubble at 48 px and up (OwlStates board). Tray icons
+  exported to `assets/tray/` (8 states x 16/24 px x dark/light panel) by `design/mockups/export_tray.py`.
 - **2026-12-08:** person approved the four open items. Done: libpipewire-0.3-dev installed; giskard
   starts at login (systemd user unit, running); giskard registers its app id with the portal.
   Waiting: the one screen-sharing prompt under the name "giskard". It needs odin unlocked (GNOME
