@@ -25,11 +25,11 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
   starts at login (systemd user unit, running); giskard registers its app id with the portal.
   Waiting: the one screen-sharing prompt under the name "giskard". It needs odin unlocked (GNOME
   refuses while locked; giskard now says so). Retry with a one-step `play` job via `giskard submit`.
-- **Also 2026-12-08 (odin locked, person at work):** stop shortcut and custom hotkeys (Windows CI
-  green), tray icons, Linux recorder pointer reader (pw_cursor; builds in CI). Needs odin unlocked:
-  1) restart the service (`systemctl --user restart app-io.github.reshdesu.giskard.service`) and
-  submit a one-step `play` job: GNOME asks for sharing (named giskard) and shows the shortcut
-  dialog; 2) `giskard record` 10 clicks without grabbing, replay finds all 10.
+- **Live checks on odin, 2026-12-08 evening:** sharing prompt named giskard, allowed; GNOME
+  shortcut dialog approved, `giskard hotkeys` shows Ctrl+Alt+End ready (press-to-stop on Linux not
+  timed yet). `giskard record` watched the real pointer with no grab: 29 clicks, crops at the right
+  spots (editor tabs readable). Blank-editor clicks give featureless crops (known). Replay not run
+  yet: it would also replay typed text, so do it with the person watching.
 - **Release plan (2026-12-07, confirmed):** signed MSIX on GitHub Releases + winget, Flathub + .deb,
   SignPath signing (Certum only if a Smart App Control VM test blocks), tag-driven releases and
   pre-commit hooks; see SPEC "Release and antivirus" and "Releases and CI/CD", Phase 5.
@@ -105,7 +105,8 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
       `libpipewire-0.3-dev` (asked 2026-12-07). Accept: record 10 clicks, replay finds all 10.
       Built 2026-12-08: `src/giskard/native/pw_cursor.c` (built on first use, CI builds it),
       portal asks for cursor metadata, `giskard record` watches the real pointer and grabs nothing
-      (falls back to grabbing if the helper can't run). Needs the live 10-click check on odin
+      (falls back to grabbing if the helper can't run). Live on odin 2026-12-08: 29 clicks recorded
+      without grabbing; replay check still to do
 - [ ] Stop shortcut: GlobalShortcuts portal / RegisterHotKey. Accept: stops a run within 100 ms.
       Built 2026-12-08 (default Ctrl+Alt+End, `giskard service --stop-key`); Windows CI green (hotkey fires and cancels a running job in under 100 ms);
       Linux portal path needs a live check (GNOME shows its shortcut dialog once)
