@@ -341,6 +341,13 @@ Rules:
   owl "says" the state in a **speech bubble** at its top right. The edge tab keeps its own signed-off
   layout (symbol in the upper slot; owl with "!" beside it for Needs a look).
 - The Owl states board in the mockups is the drawing of record; build to it.
+- **One owl source:** body, eyes, beak and the closed eyes come from `giskard.ui.drawing`
+  (`OWL_BODY`, `EYES`/`EYE_R`, `BEAK`, `CLOSED_EYES`); `tests/test_owl_shapes.py` fails if any
+  asset or board drifts. Kept differences, on purpose: the full face (face line, wings) only at
+  48 px and up; the owl at 64% beside the speech bubble; the sleeping (Offline) owl's outline is
+  about 1.2 screen pixels at every size, so it is a little thicker in owl units when small and
+  never fades out (its shapes stay identical; only the line weight changes). The closed eyes are
+  derived from the eye radius, so they follow any change to the eyes.
 
 **Linux (GNOME Wayland):** native Wayland clients can't stay on top or pick their position, so
 the panel window runs under XWayland (`QT_QPA_PLATFORM=xcb`) as an override-redirect window
