@@ -95,7 +95,9 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - [ ] Linux recorder without grabbing: evdev events + ScreenCast cursor metadata. pipewiresrc
       doesn't pass cursor metadata on, so this needs a small native PipeWire reader, which needs
       `libpipewire-0.3-dev` (asked 2026-12-07). Accept: record 10 clicks, replay finds all 10
-- [ ] Stop shortcut: GlobalShortcuts portal / RegisterHotKey. Accept: stops a run within 100 ms
+- [ ] Stop shortcut: GlobalShortcuts portal / RegisterHotKey. Accept: stops a run within 100 ms.
+      Built 2026-12-08 (default Ctrl+Alt+End, `giskard service --stop-key`); Windows checked in CI;
+      Linux portal path needs a live check (GNOME shows its shortcut dialog once)
 - [ ] OCR default chosen (Tesseract vs RapidOCR) after a quick accuracy and speed check; ask
       before any apt install
 - [ ] Missed-screen check: compare shared streams with the OS's monitors and name any screen

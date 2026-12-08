@@ -24,7 +24,8 @@ class Service:
     the user's screen-sharing approval is asked for once and shared by every front door."""
 
     def __init__(self, backend: str = "auto", *, debug_dir: str | None = None,
-                 presence: Presence | None = None, schedules: bool = True):
+                 presence: Presence | None = None, schedules: bool = True,
+                 stop_shortcut: str | None = None):
         self.backend_name = backend
         self.presence = presence if presence is not None else Presence(
             None if backend == "fake" else default_idle_source())
@@ -50,6 +51,9 @@ class Service:
         from .schedule import Scheduler
         self.scheduler = Scheduler(lambda kind, params, desktop: self.queue.submit(kind, params, desktop))
         self._schedules_on = schedules
+        self.stop_shortcut_combo = stop_shortcut
+        self.shortcut = None
+        self.stops: list[dict] = []               # each stop-shortcut press: when, jobs cancelled
         self._methods["schedules"] = self.scheduler.info
 
     # -- jobs ---------------------------------------------------------------------------------
@@ -95,6 +99,19 @@ class Service:
 
         self.presence.wait_until_away(check=job.check, on_pause=pause, on_resume=resume)
 
+    def start_stop_shortcut(self, combo: str, wait: float = 0.5):
+        """Register the system-wide stop shortcut. On GNOME the first time shows the portal's own
+        dialog; that's answered later, so this doesn't wait for it."""
+        from .hotkeys import StopShortcut
+
+        def on_stop():
+            n = self.queue.stop_all()
+            self.stops.append({"at": time.time(), "cancelled": n})
+
+        self.shortcut = StopShortcut(on_stop, combo)
+        self.shortcut.start(timeout=wait)
+        return self.shortcut
+
     def submit(self, kind: str, params: dict | None = None, desktop: str = "local") -> dict:
         return self.queue.submit(kind, params, desktop).info()
 
@@ -106,7 +123,10 @@ class Service:
                 "queued": sum(j.state.value == "queued" for j in jobs),
                 "running": sum(j.state.value == "running" for j in jobs),
                 "paused": sum(j.state.value == "paused" for j in jobs),
-                "person_active": self.presence.person_active()}
+                "person_active": self.presence.person_active(),
+                "stop_shortcut": None if self.shortcut is None else {
+                    "combo": self.shortcut.combo, "ready": self.shortcut._ready.is_set(),
+                    "error": self.shortcut.error, "presses": len(self.stops)}}
 
     # -- serving ------------------------------------------------------------------------------
     def serve(self, ready: threading.Event | None = None) -> None:
@@ -128,6 +148,8 @@ class Service:
             os.chmod(address, 0o600)
         if self._schedules_on:
             self.scheduler.start()
+        if self.stop_shortcut_combo:
+            self.start_stop_shortcut(self.stop_shortcut_combo)
         if ready:
             ready.set()
         try:
@@ -164,6 +186,8 @@ class Service:
 
     def shutdown(self) -> str:
         self._stop.set()
+        if self.shortcut:
+            self.shortcut.stop()
         self.scheduler.stop()
         self.queue.shutdown()
         # unblock accept() by connecting once

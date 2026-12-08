@@ -222,8 +222,10 @@ def cmd_forget(args) -> int:
 def cmd_service(args) -> int:
     """Run the per-user service in the foreground (front doors connect to it)."""
     from .service import Service
-    svc = Service(args.backend, debug_dir=args.debug_dir)
-    print(f"giskard service {__version__} listening (Ctrl+C to stop)")
+    combo = None if args.stop_key == "none" else args.stop_key
+    svc = Service(args.backend, debug_dir=args.debug_dir, stop_shortcut=combo)
+    print(f"giskard service {__version__} listening (Ctrl+C to stop)"
+          + (f"; {combo} stops every job" if combo else ""))
     try:
         svc.serve()
     except KeyboardInterrupt:
@@ -384,6 +386,8 @@ def main(argv: list[str] | None = None) -> int:
     s.set_defaults(fn=cmd_bench)
 
     s = sub.add_parser("service", help="run the giskard service in the foreground")
+    s.add_argument("--stop-key", default="ctrl+alt+end",
+                   help="system-wide shortcut that cancels every job ('none' to turn off)")
     s.set_defaults(fn=cmd_service)
 
     s = sub.add_parser("autostart", help="start the giskard service at login (on | off | status)")
