@@ -25,10 +25,13 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
   starts at login (systemd user unit, running); giskard registers its app id with the portal.
   Waiting: the one screen-sharing prompt under the name "giskard". It needs odin unlocked (GNOME
   refuses while locked; giskard now says so). Retry with a one-step `play` job via `giskard submit`.
-- **Also 2026-12-08 (odin locked, person at work):** stop shortcut (Windows CI green), tray icons.
-  Needs odin unlocked: the sharing prompt, then the GNOME shortcut dialog (next service restart).
-- **Next step:** Linux recorder (native PipeWire cursor reader, now unblocked), then Linux hidden
-  desktop as a job target.
+- **Also 2026-12-08 (odin locked, person at work):** stop shortcut and custom hotkeys (Windows CI
+  green), tray icons, Linux recorder pointer reader (pw_cursor; builds in CI). Needs odin unlocked:
+  1) restart the service (`systemctl --user restart app-io.github.reshdesu.giskard.service`) and
+  submit a one-step `play` job: GNOME asks for sharing (named giskard) and shows the shortcut
+  dialog; 2) `giskard record` 10 clicks without grabbing, replay finds all 10.
+- **Next step:** the live checks above, then Linux hidden desktop as a job target. (MCP server is
+  being built in a separate thread.)
 - **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with
   `python3 design/build_theme.py`, then the `gen_*.py` scripts, and publish the boards to the
   mockups artifact as files under `project/`.
