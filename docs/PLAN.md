@@ -130,6 +130,8 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
       python-pptx export; LibreOffice render + snapshot test in CI
 - [ ] Background daemon, job queue and scheduler; idle/away runs that pause on input; hidden
       desktop on Linux (nested headless session) and Windows (separate session or VM)
+- [x] Custom hotkeys (2026-12-08): YAML file per hotkey, registered by the service with the stop key;
+      `giskard hotkeys`; Windows CI presses one and sees the job start. GNOME dialog: live check
 - [ ] Quick lookup templates (search, chat site)
 - [ ] App packs: label elements, name actions, loop over data lists, share packs
 - [ ] Visual testing mode: assertions, failure shots, CI exit codes, MCP-driven runs

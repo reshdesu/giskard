@@ -25,7 +25,7 @@ class Service:
 
     def __init__(self, backend: str = "auto", *, debug_dir: str | None = None,
                  presence: Presence | None = None, schedules: bool = True,
-                 stop_shortcut: str | None = None):
+                 stop_shortcut: str | None = None, hotkeys: bool = False):
         self.backend_name = backend
         self.presence = presence if presence is not None else Presence(
             None if backend == "fake" else default_idle_source())
@@ -52,9 +52,12 @@ class Service:
         self.scheduler = Scheduler(lambda kind, params, desktop: self.queue.submit(kind, params, desktop))
         self._schedules_on = schedules
         self.stop_shortcut_combo = stop_shortcut
+        self._hotkeys_on = hotkeys
         self.shortcut = None
+        self.hotkeys, self.hotkey_errors = [], {}
         self.stops: list[dict] = []               # each stop-shortcut press: when, jobs cancelled
         self._methods["schedules"] = self.scheduler.info
+        self._methods["hotkeys"] = self.hotkeys_info
 
     # -- jobs ---------------------------------------------------------------------------------
     def bot(self):
@@ -99,18 +102,36 @@ class Service:
 
         self.presence.wait_until_away(check=job.check, on_pause=pause, on_resume=resume)
 
+    def start_shortcuts(self, stop_combo: str | None, hotkeys: bool = True, folder=None, wait: float = 0.5):
+        """Register the stop shortcut and the person's hotkeys (one YAML file each). On GNOME the
+        first time shows the portal's own dialog listing them; that's answered later, so this
+        doesn't wait for it."""
+        from .hotkeys import Shortcuts, load_hotkeys
+
+        sc = Shortcuts()
+        if stop_combo:
+            def on_stop():
+                n = self.queue.stop_all()
+                self.stops.append({"at": time.time(), "cancelled": n})
+            sc.add("stop", stop_combo, "Stop giskard (cancel all jobs)", on_stop)
+        self.hotkeys, self.hotkey_errors = (load_hotkeys(folder, {stop_combo: "the stop shortcut"} if stop_combo else None)
+                                            if hotkeys else ([], {}))
+        for h in self.hotkeys:
+            def run(h=h):
+                self.queue.submit(h.job, h.params, h.desktop)
+            sc.add(f"hk-{h.name}", h.keys, f"giskard: {h.name}", run)
+        self.shortcut = sc
+        sc.start(timeout=wait)
+        return sc
+
     def start_stop_shortcut(self, combo: str, wait: float = 0.5):
-        """Register the system-wide stop shortcut. On GNOME the first time shows the portal's own
-        dialog; that's answered later, so this doesn't wait for it."""
-        from .hotkeys import StopShortcut
+        return self.start_shortcuts(combo, hotkeys=False, wait=wait)
 
-        def on_stop():
-            n = self.queue.stop_all()
-            self.stops.append({"at": time.time(), "cancelled": n})
-
-        self.shortcut = StopShortcut(on_stop, combo)
-        self.shortcut.start(timeout=wait)
-        return self.shortcut
+    def hotkeys_info(self) -> dict:
+        from .hotkeys import hotkeys_dir
+        return {"folder": str(hotkeys_dir()),
+                "shortcuts": [] if self.shortcut is None else self.shortcut.info(),
+                "errors": self.hotkey_errors}
 
     def submit(self, kind: str, params: dict | None = None, desktop: str = "local") -> dict:
         return self.queue.submit(kind, params, desktop).info()
@@ -124,9 +145,8 @@ class Service:
                 "running": sum(j.state.value == "running" for j in jobs),
                 "paused": sum(j.state.value == "paused" for j in jobs),
                 "person_active": self.presence.person_active(),
-                "stop_shortcut": None if self.shortcut is None else {
-                    "combo": self.shortcut.combo, "ready": self.shortcut._ready.is_set(),
-                    "error": self.shortcut.error, "presses": len(self.stops)}}
+                "shortcuts": None if self.shortcut is None else self.shortcut.info(),
+                "stops": len(self.stops)}
 
     # -- serving ------------------------------------------------------------------------------
     def serve(self, ready: threading.Event | None = None) -> None:
@@ -148,8 +168,8 @@ class Service:
             os.chmod(address, 0o600)
         if self._schedules_on:
             self.scheduler.start()
-        if self.stop_shortcut_combo:
-            self.start_stop_shortcut(self.stop_shortcut_combo)
+        if self.stop_shortcut_combo or self._hotkeys_on:
+            self.start_shortcuts(self.stop_shortcut_combo, hotkeys=self._hotkeys_on)
         if ready:
             ready.set()
         try:

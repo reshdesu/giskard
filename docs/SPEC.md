@@ -228,6 +228,17 @@ mouse or keyboard), or on an isolated hidden desktop (Linux: a headless nested s
 separate session or VM, still to be tested). Building the deck from captured shots runs fully in
 the background. The queue shows in the edge panel, with notifications when jobs finish or fail.
 
+### Hotkeys
+
+The person's own system-wide shortcuts start jobs. One YAML file per hotkey in the hotkeys folder
+(`~/.config/giskard/hotkeys/`, Windows `%APPDATA%\giskard\hotkeys\`): `keys` (at least one
+modifier plus one key, e.g. `ctrl+alt+g`), `job` and `params` like a schedule, optional `desktop`
+and `enabled`. The service registers them at start together with the stop shortcut (Windows:
+RegisterHotKey; GNOME: one GlobalShortcuts session, so GNOME's dialog lists them all and the person
+can change any key). Clashes are reported, never silently dropped: the first file (by name) keeps a
+combo, and nothing may take the stop shortcut's. `giskard hotkeys` lists them with their state.
+Editing them in the UI comes with the edge panel and needs mockups first.
+
 ### Quick lookups
 
 A hotkey takes the selected text (or a typed prompt) and opens a Google search, or a new chat on
