@@ -1,1 +1,144 @@
-{"v": 3, "attachments": {}, "boards": {"Failure.dc.html": {"expand": "fill", "h": 800, "title": "Failed step: what it expected, what it saw, fixes", "w": 1280, "x": 2720, "y": 920}, "FirstRun.dc.html": {"expand": "fill", "h": 800, "title": "First run and permissions", "w": 1280, "x": 1360, "y": 0}, "IconFinal.dc.html": {"h": 800, "title": "App icon: two final directions (Perch, Horned face)", "w": 1280, "x": 4080, "y": 0}, "IconGlyph.dc.html": {"h": 800, "title": "App icon: chunky glyph style (Turned, Square)", "w": 1280, "x": 6801, "y": -1}, "IconUI.dc.html": {"h": 800, "title": "App icon: clean UI line style (Watch, Perched)", "w": 1280, "x": 5440, "y": 0}, "Labeler.dc.html": {"expand": "fill", "h": 800, "title": "Target editor, opened from a step", "w": 1280, "x": 4080, "y": 920}, "Main.dc.html": {"h": 800, "title": "Brand: final owl logo, app icon, tray icons", "w": 1280, "x": 0, "y": 0}, "Recorder.dc.html": {"expand": "fill", "h": 800, "title": "Recording on GNOME: tray menu, notification, captured-steps window", "w": 1280, "x": 1360, "y": 920}, "Scripts.dc.html": {"expand": "fill", "h": 800, "title": "Scripts window (Dark tweak switches theme)", "w": 1280, "x": 0, "y": 920}, "Theme.dc.html": {"h": 1500, "title": "This is our theme: colours, contrast, colour-blind previews", "w": 1280, "x": 0, "y": 1840}, "Type.dc.html": {"h": 1100, "title": "Type: Inter and JetBrains Mono at real sizes", "w": 1280, "x": 1360, "y": 1840}, "EdgePanel.dc.html": {"h": 800, "title": "Edge panel: hidden tab, open panel, activity, drag to snap (State, Edge, Theme tweaks)", "w": 1280, "x": 2720, "y": 1840}, "EdgeTab.dc.html": {"h": 1360, "title": "Edge tab: every state up close (signed off)", "w": 1280, "x": 4080, "y": 1840}, "OwlStates.dc.html": {"h": 1420, "title": "Owl states: icon family, plus where the symbol goes (side, corner badge, speech bubble), for review", "w": 1280, "x": 5440, "y": 1840}}, "createdOnFiles": {"at": "2026-12-06T20:16:06Z", "v": 1}, "designSystems": [], "launch": {"view": "canvas"}, "notes": {"legend": {"fill": "blue", "text": "New for review: Owl states board (one owl icon family for every state display). Edge tab is signed off. Colours come from design/tokens.json in the repo. Every app board has a Dark or Theme tweak (Tweaks button). data-ui tags mark the regions the fidelity score compares.", "w": 420, "x": 0, "y": -260}}, "order": ["Theme.dc.html", "Type.dc.html", "EdgePanel.dc.html", "EdgeTab.dc.html", "OwlStates.dc.html", "Main.dc.html", "FirstRun.dc.html", "Scripts.dc.html", "Recorder.dc.html", "Failure.dc.html", "Labeler.dc.html", "IconFinal.dc.html", "IconUI.dc.html", "IconGlyph.dc.html"], "pages": [], "title": "Giskard mockups"}
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Failure.dc.html": {
+      "expand": "fill",
+      "h": 800,
+      "title": "Failed step: what it expected, what it saw, fixes",
+      "w": 1280,
+      "x": 2720,
+      "y": 920
+    },
+    "FirstRun.dc.html": {
+      "expand": "fill",
+      "h": 800,
+      "title": "First run and permissions",
+      "w": 1280,
+      "x": 1360,
+      "y": 0
+    },
+    "IconFinal.dc.html": {
+      "h": 800,
+      "title": "App icon: two final directions (Perch, Horned face)",
+      "w": 1280,
+      "x": 4080,
+      "y": 0
+    },
+    "IconGlyph.dc.html": {
+      "h": 800,
+      "title": "App icon: chunky glyph style (Turned, Square)",
+      "w": 1280,
+      "x": 6801,
+      "y": -1
+    },
+    "IconUI.dc.html": {
+      "h": 800,
+      "title": "App icon: clean UI line style (Watch, Perched)",
+      "w": 1280,
+      "x": 5440,
+      "y": 0
+    },
+    "Labeler.dc.html": {
+      "expand": "fill",
+      "h": 800,
+      "title": "Target editor, opened from a step",
+      "w": 1280,
+      "x": 4080,
+      "y": 920
+    },
+    "Main.dc.html": {
+      "h": 800,
+      "title": "Brand: final owl logo, app icon, tray icons",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "Recorder.dc.html": {
+      "expand": "fill",
+      "h": 800,
+      "title": "Recording on GNOME: tray menu, notification, captured-steps window",
+      "w": 1280,
+      "x": 1360,
+      "y": 920
+    },
+    "Scripts.dc.html": {
+      "expand": "fill",
+      "h": 800,
+      "title": "Scripts window (Dark tweak switches theme)",
+      "w": 1280,
+      "x": 0,
+      "y": 920
+    },
+    "Theme.dc.html": {
+      "h": 1500,
+      "title": "This is our theme: colours, contrast, colour-blind previews",
+      "w": 1280,
+      "x": 0,
+      "y": 1840
+    },
+    "Type.dc.html": {
+      "h": 1100,
+      "title": "Type: Inter and JetBrains Mono at real sizes",
+      "w": 1280,
+      "x": 1360,
+      "y": 1840
+    },
+    "EdgePanel.dc.html": {
+      "h": 800,
+      "title": "Edge panel: hidden tab, open panel, activity, drag to snap (State, Edge, Theme tweaks)",
+      "w": 1280,
+      "x": 2720,
+      "y": 1840
+    },
+    "EdgeTab.dc.html": {
+      "h": 3200,
+      "title": "Edge tab: every state up close (signed off), plus option: no outline on the screen side",
+      "w": 1280,
+      "x": 4080,
+      "y": 1840
+    },
+    "OwlStates.dc.html": {
+      "h": 1420,
+      "title": "Owl states: icon family, plus where the symbol goes (side, corner badge, speech bubble), for review",
+      "w": 1280,
+      "x": 5440,
+      "y": 1840
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-06T20:16:06Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "legend": {
+      "fill": "blue",
+      "text": "New for review: Edge tab option at the top of the Edge tab board (outline on the screen side or not). Owl states and Edge tab are signed off. Colours come from design/tokens.json in the repo. data-ui tags mark the regions the fidelity score compares.",
+      "w": 420,
+      "x": 0,
+      "y": -260
+    }
+  },
+  "order": [
+    "Theme.dc.html",
+    "Type.dc.html",
+    "EdgePanel.dc.html",
+    "EdgeTab.dc.html",
+    "OwlStates.dc.html",
+    "Main.dc.html",
+    "FirstRun.dc.html",
+    "Scripts.dc.html",
+    "Recorder.dc.html",
+    "Failure.dc.html",
+    "Labeler.dc.html",
+    "IconFinal.dc.html",
+    "IconUI.dc.html",
+    "IconGlyph.dc.html"
+  ],
+  "pages": [],
+  "title": "Giskard mockups"
+}

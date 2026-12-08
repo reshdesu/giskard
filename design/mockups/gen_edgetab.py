@@ -52,13 +52,41 @@ def sheet(theme, title):
 <h2 style="font-size:17px;font-weight:600">{title}</h2>
 <div style="display:grid;grid-template-columns:repeat(4,280px);gap:20px 22px">{cells}</div></section>'''
 
+def screen(theme, edge, seam, state):
+    """A corner of a real screen at 4x, the tab on its edge."""
+    t = TH[theme]
+    c = ES.static_colours(theme, t, EL)
+    pos = {"left": "left:0;top:50%;translate:0 -50%", "right": "right:0;top:50%;translate:0 -50%",
+           "bottom": "bottom:0;left:50%;translate:-50% 0"}[edge]
+    origin = {"left": "left center", "right": "right center", "bottom": "center bottom"}[edge]
+    return (f'<div data-theme="{theme}" style="position:relative;width:150px;height:150px;overflow:hidden;background:{t["bg"]}">'
+            f'<div style="position:absolute;{pos}"><div style="transform:scale(3);transform-origin:{origin}">{ES.tab(c, state, edge, seam)}</div></div></div>')
+
+def compare():
+    rows = ""
+    for theme, name in (("dark", "Dark"), ("light", "Light"), ("dark-hc", "Dark, high contrast"), ("light-hc", "Light, high contrast")):
+        t = TH[theme]
+        cells = ""
+        for seam, label in ((True, "A: outline on all sides (now)"), (False, "B: no outline on the screen side")):
+            shots = "".join(screen(theme, e, seam, st) for e in ("left", "right", "bottom") for st in ("hidden", "recording"))
+            cells += (f'<div data-ui="seam-option-{"a" if seam else "b"}" style="display:flex;flex-direction:column;gap:6px">'
+                      f'<div style="font-size:13px;font-weight:600;color:{t["text"]}">{label}</div>'
+                      f'<div style="display:grid;grid-template-columns:repeat(6,150px);gap:8px">{shots}</div></div>')
+        rows += (f'<section data-theme="{theme}" style="background:{t["surface"]};color:{t["text"]};padding:16px 20px;border-radius:8px;display:flex;flex-direction:column;gap:10px">'
+                 f'<h3 style="font-size:15px;font-weight:600;margin:0">{name}</h3>{cells}</section>')
+    t = TH["light"]
+    return (f'<div><h2 style="font-size:19px;font-weight:600;color:{t["text"]};margin:0">Option: drop the outline where the tab meets the screen edge?</h2>'
+            f'<p style="margin:6px 0 0;font-size:14px;color:{t["text2"]};max-width:1000px">Left, right and bottom edge, idle and recording, zoomed 3x. '
+            f'B reads as part of the edge instead of a box laid on it; the sweep runs on the three free sides only. '
+            f'My pick: B. The tab still stands out by its fill, which is one step lighter or darker than the screen.</p></div>{rows}')
+
 body = f'''<div class="gk" style="width:1280px;box-sizing:border-box;padding:24px;background:{TH["light"]["bg"]};display:flex;flex-direction:column;gap:20px">
 <div><h1 style="font-size:22px;font-weight:600;color:{TH["light"]["text"]}">Edge tab: every state, zoomed 4x (real size bottom right)</h1>
 <p style="margin:6px 0 0;font-size:14px;color:{TH["light"]["text2"]};max-width:900px">The tab sits on the screen edge (the line on the left). Status lives inside the tab, above the arrow, so nothing
 sticks out: a sweep in the state colour while live, a steady REC symbol while recording, a green tick when done, an amber owl with a "!" when something needs a look. With no status, the giskard owl sits there.</p></div>
-{sheet("dark", "Dark")}{sheet("light", "Light")}</div>'''
+{compare()}{sheet("dark", "Dark")}{sheet("light", "Light")}</div>'''
 
 css = ES.SWEEP_CSS
-html = page("giskard edge tab states", body, css, props='{"$preview":{"width":1280,"height":1360}}')
+html = page("giskard edge tab states", body, css, props='{"$preview":{"width":1280,"height":3200}}')
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "EdgeTab.dc.html"), "w").write(html)
 print("ok", len(html))

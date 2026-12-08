@@ -42,8 +42,9 @@ def static_colours(theme: str, t: dict, elevation: dict) -> dict:
             "ink": t["bg"] if theme.startswith("dark") else t["text"]}
 
 
-def tab(c: dict, state: str, edge: str = "left") -> str:
-    """state: hidden | hover | open | running | open-running | done | recording | error."""
+def tab(c: dict, state: str, edge: str = "left", seam_line: bool = True) -> str:
+    """state: hidden | hover | open | running | open-running | done | recording | error.
+    seam_line=False drops the outline on the side that touches the screen edge (option, 2026-12-08)."""
     vertical = edge in ("left", "right")
     w, h = (W, H) if vertical else (H, W)
     d = BACK[edge] if state in ("open", "open-running") else INTO[edge]
@@ -76,5 +77,6 @@ def tab(c: dict, state: str, edge: str = "left") -> str:
     edge_col = c["recording"] if state == "recording" else c["warning"] if state == "error" else c["accent"]
     return (f'<div data-ui="edge-tab"{sweep} style="position:relative;width:{w}px;height:{h}px;box-sizing:border-box;'
             f'border-radius:{RADIUS[edge]};background:{bg};border:1px solid {c["edgeBorder"]};box-shadow:{c["shadow"]};'
+            f'{"" if seam_line else f"border-{edge}-width:0 !important;"}'
             f'display:flex;align-items:center;justify-content:center;flex:none;--sweep:{edge_col};--fill:{c["surface2"]};--edge:{c["edgeBorder"]}">'
             f'{inner}{sym}</div>')
