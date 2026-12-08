@@ -399,15 +399,43 @@ Before fixing the default, benchmark Holo2-4B and Qwen3-VL-2B on odin.
 
 ## Agent access (MCP server)
 
-`giskard mcp` serves the Model Context Protocol so agents such as Claude can use giskard:
-`screenshot` (or a region), `find_image`, `find_text`, `click`, `type`, `press`, `drag`,
-`list_scripts`, `run_script`. It reuses the one portal session (the user's own GNOME consent and
-restore token) and works the same on Windows. Safety: local stdio transport only by default; off
-until the user enables it; the edge tab shows when an agent is driving; the stop shortcut always
-works; optional confirmation for `type` and `run_script`; respects offline mode. Other Linux MCP
-servers exist (for example wayland-mcp and computer-use-linux, which also use the portal or
-AT-SPI); giskard's angle is image and text targets that replay deterministically, saved scripts,
-and the same tool on Linux and Windows.
+`giskard mcp` serves the Model Context Protocol on stdio (no network, no MCP library) so agents
+such as Claude can use giskard. Add it to an agent, for example Claude Code:
+`claude mcp add giskard -- giskard mcp`. It is a thin front door: each tool call becomes a job on
+the giskard service, so it reuses the one portal session (the user's own GNOME consent and restore
+token), waits its turn behind other screen jobs, and pauses while the person uses the computer.
+It works the same on Windows.
+
+Tools: `giskard_screenshot` (PNG, or JPEG on request; longest side 1568 px, with the mapping back to
+desktop coordinates), `giskard_find` (image template or OCR text, desktop coordinates and scores,
+best score when missing), `giskard_click` (point, image or text), `giskard_type`, `giskard_press`,
+`giskard_drag`, `giskard_scroll`, `giskard_save_template` (teach once: save a crop for scripts),
+`giskard_list_scripts`, `giskard_run_script`, plus `status`, `jobs`, `job`, `cancel`, `stop_all`,
+`schedules`. Read-only and acting tools carry MCP annotations. All coordinates are desktop logical
+pixels, as in scripts.
+
+Guards:
+
+- **Off by default:** nothing listens; it runs only when the person adds it to an agent's config.
+- **Consent per agent on first use:** the agent's name comes from the MCP handshake. Agent apps
+  that support MCP elicitation ask the person there ("Let Claude Code see your screen and use your
+  mouse and keyboard through giskard?"), so the model can't answer for them; otherwise the tool
+  replies with `giskard agents allow "NAME"` for the person to run. `giskard agents` lists, allows
+  and forgets. Answers live in `agents.json` in giskard's config folder. Status and job tools need
+  no consent.
+- **Stop shortcut wins:** Ctrl+Alt+End cancels the running agent job (typing stops within 16
+  characters) and holds all agent input until the person runs `giskard agents resume`. There is no
+  tool to resume.
+- **Indicator:** the service reports `agents.driving` and `agents.last` in `status`; the edge tab
+  and tray will show it (mockup first).
+- Respects offline mode (it never uses the network).
+
+Measured on the fake backend (2026-12-08, cloud CPU): press 0.4 ms, click 53 ms (50 ms of it is the
+Bot's click delay), screenshot 46 ms PNG / 14 ms JPEG per call, end to end through the service.
+
+Other Linux MCP servers exist (for example wayland-mcp and computer-use-linux, which also use the
+portal or AT-SPI); giskard's angle is image and text targets that replay deterministically, saved
+scripts, and the same tool on Linux and Windows.
 
 ## Release and antivirus
 

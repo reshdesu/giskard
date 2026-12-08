@@ -135,3 +135,55 @@ def test_recorder_hooks_record_clicks_and_typing_then_replay_finds_them(tmp_path
             assert m is not None, step.value
             assert abs(m.click.x - p.x) <= 2 and abs(m.click.y - p.y) <= 2, (step.value, p, m.click)
     root.destroy()
+
+
+def test_mcp_agent_sees_finds_and_clicks_on_the_real_desktop(tmp_path, monkeypatch):
+    """An agent over MCP: screenshot, save a template, find it, click it, through the service."""
+    import io
+    import json
+    import tempfile
+    import threading
+    import uuid
+
+    from giskard.backends.windows import cursor_pos
+    from giskard.mcp import Consent, McpServer
+    from giskard.service import Service
+
+    monkeypatch.setenv("GISKARD_RUNTIME_DIR", tempfile.mkdtemp(prefix="gsk"))
+    monkeypatch.setenv("GISKARD_PIPE_TAG", "-" + uuid.uuid4().hex[:8])
+    monkeypatch.setenv("GISKARD_SCHEDULES_DIR", str(tmp_path / "schedules"))
+    monkeypatch.setenv("GISKARD_AGENTS_FILE", str(tmp_path / "agents.json"))
+    Consent().set("CI Agent", True)
+    svc = Service("windows", debug_dir=str(tmp_path / "debug"))
+    ready = threading.Event()
+    t = threading.Thread(target=svc.serve, args=(ready,), daemon=True)
+    t.start()
+    assert ready.wait(10)
+    try:
+        def talk(*calls):
+            msgs = [{"jsonrpc": "2.0", "id": 0, "method": "initialize",
+                     "params": {"protocolVersion": "2025-06-18", "clientInfo": {"name": "CI Agent"}}}]
+            msgs += [{"jsonrpc": "2.0", "id": i + 1, "method": "tools/call",
+                      "params": {"name": n, "arguments": a}} for i, (n, a) in enumerate(calls)]
+            out = io.StringIO()
+            McpServer().serve(io.StringIO("".join(json.dumps(m) + "\n" for m in msgs)), out)
+            res = [json.loads(line)["result"] for line in out.getvalue().splitlines()[1:]]
+            for r in res:
+                assert not r["isError"], r
+            return res
+
+        shot = talk(("giskard_screenshot", {}))[0]
+        assert shot["content"][0]["type"] == "image"
+        meta = json.loads(shot["content"][1]["text"])
+        cx, cy = meta["x"] + meta["width"] / 2, meta["y"] + meta["height"] / 2
+        png = str(tmp_path / "centre.png")
+        r = talk(("giskard_save_template", {"region": [cx - 40, cy - 40, 80, 80], "path": png}),
+                 ("giskard_find", {"image": png}),
+                 ("giskard_click", {"at": [cx + 7, cy + 5]}))
+        found = json.loads(r[1]["content"][0]["text"])
+        assert found["matches"] and found["matches"][0]["score"] > 0.95, found   # (a flat centre may match elsewhere)
+        got = cursor_pos()
+        assert abs(got.x - (cx + 7)) <= 1 and abs(got.y - (cy + 5)) <= 1, got
+    finally:
+        svc.shutdown()
+        t.join(5)

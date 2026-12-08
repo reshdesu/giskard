@@ -144,8 +144,11 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
 - [x] MCP server first slice: `giskard mcp` (stdio, no library, off unless an agent config runs
       it); tools status, run_script, jobs, job, cancel, stop_all, schedules, all through the service
-- [ ] MCP: screenshot and find tools, per-agent consent on first use, on-screen indicator while an
-      agent drives
+- [x] MCP: screenshot, find (image/text), click, type, press, drag, scroll, save_template,
+      list_scripts; per-agent consent on first use (elicitation, or `giskard agents allow`); the stop
+      shortcut holds agent input until `giskard agents resume`; Windows CI drives it live
+- [ ] MCP: on-screen indicator while an agent drives (service reports `status.agents.driving`;
+      the edge tab and tray look need a mockup first); live check on odin with Claude Code
 - [ ] Local vision fallback: benchmark Holo2-4B vs Qwen3-VL-2B on odin, pick the default,
       llama.cpp server integration, confirm-and-save-template flow, optional bigger models
 - [ ] Offline mode setting; offline model import with SHA-256 check; CI run with no network
