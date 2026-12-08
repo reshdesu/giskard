@@ -8,7 +8,9 @@ import pytest
 from giskard.ui import drawing as D
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = sorted([*ROOT.glob("assets/**/*.svg"), *ROOT.glob("design/mockups/*.dc.html")])
+EXPLORATIONS = {"EyeSize.dc.html"}   # deliberately different, for the person to compare
+FILES = sorted([*ROOT.glob("assets/**/*.svg"),
+                *(p for p in ROOT.glob("design/mockups/*.dc.html") if p.name not in EXPLORATIONS)])
 
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: str(p.relative_to(ROOT)))

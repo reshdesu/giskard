@@ -104,6 +104,13 @@
       "w": 1280,
       "x": 4080,
       "y": 0
+    },
+    "EyeSize.dc.html": {
+      "x": 5440,
+      "y": 0,
+      "w": 1280,
+      "h": 880,
+      "title": "Exploration: owl eye radius now, 1.5x, 2x"
     }
   },
   "createdOnFiles": {
@@ -120,7 +127,7 @@
       "y": -300,
       "text": "Theme, type and brand",
       "kind": "title1",
-      "maxW": 5360
+      "maxW": 6720
     },
     "row-screen": {
       "x": 0,
@@ -156,6 +163,7 @@
     "Type.dc.html",
     "Main.dc.html",
     "OwlStates.dc.html",
+    "EyeSize.dc.html",
     "EdgeTab.dc.html",
     "EdgePanel.dc.html",
     "FirstRun.dc.html",
