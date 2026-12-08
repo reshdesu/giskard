@@ -54,6 +54,10 @@ class Service:
         self.stop_shortcut_combo = stop_shortcut
         self.shortcut = None
         self.stops: list[dict] = []               # each stop-shortcut press: when, jobs cancelled
+        # agents (MCP): the stop shortcut holds their input until the person resumes it
+        self.agents_held: float | None = None     # time of the stop press, or None
+        self.agent_last: dict | None = None       # last agent action: name, op, at
+        self._methods["agents_resume"] = self.agents_resume
         self._methods["schedules"] = self.scheduler.info
 
     # -- jobs ---------------------------------------------------------------------------------
@@ -77,13 +81,39 @@ class Service:
         def play(job: Job):                        # run a YAML script on this desktop
             from ..script import Script
             script = Script.load(job.params["path"])
+            self._agent_gate(job)
             bot = self.bot()
             script.run(bot, log=job.log.append, check=lambda: self._step_gate(job))
             return {"steps": len(script.steps)}
 
+        def agent(job: Job):                       # one MCP action: screenshot, find, click, type...
+            from ..mcp import run_op
+            self._agent_gate(job)
+            self._step_gate(job)
+            self._agent_gate(job)                  # a stop may have come while paused
+            return run_op(self.bot(), job.params, check=job.check)
+
         self.queue.register("sleep", sleep, screen=False)
         self.queue.register("screen-sleep", sleep, screen=True)
         self.queue.register("play", play, screen=True)
+        self.queue.register("agent", agent, screen=True)
+
+    HELD = ("agent input is on hold: the person pressed the stop shortcut. "
+            "Only they can resume it (giskard agents resume)")
+
+    def _agent_gate(self, job: Job) -> None:
+        """Agent jobs: refuse while held by the stop shortcut; note who is driving."""
+        name = job.params.get("agent")
+        if not name:
+            return
+        if self.agents_held is not None:
+            raise PermissionError(self.HELD)
+        self.agent_last = {"name": name, "op": job.params.get("op", job.kind), "at": time.time()}
+
+    def agents_resume(self) -> bool:
+        """The person lets agents drive again after a stop. Returns whether input was on hold."""
+        was, self.agents_held = self.agents_held is not None, None
+        return was
 
     def _step_gate(self, job: Job) -> None:
         """Before each screen step: stop if cancelled; wait while the person uses the computer."""
@@ -104,15 +134,20 @@ class Service:
         dialog; that's answered later, so this doesn't wait for it."""
         from .hotkeys import StopShortcut
 
-        def on_stop():
-            n = self.queue.stop_all()
-            self.stops.append({"at": time.time(), "cancelled": n})
-
-        self.shortcut = StopShortcut(on_stop, combo)
+        self.shortcut = StopShortcut(self.stop_pressed, combo)
         self.shortcut.start(timeout=wait)
         return self.shortcut
 
+    def stop_pressed(self) -> int:
+        """The person pressed the stop shortcut: cancel every job and hold agent input."""
+        n = self.queue.stop_all()
+        self.agents_held = time.time()
+        self.stops.append({"at": self.agents_held, "cancelled": n})
+        return n
+
     def submit(self, kind: str, params: dict | None = None, desktop: str = "local") -> dict:
+        if (params or {}).get("agent") and self.agents_held is not None:
+            raise PermissionError(self.HELD)
         return self.queue.submit(kind, params, desktop).info()
 
     def status(self) -> dict:
@@ -124,6 +159,9 @@ class Service:
                 "running": sum(j.state.value == "running" for j in jobs),
                 "paused": sum(j.state.value == "paused" for j in jobs),
                 "person_active": self.presence.person_active(),
+                "agents": {"held": self.agents_held is not None, "last": self.agent_last,
+                           "driving": next((j.params["agent"] for j in jobs if j.params.get("agent")
+                                            and j.state.value in ("running", "paused")), None)},
                 "stop_shortcut": None if self.shortcut is None else {
                     "combo": self.shortcut.combo, "ready": self.shortcut._ready.is_set(),
                     "error": self.shortcut.error, "presses": len(self.stops)}}

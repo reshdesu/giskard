@@ -331,6 +331,38 @@ def cmd_mcp(args) -> int:
     return 0
 
 
+def cmd_agents(args) -> int:
+    """Which agents may use the screen through ``giskard mcp``, and resuming after a stop."""
+    from .mcp import Consent
+    consent = Consent()
+    if args.action in ("allow", "forget") and not args.name:
+        print(f"usage: giskard agents {args.action} NAME")
+        return 2
+    if args.action == "allow":
+        consent.set(args.name, True)
+        print(f"{args.name} may now see and use the screen through giskard (Ctrl+Alt+End stops it)")
+    elif args.action == "forget":
+        consent.set(args.name, False)
+        print(f"{args.name} will be asked again before it uses the screen")
+    elif args.action == "resume":
+        from .service import ServiceNotRunning
+        try:
+            with _client() as c:
+                was = c.call("agents_resume")
+        except ServiceNotRunning:
+            print("the giskard service is not running")
+            return 1
+        print("agents may drive again" if was else "agent input was not on hold")
+    else:
+        allowed = consent.allowed()
+        for name, since in sorted(allowed.items()):
+            print(f"  {name:<32} allowed {since}")
+        if not allowed:
+            print("  no agents allowed yet (each is asked on first use)")
+        print(f"  ({consent.path})")
+    return 0
+
+
 def cmd_service_stop(args) -> int:
     from .service import ServiceNotRunning
     try:
@@ -408,6 +440,11 @@ def main(argv: list[str] | None = None) -> int:
 
     s = sub.add_parser("mcp", help="MCP server on stdio for agents (talks to the giskard service)")
     s.set_defaults(fn=cmd_mcp)
+
+    s = sub.add_parser("agents", help="agents allowed to use the screen (list | allow NAME | forget NAME | resume)")
+    s.add_argument("action", nargs="?", default="list", choices=["list", "allow", "forget", "resume"])
+    s.add_argument("name", nargs="?", help="the agent's name, as giskard reported it")
+    s.set_defaults(fn=cmd_agents)
 
     s = sub.add_parser("schedules", help="list scheduled jobs and their next run")
     s.set_defaults(fn=cmd_schedules)
