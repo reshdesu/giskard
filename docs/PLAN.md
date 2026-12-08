@@ -25,6 +25,8 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
   starts at login (systemd user unit, running); giskard registers its app id with the portal.
   Waiting: the one screen-sharing prompt under the name "giskard". It needs odin unlocked (GNOME
   refuses while locked; giskard now says so). Retry with a one-step `play` job via `giskard submit`.
+- **Also 2026-12-08 (odin locked, person at work):** stop shortcut (Windows CI green), tray icons.
+  Needs odin unlocked: the sharing prompt, then the GNOME shortcut dialog (next service restart).
 - **Next step:** Linux recorder (native PipeWire cursor reader, now unblocked), then Linux hidden
   desktop as a job target.
 - **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with
@@ -96,7 +98,7 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
       doesn't pass cursor metadata on, so this needs a small native PipeWire reader, which needs
       `libpipewire-0.3-dev` (asked 2026-12-07). Accept: record 10 clicks, replay finds all 10
 - [ ] Stop shortcut: GlobalShortcuts portal / RegisterHotKey. Accept: stops a run within 100 ms.
-      Built 2026-12-08 (default Ctrl+Alt+End, `giskard service --stop-key`); Windows checked in CI;
+      Built 2026-12-08 (default Ctrl+Alt+End, `giskard service --stop-key`); Windows CI green (hotkey fires and cancels a running job in under 100 ms);
       Linux portal path needs a live check (GNOME shows its shortcut dialog once)
 - [ ] OCR default chosen (Tesseract vs RapidOCR) after a quick accuracy and speed check; ask
       before any apt install
