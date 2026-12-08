@@ -39,9 +39,9 @@ class Bot:
         self._templates: dict[str, Template] = {}
 
     @classmethod
-    def connect(cls, backend: str = "auto", **kwargs) -> "Bot":
+    def connect(cls, backend: str = "auto", backend_options: dict | None = None, **kwargs) -> "Bot":
         from .backends import open_backend
-        return cls(open_backend(backend), **kwargs)
+        return cls(open_backend(backend, **(backend_options or {})), **kwargs)
 
     def close(self) -> None:
         self.backend.close()

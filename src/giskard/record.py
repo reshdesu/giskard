@@ -6,10 +6,12 @@ pointer, growing it until it is unique on screen, and stores the exact click off
 template's anchor. On replay the crop is found again (the button may have moved) and clicked at
 the same offset.
 
-``LinuxRecorder`` reads real input through evdev. Wayland doesn't tell clients where the
-pointer is, so it grabs the physical mice (EVIOCGRAB), tracks the position itself and re-sends
-every move and click through the backend as absolute events. The kernel drops the grab when the
-process exits, however it exits. Keyboards are only read, never grabbed.
+``LinuxRecorder`` reads real input through evdev (read only). Wayland doesn't tell clients where
+the pointer is; the portal backend gets it from the ScreenCast stream's cursor metadata
+(``track_cursor``), so nothing is grabbed and the person's input reaches apps untouched. Where
+that isn't available it falls back to grabbing the physical mice (EVIOCGRAB), tracking the
+position itself and re-sending moves and clicks through the backend; the kernel drops the grab
+when the process exits, however it exits. Keyboards are only read, never grabbed.
 """
 
 from __future__ import annotations
@@ -169,9 +171,13 @@ class LinuxRecorder:
         held: set[str] = set()
         pending = [0.0, 0.0]
         last_click = (0.0, None)
-        for m in self.mice:
-            m.grab()
-        self.log(f"recording; {len(self.mice)} mouse/mice grabbed. Stop with {'+'.join(sorted(self.stop))}")
+        watch = bool(getattr(self.backend, "pointer_is_real", False))   # real pointer: don't grab
+        if watch:
+            self.log(f"recording (watching the real pointer). Stop with {'+'.join(sorted(self.stop))}")
+        else:
+            for m in self.mice:
+                m.grab()
+            self.log(f"recording; {len(self.mice)} mouse/mice grabbed. Stop with {'+'.join(sorted(self.stop))}")
         try:
             devices = {d.fd: d for d in self.mice + self.keyboards}
             while True:
@@ -179,7 +185,17 @@ class LinuxRecorder:
                 for fd in r:
                     dev = devices[fd]
                     for ev in dev.read():
-                        if dev in self.mice:
+                        if dev in self.mice and watch:
+                            if ev.type == e.EV_REL and ev.code == e.REL_WHEEL:
+                                self.builder.scroll(-ev.value)
+                            elif ev.type == e.EV_KEY and ev.code in (e.BTN_LEFT, e.BTN_RIGHT, e.BTN_MIDDLE) and ev.value == 1:
+                                button = {e.BTN_LEFT: "left", e.BTN_RIGHT: "right", e.BTN_MIDDLE: "middle"}[ev.code]
+                                at = self.backend.pointer()
+                                if at is None:
+                                    self.log("  click skipped: pointer position not known yet")
+                                    continue
+                                last_click = self._record_click(button, at, last_click)
+                        elif dev in self.mice:
                             if ev.type == e.EV_REL and ev.code in (e.REL_X, e.REL_Y):
                                 pending[ev.code == e.REL_Y] += ev.value * self.speed
                             elif ev.type == e.EV_REL and ev.code == e.REL_WHEEL:
@@ -194,17 +210,7 @@ class LinuxRecorder:
                             elif ev.type == e.EV_KEY and ev.code in (e.BTN_LEFT, e.BTN_RIGHT, e.BTN_MIDDLE):
                                 button = {e.BTN_LEFT: "left", e.BTN_RIGHT: "right", e.BTN_MIDDLE: "middle"}[ev.code]
                                 if ev.value == 1:
-                                    frame = self.backend.grab()
-                                    now = time.monotonic()
-                                    t0, prev = last_click
-                                    if (button == "left" and prev is not None and now - t0 < 0.4
-                                            and abs(prev.x - pos.x) < 4 and abs(prev.y - pos.y) < 4
-                                            and self.builder.steps and self.builder.steps[-1].action == "click"):
-                                        self.builder.steps[-1].action = "double_click"
-                                    else:
-                                        step = self.builder.click(frame, pos, button)
-                                        self.log(f"  {step.action} {step.value} at {pos.rounded()}")
-                                    last_click = (now, pos)
+                                    last_click = self._record_click(button, pos, last_click)
                                 if ev.value in (0, 1):
                                     self.backend.button(button, ev.value == 1)
                         elif ev.type == e.EV_KEY and ev.value in (0, 1):
@@ -218,11 +224,26 @@ class LinuxRecorder:
         except KeyboardInterrupt:
             return self._finish()
         finally:
-            for m in self.mice:
-                try:
-                    m.ungrab()
-                except OSError:
-                    pass
+            if not watch:
+                for m in self.mice:
+                    try:
+                        m.ungrab()
+                    except OSError:
+                        pass
+
+    def _record_click(self, button: str, pos: Point, last_click):
+        """A press at ``pos``: a new click step, or turn the last click into a double click."""
+        frame = self.backend.grab()
+        now = time.monotonic()
+        t0, prev = last_click
+        if (button == "left" and prev is not None and now - t0 < 0.4
+                and abs(prev.x - pos.x) < 4 and abs(prev.y - pos.y) < 4
+                and self.builder.steps and self.builder.steps[-1].action == "click"):
+            self.builder.steps[-1].action = "double_click"
+        else:
+            step = self.builder.click(frame, pos, button)
+            self.log(f"  {step.action} {step.value} at {pos.rounded()}")
+        return now, pos
 
     def _finish(self) -> Script:
         # Drop the start of the stop combo that was recorded as typing/presses.

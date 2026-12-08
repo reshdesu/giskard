@@ -140,7 +140,9 @@ def cmd_record(args) -> int:
     out = Path(args.out)
     out_dir = out.parent if out.suffix in (".yaml", ".yml") else out
     path = out if out.suffix in (".yaml", ".yml") else out / "flow.yaml"
-    with _bot(args) as bot:
+    from .actions import Bot
+    opts = {"track_cursor": True} if sys.platform.startswith("linux") and args.backend in ("auto", "portal", "portal+uinput") else {}
+    with Bot.connect(args.backend, backend_options=opts, debug_dir=args.debug_dir) as bot:
         if sys.platform == "win32":
             from .record_windows import WindowsRecorder
             rec = WindowsRecorder(bot.backend, out_dir, stop_combo=args.stop)
@@ -223,7 +225,7 @@ def cmd_service(args) -> int:
     """Run the per-user service in the foreground (front doors connect to it)."""
     from .service import Service
     combo = None if args.stop_key == "none" else args.stop_key
-    svc = Service(args.backend, debug_dir=args.debug_dir, stop_shortcut=combo)
+    svc = Service(args.backend, debug_dir=args.debug_dir, stop_shortcut=combo, hotkeys=not args.no_hotkeys)
     print(f"giskard service {__version__} listening (Ctrl+C to stop)"
           + (f"; {combo} stops every job" if combo else ""))
     try:
@@ -294,6 +296,29 @@ def cmd_jobs(args) -> int:
             print("no jobs")
         for j in jobs:
             print(_job_line(j))
+    return 0
+
+
+def cmd_hotkeys(args) -> int:
+    """List your hotkeys (from the service, or the files if it's off)."""
+    from .service import ServiceNotRunning
+    from .service.hotkeys import DEFAULT_STOP, hotkeys_dir, load_hotkeys
+    try:
+        with _client() as c:
+            info = c.call("hotkeys")
+        print(f"hotkeys folder: {info['folder']}")
+        for sc in info["shortcuts"]:
+            state = "ready" if sc["ready"] else (sc["error"] or "waiting for GNOME's dialog")
+            print(f"  {sc['keys']:<16} {sc['what']:<34} {state}")
+        errors = info["errors"]
+    except ServiceNotRunning:
+        hks, errors = load_hotkeys(None, {DEFAULT_STOP: "the stop shortcut"})
+        print(f"hotkeys folder: {hotkeys_dir()} (service not running)")
+        print(f"  {DEFAULT_STOP:<16} Stop giskard (cancel all jobs)")
+        for h in hks:
+            print(f"  {h.keys:<16} {h.name}: {h.job} {h.params.get('path', '')}")
+    for f, e in errors.items():
+        print(f"  {f}: {e}")
     return 0
 
 
@@ -420,6 +445,7 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("service", help="run the giskard service in the foreground")
     s.add_argument("--stop-key", default="ctrl+alt+end",
                    help="system-wide shortcut that cancels every job ('none' to turn off)")
+    s.add_argument("--no-hotkeys", action="store_true", help="don't register your hotkey files")
     s.set_defaults(fn=cmd_service)
 
     s = sub.add_parser("autostart", help="start the giskard service at login (on | off | status)")
@@ -445,6 +471,9 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("action", nargs="?", default="list", choices=["list", "allow", "forget", "resume"])
     s.add_argument("name", nargs="?", help="the agent's name, as giskard reported it")
     s.set_defaults(fn=cmd_agents)
+
+    s = sub.add_parser("hotkeys", help="list your hotkeys (YAML files in the hotkeys folder)")
+    s.set_defaults(fn=cmd_hotkeys)
 
     s = sub.add_parser("schedules", help="list scheduled jobs and their next run")
     s.set_defaults(fn=cmd_schedules)
