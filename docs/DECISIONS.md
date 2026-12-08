@@ -79,3 +79,6 @@ Short log of decisions and why. Newest last. Details live in [SPEC.md](SPEC.md).
 | 2026-12-08 | Stop shortcut also holds agent input until the person runs `giskard agents resume`; agents get no resume tool | A stop means "stop the agent", not just "cancel this click" |
 | 2026-12-08 | Agent screenshots: PNG by default, longest side 1568 px; JPEG on request | PNG keeps UI text sharp; measured 46 ms PNG vs 14 ms JPEG per call (fake 1920x1080) |
 | 2026-12-08 | Default scripts folder for `giskard_list_scripts`: `<config>/giskard/scripts` (`GISKARD_SCRIPTS_DIR` overrides) | Next to schedules; to revisit when the library lands |
+| 2026-12-08 | A screen fails fidelity in any theme its board has no frame for (light, dark, both high contrast); frames carry `data-theme` | Person: nothing to score against means fail |
+| 2026-12-08 | Theme and Type boards signed off | Person: "accept" |
+| 2026-12-08 | Tray owl and edge tab built first (`giskard ui`), polling the service every 250 ms; `giskard record` tells the service it is recording | Person saw no sign of recording; both were already signed off |

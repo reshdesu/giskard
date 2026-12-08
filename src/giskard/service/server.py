@@ -62,6 +62,10 @@ class Service:
         self._methods["agents_resume"] = self.agents_resume
         self._methods["schedules"] = self.scheduler.info
         self._methods["hotkeys"] = self.hotkeys_info
+        # what the tray and edge tab show: a recording in another process, the portal's yes/no
+        self.recording: dict | None = None        # {"since", "pid"} while `giskard record` runs
+        self.asking_permission = False            # opening the screen (portal dialog may be up)
+        self._methods["recording"] = self.set_recording
 
     # -- jobs ---------------------------------------------------------------------------------
     def bot(self):
@@ -69,8 +73,12 @@ class Service:
             if self._bot is None:
                 from ..actions import Bot
                 from ..backends import open_backend
-                self._bot = Bot(TrackedBackend(open_backend(self.backend_name), self.presence),
-                                debug_dir=self.debug_dir)
+                self.asking_permission = True
+                try:
+                    backend = open_backend(self.backend_name)
+                finally:
+                    self.asking_permission = False
+                self._bot = Bot(TrackedBackend(backend, self.presence), debug_dir=self.debug_dir)
             return self._bot
 
     def _register_builtin_kinds(self) -> None:
@@ -167,6 +175,11 @@ class Service:
         self.stops.append({"at": self.agents_held, "cancelled": n})
         return n
 
+    def set_recording(self, on: bool, pid: int | None = None) -> dict | None:
+        """`giskard record` says when it starts and stops, so the tray and tab show Recording."""
+        self.recording = {"since": time.time(), "pid": pid} if on else None
+        return self.recording
+
     def submit(self, kind: str, params: dict | None = None, desktop: str = "local") -> dict:
         if (params or {}).get("agent") and self.agents_held is not None:
             raise PermissionError(self.HELD)
@@ -185,7 +198,28 @@ class Service:
                            "driving": next((j.params["agent"] for j in jobs if j.params.get("agent")
                                             and j.state.value in ("running", "paused")), None)},
                 "shortcuts": None if self.shortcut is None else self.shortcut.info(),
-                "stops": len(self.stops)}
+                "stops": len(self.stops),
+                "recording": self._recording_alive(),
+                "asking_permission": self.asking_permission,
+                "last_finished": self._last_finished(jobs)}
+
+    def _recording_alive(self) -> dict | None:
+        r = self.recording
+        if r and r.get("pid"):                     # a recorder that crashed never said stop
+            try:
+                os.kill(int(r["pid"]), 0)
+            except (OSError, ValueError):
+                self.recording = r = None
+        return r
+
+    @staticmethod
+    def _last_finished(jobs) -> dict | None:
+        done = [j for j in jobs if j.finished and j.state.value in ("done", "failed")]
+        if not done:
+            return None
+        j = max(done, key=lambda j: j.finished)
+        return {"id": j.id, "kind": j.kind, "state": j.state.value, "finished": j.finished,
+                "error": j.error}
 
     # -- serving ------------------------------------------------------------------------------
     def serve(self, ready: threading.Event | None = None) -> None:

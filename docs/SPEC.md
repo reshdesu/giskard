@@ -539,6 +539,12 @@ matching mockup board at the same size and theme, crops each named region and co
 is the share of regions that pass; it must be 100% for a screen to count as done, or the gap is
 written down and approved.
 
+Every screen is scored in all four themes (light, dark, light high contrast, dark high contrast).
+A board with no frame for a theme, or no `data-ui` regions, leaves nothing to score against, so
+the screen **fails** for that theme (rule from the person, 2026-12-08). Boards mark each frame
+with `data-theme="light|dark|light-hc|dark-hc"`; `giskard.ui.fidelity.gaps()` lists what a board
+still lacks, before any pixels are compared.
+
 ## Size of the download
 
 Kept small without hurting speed: `opencv-python-headless` (no GUI parts), PySide6 with only

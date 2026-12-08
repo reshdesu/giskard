@@ -136,6 +136,16 @@ def cmd_play(args) -> int:
     return 0
 
 
+def _tell_service_recording(on: bool) -> None:
+    """Show Recording in the tray and edge tab; fine if the service isn't running."""
+    try:
+        from .service.client import Client
+        with Client(timeout=0.5) as c:
+            c.call("recording", on=on, pid=os.getpid())
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def cmd_record(args) -> int:
     out = Path(args.out)
     out_dir = out.parent if out.suffix in (".yaml", ".yml") else out
@@ -149,7 +159,11 @@ def cmd_record(args) -> int:
         else:
             from .record import LinuxRecorder
             rec = LinuxRecorder(bot.backend, out_dir, stop_combo=args.stop)
-        script = rec.run()
+        _tell_service_recording(True)
+        try:
+            script = rec.run()
+        finally:
+            _tell_service_recording(False)
     script.name = path.stem
     script.save(path)
     print(f"saved {len(script.steps)} steps to {path}")
@@ -388,6 +402,11 @@ def cmd_agents(args) -> int:
     return 0
 
 
+def cmd_ui(args) -> int:
+    from .ui.app import run
+    return run(theme=args.theme, edge=args.edge)
+
+
 def cmd_service_stop(args) -> int:
     from .service import ServiceNotRunning
     try:
@@ -452,6 +471,11 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("action", choices=["on", "off", "status"], nargs="?", default="status")
     s.add_argument("--no-start", action="store_true", help="don't start it now, only at next login")
     s.set_defaults(fn=cmd_autostart)
+
+    s = sub.add_parser("ui", help="tray owl and edge tab that show what giskard is doing")
+    s.add_argument("--theme", default="dark", choices=["dark", "light", "dark-hc", "light-hc"])
+    s.add_argument("--edge", default="left", choices=["left", "right"])
+    s.set_defaults(fn=cmd_ui)
 
     s = sub.add_parser("service-stop", help="stop the running giskard service")
     s.set_defaults(fn=cmd_service_stop)
