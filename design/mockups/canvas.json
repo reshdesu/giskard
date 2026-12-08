@@ -106,11 +106,11 @@
       "y": 0
     },
     "EyeSize.dc.html": {
-      "x": 5440,
-      "y": 0,
+      "x": 4080,
+      "y": 6760,
       "w": 1280,
       "h": 880,
-      "title": "Exploration: owl eye radius now, 1.5x, 2x"
+      "title": "Rejected: bigger owl eyes (1.5x, 2x); kept the current size"
     }
   },
   "createdOnFiles": {
@@ -127,7 +127,7 @@
       "y": -300,
       "text": "Theme, type and brand",
       "kind": "title1",
-      "maxW": 6720
+      "maxW": 5360
     },
     "row-screen": {
       "x": 0,
@@ -148,7 +148,7 @@
       "y": 6460,
       "text": "Rejected",
       "kind": "title1",
-      "maxW": 4000
+      "maxW": 5360
     },
     "legend": {
       "fill": "blue",
@@ -163,7 +163,6 @@
     "Type.dc.html",
     "Main.dc.html",
     "OwlStates.dc.html",
-    "EyeSize.dc.html",
     "EdgeTab.dc.html",
     "EdgePanel.dc.html",
     "FirstRun.dc.html",
@@ -173,7 +172,8 @@
     "Labeler.dc.html",
     "IconFinal.dc.html",
     "IconUI.dc.html",
-    "IconGlyph.dc.html"
+    "IconGlyph.dc.html",
+    "EyeSize.dc.html"
   ],
   "pages": [],
   "title": "Giskard mockups"

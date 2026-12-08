@@ -44,6 +44,6 @@ body = (f'<div class="gk" style="width:1280px;box-sizing:border-box;padding:24px
         f'<p style="margin:6px 0 0;font-size:14px;color:{L["text-2"]};max-width:960px">Same icons, same eye centres (30 units apart); only the eye radius changes. '
         f'At 2x each eye (38.4 wide) is wider than the gap between centres, so the two eyes run into one shape and cut into the face line and the head. The master is unchanged until you pick.</p></div>'
         + "".join(row(r, t) for r, t in VARIANTS) + '</div>')
-open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "EyeSize.dc.html"), "w").write(
+open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rejected", "EyeSize.dc.html"), "w").write(
     page("giskard owl eye size", body, props='{"$preview":{"width":1280,"height":880}}'))
 print("ok")
