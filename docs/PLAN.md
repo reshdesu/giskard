@@ -25,10 +25,16 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
   starts at login (systemd user unit, running); giskard registers its app id with the portal.
   Waiting: the one screen-sharing prompt under the name "giskard". It needs odin unlocked (GNOME
   refuses while locked; giskard now says so). Retry with a one-step `play` job via `giskard submit`.
-- **Also 2026-12-08 (odin locked, person at work):** stop shortcut (Windows CI green), tray icons.
-  Needs odin unlocked: the sharing prompt, then the GNOME shortcut dialog (next service restart).
-- **Next step:** Linux recorder (native PipeWire cursor reader, now unblocked), then Linux hidden
-  desktop as a job target.
+- **Also 2026-12-08 (odin locked, person at work):** stop shortcut and custom hotkeys (Windows CI
+  green), tray icons, Linux recorder pointer reader (pw_cursor; builds in CI). Needs odin unlocked:
+  1) restart the service (`systemctl --user restart app-io.github.reshdesu.giskard.service`) and
+  submit a one-step `play` job: GNOME asks for sharing (named giskard) and shows the shortcut
+  dialog; 2) `giskard record` 10 clicks without grabbing, replay finds all 10.
+- **Release plan (2026-12-07, confirmed):** signed MSIX on GitHub Releases + winget, Flathub + .deb,
+  SignPath signing (Certum only if a Smart App Control VM test blocks), tag-driven releases and
+  pre-commit hooks; see SPEC "Release and antivirus" and "Releases and CI/CD", Phase 5.
+- **Next step:** the live checks above, then Linux hidden desktop as a job target. (MCP server is
+  being built in a separate thread.)
 - **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with
   `python3 design/build_theme.py`, then the `gen_*.py` scripts, and publish the boards to the
   mockups artifact as files under `project/`.
@@ -149,9 +155,19 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
 ## Phase 5: release
 
-- [ ] Packaging: Nuitka or one-folder build; Windows MSI/MSIX; Linux Flatpak
-- [ ] Authenticode signing (SignPath Foundation or Azure Trusted Signing)
-- [ ] CI scan of release artifacts (Defender, VirusTotal); published SHA-256 hashes
+- [ ] Hooks: `.pre-commit-config.yaml` (ruff, file checks, 500 KB guard, gitleaks; SHA-pinned) + CI lint job
+- [ ] CI: offline job, pip-audit, nightly unsigned package build + Defender scan
+- [ ] Versions from tags (`hatch-vcs`), `CHANGELOG.md` with an Unreleased section
+- [ ] `release.yml` on `v*` tags: build, SignPath, rescan, draft release with checksums/SBOM/provenance,
+      `release` environment approval, PyPI trusted publishing, winget + Flathub updates for stable only
+- [ ] Packaging spike: embeddable CPython + signed launcher vs Nuitka standalone (folder), scanned side by side
+- [ ] Windows: MSIX on GitHub Releases + winget manifest (no Store); Linux: Flathub + .deb; PyPI for pipx
+- [ ] Apply to SignPath Foundation after the first public release; "Code signing policy" page; sign every own PE
+- [ ] Drop OpenCV's FFmpeg DLL; test the signed package on a Windows 11 VM with Smart App Control on;
+      Certum Open Source cert (EUR 49/yr) only if third-party DLLs are blocked
+- [ ] CI release gate: Defender (MpCmdRun) on windows-latest, ClamAV on Ubuntu, signtool verify of every PE;
+      SHA-256 hashes, SBOM, build attestation; manual VirusTotal check; false-positive report routine
+- [ ] Enterprise allowlisting docs page (publisher, thumbprint, hashes, WDAC/AppLocker rules, behaviours)
 - [ ] Offline installer; no telemetry or update checks unless opted in
 - [ ] Docs: user guide, script format, MCP setup
 
