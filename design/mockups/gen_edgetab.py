@@ -75,10 +75,10 @@ def compare():
         rows += (f'<section data-theme="{theme}" style="background:{t["surface"]};color:{t["text"]};padding:16px 20px;border-radius:8px;display:flex;flex-direction:column;gap:10px">'
                  f'<h3 style="font-size:15px;font-weight:600;margin:0">{name}</h3>{cells}</section>')
     t = TH["light"]
-    return (f'<div><h2 style="font-size:19px;font-weight:600;color:{t["text"]};margin:0">Option: drop the outline where the tab meets the screen edge?</h2>'
+    return (f'<div><h2 style="font-size:19px;font-weight:600;color:{t["text"]};margin:0">Chosen 2026-12-08: B, no outline where the tab meets the screen edge</h2>'
             f'<p style="margin:6px 0 0;font-size:14px;color:{t["text2"]};max-width:1000px">Left, right and bottom edge, idle and recording, zoomed 3x. '
             f'B reads as part of the edge instead of a box laid on it; the sweep runs on the three free sides only. '
-            f'My pick: B. The tab still stands out by its fill, which is one step lighter or darker than the screen.</p></div>{rows}')
+            f'The person chose B; every tab on these boards and in the app now draws it.</p></div>{rows}')
 
 body = f'''<div class="gk" style="width:1280px;box-sizing:border-box;padding:24px;background:{TH["light"]["bg"]};display:flex;flex-direction:column;gap:20px">
 <div><h1 style="font-size:22px;font-weight:600;color:{TH["light"]["text"]}">Edge tab: every state, zoomed 4x (real size bottom right)</h1>

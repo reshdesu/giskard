@@ -82,3 +82,6 @@ Short log of decisions and why. Newest last. Details live in [SPEC.md](SPEC.md).
 | 2026-12-08 | A screen fails fidelity in any theme its board has no frame for (light, dark, both high contrast); frames carry `data-theme` | Person: nothing to score against means fail |
 | 2026-12-08 | Theme and Type boards signed off | Person: "accept" |
 | 2026-12-08 | Tray owl and edge tab built first (`giskard ui`), polling the service every 250 ms; `giskard record` tells the service it is recording | Person saw no sign of recording; both were already signed off |
+| 2026-12-08 | Edge tab: no outline on the side touching the screen edge (option B) | Person: looks better; reads as part of the edge |
+| 2026-12-08 | One owl source: body, eyes, beak, closed eyes in `giskard.ui.drawing`; every asset and board checked by `tests/test_owl_shapes.py` | Person: same sizes and ratios everywhere unless needed |
+| 2026-12-08 | Mockups canvas in rows (theme/type/brand, always on screen, windows); rejected logo boards in a "Rejected" row, copies in `design/mockups/rejected/` | Person asked to tidy, keep rejects in a Rejected section |

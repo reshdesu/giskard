@@ -7,12 +7,14 @@ screen, 8x10 arrow, status in the slot above the arrow: owl (grey idle, green ru
 values: real colours for static boards, or ``{{...}}`` template references for EdgePanel.
 """
 
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
+from giskard.ui.drawing import OWL_BODY, OWL_CUTS, CLOSED_EYES, BEAK  # the one owl source
+
 W, H = 16, 46  # same size in every state; hover changes colour only
 # Thin chevrons, not solid triangles: a solid triangle reads as Play/Run (decided 2026-12-07).
 ARROWS = {"right": "M2.5 1.5 L6 5 L2.5 8.5", "left": "M5.5 1.5 L2 5 L5.5 8.5", "up": "M1.5 5.5 L5 2 L8.5 5.5", "down": "M1.5 2.5 L5 6 L8.5 2.5"}
 TICK = "M1.5 5.5 L3.6 7.6 L8.5 2.4"
-OWL_BODY = "M20.5 14 L40 27.5 C48 22.5 56 21 64 21 C72 21 80 22.5 88 27.5 L107 14 V106.5 Q107 113 100.5 113 H60 C38 113 20.5 92 20.5 66 Z"  # from assets/giskard-symbolic.svg
-OWL_CUTS = '<circle cx="48.7" cy="53" r="9.6" fill="black"/><circle cx="78.7" cy="53" r="9.6" fill="black"/><path d="M64 73.5 L60 64.6 A4.3 4.3 0 1 1 68 64.6 Z" fill="black"/>'
 REC_FRAME = "M1 3.2 V1 H3.2 M7.8 1 H10 V3.2 M10 7.8 V10 H7.8 M3.2 10 H1 V7.8"  # viewfinder corners around the REC dot
 BADGE_TICK = "M2.5 5.1 L4.3 6.8 L7.6 3.2"    # optically centred in the 10 px badge (checked at 12x zoom)
 INTO = {"left": "right", "right": "left", "bottom": "up"}       # hidden: arrow points into the screen
@@ -42,9 +44,10 @@ def static_colours(theme: str, t: dict, elevation: dict) -> dict:
             "ink": t["bg"] if theme.startswith("dark") else t["text"]}
 
 
-def tab(c: dict, state: str, edge: str = "left", seam_line: bool = True) -> str:
+def tab(c: dict, state: str, edge: str = "left", seam_line: bool = False) -> str:
     """state: hidden | hover | open | running | open-running | done | recording | error.
-    seam_line=False drops the outline on the side that touches the screen edge (option, 2026-12-08)."""
+    No outline on the side that touches the screen edge (person chose option B, 2026-12-08);
+    seam_line=True draws it, for the comparison only."""
     vertical = edge in ("left", "right")
     w, h = (W, H) if vertical else (H, W)
     d = BACK[edge] if state in ("open", "open-running") else INTO[edge]
@@ -57,7 +60,9 @@ def tab(c: dict, state: str, edge: str = "left", seam_line: bool = True) -> str:
     sym = ""
     pos = "position:absolute;top:7px;left:50%;translate:-50% 0;" if vertical else "position:absolute;left:7px;top:50%;translate:0 -50%;"
     if state == "error":   # Needs a look: the normal owl in the warning colour, with a tilted "!" by its right ear
-        sym = (f'<svg data-ui="edge-tab-status" width="12" height="11" viewBox="14 2 126 114" aria-hidden="true" style="{pos}flex:none">'
+        # same scale as the plain owl (10 px per 106 units) and the owl body in the same spot
+        epos = "position:absolute;top:6.25px;left:2.72px;" if vertical else "position:absolute;left:6.25px;top:50%;translate:0 -50%;"
+        sym = (f'<svg data-ui="edge-tab-status" width="11.89" height="10.75" viewBox="14 2 126 114" aria-hidden="true" style="{epos}flex:none">'
                f'<mask id="gk-owl-e" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="128"><path d="{OWL_BODY}" fill="white" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>{OWL_CUTS}</mask>'
                f'<rect x="0" y="0" width="140" height="128" fill="{c["warningText"]}" mask="url(#gk-owl-e)"/>'
                f'<g transform="rotate(15 125.5 30)"><rect x="119" y="4" width="13" height="36" rx="6.5" fill="{c["warningText"]}"/><circle cx="125.5" cy="53" r="7" fill="{c["warningText"]}"/></g></svg>')  # tilted, like a surprised "!"

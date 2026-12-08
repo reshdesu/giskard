@@ -7,103 +7,103 @@
       "h": 800,
       "title": "Failed step: what it expected, what it saw, fixes",
       "w": 1280,
-      "x": 2720,
-      "y": 920
+      "x": 4080,
+      "y": 5540
     },
     "FirstRun.dc.html": {
       "expand": "fill",
       "h": 800,
       "title": "First run and permissions",
       "w": 1280,
-      "x": 1360,
-      "y": 0
+      "x": 0,
+      "y": 5540
     },
     "IconFinal.dc.html": {
       "h": 800,
-      "title": "App icon: two final directions (Perch, Horned face)",
+      "title": "Rejected: app icon, Perch and Horned face",
       "w": 1280,
-      "x": 4080,
-      "y": 0
+      "x": 0,
+      "y": 6760
     },
     "IconGlyph.dc.html": {
       "h": 800,
-      "title": "App icon: chunky glyph style (Turned, Square)",
+      "title": "Rejected: app icon, chunky glyph style",
       "w": 1280,
-      "x": 6801,
-      "y": -1
+      "x": 2720,
+      "y": 6760
     },
     "IconUI.dc.html": {
       "h": 800,
-      "title": "App icon: clean UI line style (Watch, Perched)",
+      "title": "Rejected: app icon, clean line style",
       "w": 1280,
-      "x": 5440,
-      "y": 0
+      "x": 1360,
+      "y": 6760
     },
     "Labeler.dc.html": {
       "expand": "fill",
       "h": 800,
       "title": "Target editor, opened from a step",
       "w": 1280,
-      "x": 4080,
-      "y": 920
+      "x": 5440,
+      "y": 5540
     },
     "Main.dc.html": {
       "h": 800,
-      "title": "Brand: final owl logo, app icon, tray icons",
+      "title": "Brand: owl logo, app icon, tray icons",
       "w": 1280,
-      "x": 0,
+      "x": 2720,
       "y": 0
     },
     "Recorder.dc.html": {
       "expand": "fill",
       "h": 800,
-      "title": "Recording on GNOME: tray menu, notification, captured-steps window",
+      "title": "Recorder: tray menu, notification, captured-steps window",
       "w": 1280,
-      "x": 1360,
-      "y": 920
+      "x": 2720,
+      "y": 5540
     },
     "Scripts.dc.html": {
       "expand": "fill",
       "h": 800,
-      "title": "Scripts window (Dark tweak switches theme)",
+      "title": "Scripts window",
       "w": 1280,
-      "x": 0,
-      "y": 920
+      "x": 1360,
+      "y": 5540
     },
     "Theme.dc.html": {
       "h": 1500,
-      "title": "This is our theme: colours, contrast, colour-blind previews",
+      "title": "Theme: colours, contrast, colour-blind previews (signed off)",
       "w": 1280,
       "x": 0,
-      "y": 1840
+      "y": 0
     },
     "Type.dc.html": {
       "h": 1100,
-      "title": "Type: Inter and JetBrains Mono at real sizes",
+      "title": "Type: Inter and JetBrains Mono at real sizes (signed off)",
       "w": 1280,
       "x": 1360,
-      "y": 1840
+      "y": 0
     },
     "EdgePanel.dc.html": {
       "h": 800,
-      "title": "Edge panel: hidden tab, open panel, activity, drag to snap (State, Edge, Theme tweaks)",
+      "title": "Edge panel: hidden tab, open panel, activity, drag to snap (signed off)",
       "w": 1280,
-      "x": 2720,
-      "y": 1840
+      "x": 1360,
+      "y": 1920
     },
     "EdgeTab.dc.html": {
       "h": 3200,
-      "title": "Edge tab: every state up close (signed off), plus option: no outline on the screen side",
+      "title": "Edge tab: every state up close, no outline on the screen side (signed off)",
       "w": 1280,
-      "x": 4080,
-      "y": 1840
+      "x": 0,
+      "y": 1920
     },
     "OwlStates.dc.html": {
       "h": 1420,
-      "title": "Owl states: icon family, plus where the symbol goes (side, corner badge, speech bubble), for review",
+      "title": "Owl states: one icon family; corner badge below 48 px, speech bubble at 48 px and up",
       "w": 1280,
-      "x": 5440,
-      "y": 1840
+      "x": 4080,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -115,21 +115,49 @@
     "view": "canvas"
   },
   "notes": {
+    "row-brand": {
+      "x": 0,
+      "y": -300,
+      "text": "Theme, type and brand",
+      "kind": "title1",
+      "maxW": 5360
+    },
+    "row-screen": {
+      "x": 0,
+      "y": 1620,
+      "text": "Always on screen",
+      "kind": "title1",
+      "maxW": 2640
+    },
+    "row-windows": {
+      "x": 0,
+      "y": 5240,
+      "text": "Windows",
+      "kind": "title1",
+      "maxW": 6720
+    },
+    "row-rejected": {
+      "x": 0,
+      "y": 6460,
+      "text": "Rejected",
+      "kind": "title1",
+      "maxW": 4000
+    },
     "legend": {
       "fill": "blue",
-      "text": "New for review: Edge tab option at the top of the Edge tab board (outline on the screen side or not). Owl states and Edge tab are signed off. Colours come from design/tokens.json in the repo. data-ui tags mark the regions the fidelity score compares.",
       "w": 420,
-      "x": 0,
-      "y": -260
+      "x": -560,
+      "y": 0,
+      "text": "Rows: theme, type and brand first, then what's always on screen, then the windows. Rejected logo directions sit in the last row. Colours come from design/tokens.json; data-ui tags mark the regions the fidelity score compares."
     }
   },
   "order": [
     "Theme.dc.html",
     "Type.dc.html",
-    "EdgePanel.dc.html",
-    "EdgeTab.dc.html",
-    "OwlStates.dc.html",
     "Main.dc.html",
+    "OwlStates.dc.html",
+    "EdgeTab.dc.html",
+    "EdgePanel.dc.html",
     "FirstRun.dc.html",
     "Scripts.dc.html",
     "Recorder.dc.html",

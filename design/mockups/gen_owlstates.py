@@ -66,8 +66,8 @@ def owl(state, theme, size):
     if sym: sym = f'<g transform="translate({L:.1f} {2 + 28 * k:.1f}) scale({k}) translate({-xl:.2f} -30)">{sym}</g>'
     if state == "offline":   # asleep: outline only, eyes closed
         body = (f'<path d="{ES.OWL_BODY}" fill="none" stroke="{colour}" stroke-width="{1.2 * u}" stroke-linejoin="round"/>'
-                f'<path d="M38.5 51 Q48.7 61 58.9 51 M68.5 51 Q78.7 61 88.9 51" fill="none" stroke="{colour}" stroke-width="{max(5, 1.15 * u)}" stroke-linecap="round"/>'
-                f'<path d="M64 73.5 L60 64.6 A4.3 4.3 0 1 1 68 64.6 Z" fill="{colour}"/>')
+                f'<path d="{ES.CLOSED_EYES}" fill="none" stroke="{colour}" stroke-width="{max(5, 1.15 * u)}" stroke-linecap="round"/>'
+                f'<path d="{ES.BEAK}" fill="{colour}"/>')
     else:
         cuts = (FACE.format(w=max(1.75, 0.75 * u)) if full else "") + ES.OWL_CUTS
         body = (f'<mask id="{mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="128">'
@@ -171,8 +171,8 @@ def decided(key, theme, size):
     if key == "offline":
         c = TH[theme]["text2"]
         inner = (f'<path d="{ES.OWL_BODY}" fill="none" stroke="{c}" stroke-width="{1.2 * u}" stroke-linejoin="round"/>'
-                 f'<path d="M38.5 51 Q48.7 61 58.9 51 M68.5 51 Q78.7 61 88.9 51" fill="none" stroke="{c}" stroke-width="{max(5, 1.15 * u)}" stroke-linecap="round"/>'
-                 f'<path d="M64 73.5 L60 64.6 A4.3 4.3 0 1 1 68 64.6 Z" fill="{c}"/>')
+                 f'<path d="{ES.CLOSED_EYES}" fill="none" stroke="{c}" stroke-width="{max(5, 1.15 * u)}" stroke-linecap="round"/>'
+                 f'<path d="{ES.BEAK}" fill="{c}"/>')
     else:
         inner = body_markup(key, theme, u, size >= 48, f"pd-{theme}-{key}-{size}")
     return slot(inner, size, theme)

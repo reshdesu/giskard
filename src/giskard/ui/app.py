@@ -118,8 +118,21 @@ def run(theme: str = "dark", edge: str = "left") -> int:
                 pen = QPen(g, 1)
             else:
                 pen = QPen(edge_c, 1)
-            p.setPen(pen)
-            p.drawPath(path)
+            # no outline on the side touching the screen edge (EdgeTab board, option B)
+            outline = QPainterPath()
+            if edge == "left":
+                outline.moveTo(r.left(), r.top()); outline.lineTo(r.right() - rad, r.top())
+                outline.quadTo(r.right(), r.top(), r.right(), r.top() + rad)
+                outline.lineTo(r.right(), r.bottom() - rad)
+                outline.quadTo(r.right(), r.bottom(), r.right() - rad, r.bottom())
+                outline.lineTo(r.left(), r.bottom())
+            else:
+                outline.moveTo(r.right(), r.top()); outline.lineTo(r.left() + rad, r.top())
+                outline.quadTo(r.left(), r.top(), r.left(), r.top() + rad)
+                outline.lineTo(r.left(), r.bottom() - rad)
+                outline.quadTo(r.left(), r.bottom(), r.left() + rad, r.bottom())
+                outline.lineTo(r.right(), r.bottom())
+            p.strokePath(outline, pen)
             for svg, rect in self.parts:
                 svg.render(p, rect)
 

@@ -12,8 +12,14 @@ ARROWS = {"right": "M2.5 1.5 L6 5 L2.5 8.5", "left": "M5.5 1.5 L2 5 L5.5 8.5"}
 TICK = "M1.5 5.5 L3.6 7.6 L8.5 2.4"
 OWL_BODY = ("M20.5 14 L40 27.5 C48 22.5 56 21 64 21 C72 21 80 22.5 88 27.5 L107 14 V106.5 "
             "Q107 113 100.5 113 H60 C38 113 20.5 92 20.5 66 Z")
-OWL_CUTS = ('<circle cx="48.7" cy="53" r="9.6" fill="black"/><circle cx="78.7" cy="53" r="9.6" '
-            'fill="black"/><path d="M64 73.5 L60 64.6 A4.3 4.3 0 1 1 68 64.6 Z" fill="black"/>')
+# The owl's parts, in the logo's 128-unit grid (assets/giskard-symbolic.svg). Every owl in the app,
+# the mockups and the exported icons uses exactly these; tests/test_owl_shapes.py checks it.
+EYE_R, EYES = 9.6, ((48.7, 53), (78.7, 53))
+BEAK = "M64 73.5 L60 64.6 A4.3 4.3 0 1 1 68 64.6 Z"
+# asleep (Offline): each closed eye is an arc exactly as wide as the open eye
+CLOSED_EYES = " ".join(f"M{x - EYE_R:g} {y - 2} Q{x:g} {y + 8} {x + EYE_R:g} {y - 2}" for x, y in EYES)
+OWL_CUTS = "".join(f'<circle cx="{x}" cy="{y}" r="{EYE_R}" fill="black"/>' for x, y in EYES) + \
+    f'<path d="{BEAK}" fill="black"/>'
 REC_FRAME = "M1 3.2 V1 H3.2 M7.8 1 H10 V3.2 M10 7.8 V10 H7.8 M3.2 10 H1 V7.8"
 INTO = {"left": "right", "right": "left"}        # hidden: the chevron points into the screen
 
@@ -56,7 +62,8 @@ def tab_parts(state: str, c: dict, edge: str = "left", hover: bool = False) -> l
                 'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>')
     if state == "error":    # amber owl with a tilted "!" by its right ear
         w = c["warning_text"]
-        sym = _doc(2, 7, 12, 11, "14 2 126 114", _owl_body(w, "e", 140) +
+        # same scale as the plain owl (10 px per 106 units): 11.89 x 10.75 px, owl top still at y=7
+        sym = _doc(3 - 3 * 10 / 106, 7 - 8 * 10 / 106, 126 * 10 / 106, 114 * 10 / 106, "14 2 126 114", _owl_body(w, "e", 140) +
                    f'<g transform="rotate(15 125.5 30)"><rect x="119" y="4" width="13" height="36" rx="6.5" '
                    f'fill="{w}"/><circle cx="125.5" cy="53" r="7" fill="{w}"/></g>')
     elif state == "recording":
