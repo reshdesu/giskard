@@ -50,10 +50,10 @@ def _record(p, disabled=False):
     if disabled:
         return (f'<button type="button" data-ui="record" disabled style="height:40px;border:0;border-radius:6px;background:{{{{{p}.surface2}}}};color:{{{{{p}.textDisabled}}}};'
                 f'font:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px">'
-                f'<span style="width:10px;height:10px;border-radius:50%;border:2px solid currentColor;box-sizing:border-box"></span>Record</button>')
+                f'<span style="width:14px;height:14px;flex:none;border-radius:50%;border:2px solid currentColor;box-sizing:border-box"></span>Record</button>')
     return (f'<button type="button" data-ui="record" style="height:40px;border:0;border-radius:6px;background:{{{{{p}.accent}}}};color:{{{{{p}.onAccent}}}};'
             f'font:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px">'
-            f'<span style="width:10px;height:10px;border-radius:50%;background:{{{{{p}.recording}}}};box-shadow:0 0 0 2px {{{{{p}.onAccent}}}}"></span>Record</button>')
+            f'<span style="width:10px;height:10px;flex:none;border-radius:50%;background:{{{{{p}.recording}}}};box-shadow:0 0 0 2px {{{{{p}.onAccent}}}}"></span>Record</button>')
 
 def section_head(p, n=None):
     count = f'<span class="num" style="font-weight:500;color:{{{{{p}.text2}}}}">{n}</span>' if n is not None else ""
