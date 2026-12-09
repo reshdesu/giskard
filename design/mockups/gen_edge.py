@@ -98,7 +98,7 @@ props = json.dumps({
     "$preview": {"width": 1280, "height": 800}})
 
 logic = f'''renderVals() {{
-const TH = {json.dumps(THEMES)};
+const TH = {PM.theme_js()};
 const t = TH[this.props.theme ?? 'dark'];
 const EL = {json.dumps(T['elevation'])};
 const hc = (this.props.theme ?? 'dark').endsWith('-hc');
