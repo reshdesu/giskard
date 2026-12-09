@@ -8,7 +8,7 @@
       "title": "Failed step: what it expected, what it saw, fixes",
       "w": 1280,
       "x": 4080,
-      "y": 8450
+      "y": 10040
     },
     "FirstRun.dc.html": {
       "expand": "fill",
@@ -16,28 +16,28 @@
       "title": "First run and permissions",
       "w": 1280,
       "x": 0,
-      "y": 8450
+      "y": 10040
     },
     "IconFinal.dc.html": {
       "h": 800,
       "title": "Rejected: app icon, Perch and Horned face",
       "w": 1280,
       "x": 0,
-      "y": 9670
+      "y": 11260
     },
     "IconGlyph.dc.html": {
       "h": 800,
       "title": "Rejected: app icon, chunky glyph style",
       "w": 1280,
       "x": 2720,
-      "y": 9670
+      "y": 11260
     },
     "IconUI.dc.html": {
       "h": 800,
       "title": "Rejected: app icon, clean line style",
       "w": 1280,
       "x": 1360,
-      "y": 9670
+      "y": 11260
     },
     "Labeler.dc.html": {
       "expand": "fill",
@@ -45,7 +45,7 @@
       "title": "Target editor, opened from a step",
       "w": 1280,
       "x": 5440,
-      "y": 8450
+      "y": 10040
     },
     "Main.dc.html": {
       "h": 800,
@@ -60,7 +60,7 @@
       "title": "Recorder: tray menu, notification, captured-steps window",
       "w": 1280,
       "x": 2720,
-      "y": 8450
+      "y": 10040
     },
     "Scripts.dc.html": {
       "expand": "fill",
@@ -68,7 +68,7 @@
       "title": "Scripts window",
       "w": 1280,
       "x": 1360,
-      "y": 8450
+      "y": 10040
     },
     "Theme.dc.html": {
       "h": 1300,
@@ -92,8 +92,8 @@
       "y": 1920
     },
     "EdgeTab.dc.html": {
-      "h": 6110,
-      "title": "Edge tab: every state up close, the selected owl icon in every state (approved)",
+      "h": 7700,
+      "title": "Edge tab: every state up close; for review: a bigger tab (20 x 58)",
       "w": 1280,
       "x": 0,
       "y": 1920
@@ -107,14 +107,14 @@
     },
     "EyeSize.dc.html": {
       "x": 4080,
-      "y": 9670,
+      "y": 11260,
       "w": 1280,
       "h": 880,
       "title": "Rejected: bigger owl eyes (1.5x, 2x); kept the current size"
     },
     "OwlStatesPlacement.dc.html": {
       "x": 5440,
-      "y": 9670,
+      "y": 11260,
       "w": 1280,
       "h": 1420,
       "title": "Rejected: speech bubble at 48 px and up (chose a corner badge at every size)"
@@ -152,14 +152,14 @@
     },
     "row-windows": {
       "x": 0,
-      "y": 8150,
+      "y": 9740,
       "text": "Windows",
       "kind": "title1",
       "maxW": 6720
     },
     "row-rejected": {
       "x": 0,
-      "y": 9370,
+      "y": 10960,
       "text": "Rejected",
       "kind": "title1",
       "maxW": 6720
