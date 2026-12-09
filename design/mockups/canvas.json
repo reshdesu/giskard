@@ -113,7 +113,7 @@
       "title": "Rejected: bigger owl eyes (1.5x, 2x); kept the current size"
     },
     "OwlStatesPlacement.dc.html": {
-      "x": 5560,
+      "x": 5440,
       "y": 9670,
       "w": 1280,
       "h": 1420,
@@ -155,7 +155,7 @@
       "y": 9370,
       "text": "Rejected",
       "kind": "title1",
-      "maxW": 5360
+      "maxW": 6720
     },
     "legend": {
       "fill": "blue",
