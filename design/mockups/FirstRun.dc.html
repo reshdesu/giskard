@@ -17,7 +17,7 @@ button{font:inherit;cursor:pointer}
 </style>
 </helmet>
 <div data-theme="{{t.name}}" style="width: 100%; min-height: 800px; box-sizing: border-box; padding: 48px 24px; background: {{t.desk}}; font-family: Inter, 'Adwaita Sans', 'Segoe UI', system-ui, sans-serif; font-size: 15px; color: {{t.ink}}; display: flex; align-items: center; justify-content: center">
-<div data-ui="firstrun-window" style="width: 100%; max-width: 640px; border-radius: 8px; background: {{t.surface}}; border: 1px solid {{t.border}}; box-shadow: 0 12px 40px rgba(0,0,0,0.25); overflow: hidden">
+<div data-ui="firstrun-window" style="width: 100%; max-width: 640px; border-radius: 10px; background: {{t.surface}}; border: 1px solid {{t.border}}; box-shadow: 0 12px 40px rgba(0,0,0,0.25); overflow: hidden">
 
 <div data-ui="headerbar" style="display: flex; align-items: center; height: 48px; padding: 0 8px 0 16px; background: {{t.header}}; border-bottom: 1px solid {{t.border}}">
 <span style="flex: 1; text-align: center; font-weight: 700; font-size: 15px; padding-left: 36px">Welcome to giskard</span>
@@ -73,7 +73,7 @@ button{font:inherit;cursor:pointer}
 <p style="margin: 0; line-height: 1.55; color: {{t.muted}}">One shortcut stops any run or recording, whichever app has focus. GNOME will ask you to approve it once.</p>
 <div style="display: flex; align-items: center; gap: 12px">
 <label for="stopkey" style="font-weight: 600">Stop</label>
-<input id="stopkey" type="text" value="Ctrl + Alt + Q" readonly style="width: 200px; height: 44px; padding: 0 14px; border-radius: 4px; border: 2px solid {{t.accent}}; outline: 2px solid {{t.accentRing}}; outline-offset: 2px; background: {{t.surface}}; color: {{t.ink}}; font-family: 'JetBrains Mono', monospace; font-size: 14px">
+<input id="stopkey" type="text" value="Ctrl + Alt + Q" readonly style="width: 200px; height: 44px; padding: 0 14px; border-radius: 6px; border: 2px solid {{t.accent}}; outline: 2px solid {{t.accentRing}}; outline-offset: 2px; background: {{t.surface}}; color: {{t.ink}}; font-family: 'JetBrains Mono', monospace; font-size: 14px">
 <span style="font-size: 13px; color: {{t.muted}}">Press a new combo to change it</span>
 </div>
 <p style="margin: 0; line-height: 1.55; color: {{t.muted}}">giskard keeps running in the background when scripts are watching the screen. It shows up under Background Apps in Quick Settings, and in the top bar on Ubuntu.</p>
@@ -91,7 +91,7 @@ button{font:inherit;cursor:pointer}
 
 <div data-ui="footer" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 24px; border-top: 1px solid {{t.border}}">
 <a href="#" style="font-size: 14px; color: {{t.link}}">{{secondary}}</a>
-<button type="button" data-ui="primary-action" style="height: 44px; padding: 0 22px; border-radius: 4px; border: none; background: {{t.accent}}; color: {{t.onAccent}}; font-weight: 700">{{primary}}</button>
+<button type="button" data-ui="primary-action" style="height: 44px; padding: 0 22px; border-radius: 6px; border: none; background: {{t.accent}}; color: {{t.onAccent}}; font-weight: 700">{{primary}}</button>
 </div>
 </div>
 </div>

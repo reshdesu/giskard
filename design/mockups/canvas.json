@@ -2,6 +2,34 @@
   "v": 3,
   "attachments": {},
   "boards": {
+    "EdgePanel.dc.html": {
+      "h": 800,
+      "title": "Edge panel on the desktop: tab, open panel, drag to snap (selected look Dec 9)",
+      "w": 1280,
+      "x": 1360,
+      "y": 1920
+    },
+    "EdgePanelOld.dc.html": {
+      "h": 800,
+      "title": "Rejected: first edge panel look (boxed, full height)",
+      "w": 1280,
+      "x": 6800,
+      "y": 11260
+    },
+    "EdgeTab.dc.html": {
+      "h": 7700,
+      "title": "Edge tab: every state up close; for review: a bigger tab (20 x 58)",
+      "w": 1280,
+      "x": 0,
+      "y": 1920
+    },
+    "EyeSize.dc.html": {
+      "h": 880,
+      "title": "Rejected: bigger owl eyes (1.5x, 2x); kept the current size",
+      "w": 1280,
+      "x": 4080,
+      "y": 11260
+    },
     "Failure.dc.html": {
       "expand": "fill",
       "h": 800,
@@ -54,13 +82,41 @@
       "x": 2720,
       "y": 0
     },
+    "OwlStates.dc.html": {
+      "h": 1300,
+      "title": "Owl states (selected): one icon family, corner badge at every size",
+      "w": 1280,
+      "x": 4080,
+      "y": 0
+    },
+    "OwlStatesPlacement.dc.html": {
+      "h": 1420,
+      "title": "Rejected: speech bubble at 48 px and up (chose a corner badge at every size)",
+      "w": 1280,
+      "x": 5440,
+      "y": 11260
+    },
+    "PanelModern.dc.html": {
+      "h": 1620,
+      "title": "Edge panel (selected Dec 9): first run, ready, running, recording",
+      "w": 1860,
+      "x": 4080,
+      "y": 1920
+    },
     "Recorder.dc.html": {
       "expand": "fill",
       "h": 800,
-      "title": "Recorder: tray menu, notification, captured-steps window",
+      "title": "Recording: the edge panel is the Recorder; tray menu, notification",
       "w": 1280,
       "x": 2720,
       "y": 10040
+    },
+    "RecorderOld.dc.html": {
+      "h": 800,
+      "title": "Rejected: separate captured-steps window while recording",
+      "w": 1280,
+      "x": 8160,
+      "y": 11260
     },
     "Scripts.dc.html": {
       "expand": "fill",
@@ -77,54 +133,19 @@
       "x": 0,
       "y": 0
     },
+    "TrayMenu.dc.html": {
+      "h": 620,
+      "title": "Tray menu: Open panel, Stop everything, Quit giskard (approved)",
+      "w": 1280,
+      "x": 2720,
+      "y": 1920
+    },
     "Type.dc.html": {
       "h": 1100,
       "title": "Type: Inter and JetBrains Mono at real sizes (signed off)",
       "w": 1280,
       "x": 1360,
       "y": 0
-    },
-    "EdgePanel.dc.html": {
-      "h": 800,
-      "title": "Edge panel: hidden tab, open panel, activity, drag to snap (signed off)",
-      "w": 1280,
-      "x": 1360,
-      "y": 1920
-    },
-    "EdgeTab.dc.html": {
-      "h": 7700,
-      "title": "Edge tab: every state up close; for review: a bigger tab (20 x 58)",
-      "w": 1280,
-      "x": 0,
-      "y": 1920
-    },
-    "OwlStates.dc.html": {
-      "h": 1300,
-      "title": "Owl states (selected): one icon family, corner badge at every size",
-      "w": 1280,
-      "x": 4080,
-      "y": 0
-    },
-    "EyeSize.dc.html": {
-      "x": 4080,
-      "y": 11260,
-      "w": 1280,
-      "h": 880,
-      "title": "Rejected: bigger owl eyes (1.5x, 2x); kept the current size"
-    },
-    "OwlStatesPlacement.dc.html": {
-      "x": 5440,
-      "y": 11260,
-      "w": 1280,
-      "h": 1420,
-      "title": "Rejected: speech bubble at 48 px and up (chose a corner badge at every size)"
-    },
-    "TrayMenu.dc.html": {
-      "x": 2720,
-      "y": 1920,
-      "w": 1280,
-      "h": 620,
-      "title": "Tray menu: Open panel, Stop everything, Quit giskard (approved)"
     }
   },
   "createdOnFiles": {
@@ -135,41 +156,52 @@
   "launch": {
     "view": "canvas"
   },
+  "noteOrder": [
+    "row-brand",
+    "row-screen",
+    "row-windows",
+    "row-rejected",
+    "legend"
+  ],
   "notes": {
-    "row-brand": {
-      "x": 0,
-      "y": -300,
-      "text": "Theme, type and brand",
-      "kind": "title1",
-      "maxW": 5360
-    },
-    "row-screen": {
-      "x": 0,
-      "y": 1620,
-      "text": "Always on screen",
-      "kind": "title1",
-      "maxW": 4000
-    },
-    "row-windows": {
-      "x": 0,
-      "y": 9740,
-      "text": "Windows",
-      "kind": "title1",
-      "maxW": 6720
-    },
-    "row-rejected": {
-      "x": 0,
-      "y": 10960,
-      "text": "Rejected",
-      "kind": "title1",
-      "maxW": 6720
-    },
     "legend": {
       "fill": "blue",
+      "text": "Rows: theme, type and brand first, then what's always on screen, then the windows. Rejected logo directions sit in the last row. Colours come from design/tokens.json; data-ui tags mark the regions the fidelity score compares.",
       "w": 420,
       "x": -560,
-      "y": 0,
-      "text": "Rows: theme, type and brand first, then what's always on screen, then the windows. Rejected logo directions sit in the last row. Colours come from design/tokens.json; data-ui tags mark the regions the fidelity score compares."
+      "y": 0
+    },
+    "row-brand": {
+      "kind": "title1",
+      "maxW": 5360,
+      "text": "Theme, type and brand",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "row-rejected": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Rejected",
+      "w": 240,
+      "x": 0,
+      "y": 10960
+    },
+    "row-screen": {
+      "kind": "title1",
+      "maxW": 4000,
+      "text": "Always on screen",
+      "w": 240,
+      "x": 0,
+      "y": 1620
+    },
+    "row-windows": {
+      "kind": "title1",
+      "maxW": 6720,
+      "text": "Windows",
+      "w": 240,
+      "x": 0,
+      "y": 9740
     }
   },
   "order": [
@@ -180,6 +212,7 @@
     "EdgeTab.dc.html",
     "EdgePanel.dc.html",
     "TrayMenu.dc.html",
+    "PanelModern.dc.html",
     "FirstRun.dc.html",
     "Scripts.dc.html",
     "Recorder.dc.html",
@@ -189,7 +222,9 @@
     "IconUI.dc.html",
     "IconGlyph.dc.html",
     "EyeSize.dc.html",
-    "OwlStatesPlacement.dc.html"
+    "OwlStatesPlacement.dc.html",
+    "EdgePanelOld.dc.html",
+    "RecorderOld.dc.html"
   ],
   "pages": [],
   "title": "Giskard mockups"

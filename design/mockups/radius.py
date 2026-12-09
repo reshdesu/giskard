@@ -1,5 +1,5 @@
-"""Apply the radius rule: 4 px for buttons, fields, chips and tabs; 8 px for panels, cards
-and dialogs. Round things (dots, switches, avatars) and app-icon tiles keep their shape.
+"""Apply the radius rule (2026-12-09): 6 px for buttons, fields, chips and rows; 10 px for panels, cards
+and dialogs (the edge panel itself is 12, drawn by gen_panel_modern). Round things (dots, switches, avatars) and app-icon tiles keep their shape.
 Regions that depict GNOME, Windows or other apps keep their real radii."""
 import re, sys
 
@@ -16,12 +16,12 @@ def decide(n, style, tag):
     if n >= 17 and n != 999: return None                       # icon tiles
     if h and h <= 24 and n * 2 >= h - 1 and (w is None or w <= 40): return None   # dots, switches
     if n == 999:
-        return None if (h and h <= 24 and w and w <= 40) else 4
+        return None if (h and h <= 24 and w and w <= 40) else 6
     if tag in ('button', 'input', 'select', 'textarea'):
-        return 8 if 'min-height' in style and n >= 8 else 4
-    if h is not None and h <= 48: return 4
-    if n <= 6: return 4
-    return 8
+        return 10 if 'min-height' in style and n >= 8 else 6
+    if h is not None and h <= 48: return 6
+    if n <= 6: return 6
+    return 10
 
 def transform(text):
     out, pos = [], 0
@@ -42,7 +42,7 @@ def transform(text):
             for v in vals:
                 n = px(v)
                 if n is None or n == 0: new.append(v); continue
-                d = decide(n if len(vals) == 1 else n, style, tag) if len(vals) == 1 else (4 if n <= 7 else 8)
+                d = decide(n if len(vals) == 1 else n, style, tag) if len(vals) == 1 else (6 if n <= 7 else 10)
                 new.append(v if d is None else f'{d}px')
             return rm.group(1) + ' '.join(new)
         ns = re.sub(r'(border-radius: ?)([^;]+)', rep, style)

@@ -23,30 +23,20 @@ def script_rows():
 <button type="button" aria-label="Run {name}" style="width:32px;height:32px;border-radius:4px;border:1px solid {{{{t.border}}}};background:{{{{t.surface}}}};color:{{{{t.text}}}};display:flex;align-items:center;justify-content:center"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M1 1 L9 6 L1 11 Z" fill="currentColor"/></svg></button></li>''')
     return "".join(out)
 
-def panel_body(wide=False):
-    status = '''<sc-if value="{{running}}" hint-placeholder-val="{{ false }}">
-<div data-ui="run-status" style="border-radius:8px;background:{{t.surface2}};border:1px solid {{t.border}};padding:12px;display:flex;flex-direction:column;gap:8px">
-<div style="display:flex;align-items:center;gap:8px"><span class="ring" style="width:10px;height:10px;border-radius:50%;background:{{t.accent}}"></span><span style="font-size:12px;font-weight:600;color:{{t.successText}};text-transform:uppercase;letter-spacing:0.06em">Running</span></div>
-<span style="font-size:15px;font-weight:600">timesheet-sign-in</span>
-<span class="num" style="font-size:13px;color:{{t.text2}}">Step 3 of 7 · Click “Sign in”</span>
-<div style="height:4px;border-radius:2px;background:{{t.border}}"><div style="width:43%;height:4px;border-radius:2px;background:{{t.accent}}"></div></div>
-<button type="button" data-ui="stop" style="height:36px;border-radius:4px;border:1.5px solid {{t.error}};background:{{t.surface}};color:{{t.text}};font:inherit;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px"><span style="width:10px;height:10px;border-radius:2px;background:{{t.error}}"></span>Stop<span class="mono" style="font-size:12px;color:{{t.text2}};font-weight:500">Ctrl+Alt+End</span></button>
-</div></sc-if>
-<sc-if value="{{notRunning}}" hint-placeholder-val="{{ true }}">
-<div data-ui="idle-status" style="border-radius:8px;background:{{t.surface2}};border:1px solid {{t.border}};padding:12px;display:flex;align-items:center;gap:10px">
-<span style="width:20px;height:20px;border-radius:50%;background:{{t.success}};color:{{t.surface}};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">✓</span>
-<div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:500">Ready</span><span style="font-size:12px;color:{{t.text2}}">Stop anything with <span class="mono">Ctrl+Alt+End</span></span></div></div></sc-if>'''
-    actions = '''<div data-ui="actions" style="display:flex;gap:8px">
-<button type="button" style="flex:1;height:40px;border-radius:4px;border:none;background:{{t.accent}};color:{{t.onAccent}};font:inherit;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:{{t.onAccent}}"></span>Record</button>
-<button type="button" style="flex:1;height:40px;border-radius:4px;border:1px solid {{t.borderStrong}};background:{{t.surface}};color:{{t.text}};font:inherit;font-weight:500;font-size:14px">New script</button></div>'''
-    scripts = f'''<div data-ui="scripts" style="display:flex;flex-direction:column;gap:2px;min-height:0"><span style="font-size:12px;font-weight:600;color:{{{{t.text2}}}};text-transform:uppercase;letter-spacing:0.06em;padding:0 6px">Scripts</span>
-<ul style="margin:0;padding:0;list-style:none">{script_rows()}</ul></div>'''
-    header = '''<div data-ui="panel-header" style="display:flex;align-items:center;gap:10px">''' + OWL.format(id="{{edge}}") + '''<span style="font-size:17px;font-weight:600;flex:1">giskard</span>
-<button type="button" aria-label="Open the giskard window" style="width:32px;height:32px;border-radius:4px;border:1px solid {{t.border}};background:{{t.surface}};color:{{t.text2}};display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 2 H12 V6 M12 2 L7 7 M10 9 V12 H2 V4 H5"/></svg></button></div>'''
-    footer = '''<span data-ui="panel-hint" style="font-size:12px;color:{{t.text2}}">Drag the arrow to move this panel to another edge.</span>'''
-    if wide:
-        return f'''{header}<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;min-height:0"><div style="display:flex;flex-direction:column;gap:12px">{status}{actions}{footer}</div>{scripts}</div>'''
-    return f'''{header}{status}{actions}{scripts}<div style="flex:1"></div>{footer}'''
+import gen_panel_modern as PM   # the selected panel (2026-12-09); same drawing as the PanelModern board
+
+def panel_body(edge, wide=False):
+    t = "t"
+    scripts = lambda run: '<div style="display:flex;flex-direction:column;gap:2px;min-height:0">' + PM.section_head(t, 4) + PM.rows(t, hover=-1, running=run) + '</div>'
+    def layout(head, top, run):
+        if wide:
+            return (f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">'
+                    f'<div style="display:flex;flex-direction:column;gap:12px">{head}{top}<div style="flex:1"></div>{PM.footer(t)}</div>{scripts(run)}</div>')
+        return head + top + scripts(run) + PM.footer(t)
+    running = layout(PM.header(t, "Running", "#468C4E", f"ep-{edge}-r", "{{t.successText}}"), PM.run_card(t) + PM.record_btn(t, True), 0)
+    idle = layout(PM.header(t, "Ready · 1 watching", "#468C4E", f"ep-{edge}-i"), PM.record_btn(t), None)
+    return (f'<sc-if value="{{{{running}}}}" hint-placeholder-val="{{{{ false }}}}"><div style="display:contents">{running}</div></sc-if>'
+            f'<sc-if value="{{{{notRunning}}}}" hint-placeholder-val="{{{{ true }}}}"><div style="display:contents">{idle}</div></sc-if>')
 
 import edgetab_spec as ES
 
@@ -60,9 +50,24 @@ def tab_html(states, edge):
 
 DESK = '''position:relative;width:1280px;height:800px;overflow:hidden;background:radial-gradient(1200px 700px at 70% 20%, #2B3A5C 0%, #141B2E 55%, #0B0F19 100%)'''
 TOPBAR = '''<div style="position:absolute;left:0;top:0;right:0;height:28px;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;z-index:1">Sat 6 Dec 21:05</div>'''
-APP = '''<div aria-hidden="true" style="position:absolute;left:210px;top:90px;width:860px;height:560px;border-radius:12px;background:#F4F4F2;box-shadow:0 20px 50px rgba(0,0,0,.45);overflow:hidden">
-<div style="height:42px;background:#E6E6E3;display:flex;align-items:center;padding:0 16px;font-size:13px;font-weight:600;color:#333">Timesheets</div>
-<div style="padding:40px;display:flex;flex-direction:column;gap:14px;align-items:flex-start;color:#333"><div style="width:280px;height:34px;border-radius:6px;background:#fff;border:1px solid #ccc"></div><div style="width:280px;height:34px;border-radius:6px;background:#fff;border:1px solid #ccc"></div><div style="padding:9px 18px;border-radius:6px;background:#2F6FC9;color:#fff;font-size:13px;font-weight:600">Sign in</div></div></div>'''
+APP = '''<div aria-hidden="true" style="position:absolute;left:360px;top:84px;width:860px;height:580px;border-radius:12px;background:#FAFAFB;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 24px 56px rgba(0,0,0,.5);overflow:hidden;font-family:Inter,'Adwaita Sans',system-ui,sans-serif;color:#1E1E22;display:flex;flex-direction:column">
+<div style="height:46px;flex:none;background:#EBEBED;border-bottom:1px solid #DADADF;display:flex;align-items:center;padding:0 8px;gap:6px">
+<span style="width:34px;height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3D3D45" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></span>
+<span style="flex:1;text-align:center;font-size:14px;font-weight:700">Timesheets</span>
+<span style="width:34px;height:34px;display:flex;align-items:center;justify-content:center"><span style="width:24px;height:24px;border-radius:50%;background:#DCDCE0;display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 10 10" stroke="#3D3D45" stroke-width="1.6" stroke-linecap="round"><path d="M2 2l6 6M8 2 2 8"/></svg></span></span></div>
+<div style="flex:1;display:flex">
+<div style="width:200px;flex:none;background:#F2F2F4;border-right:1px solid #E1E1E6;padding:12px 8px;display:flex;flex-direction:column;gap:2px;font-size:13px;color:#8A8A93">
+<span style="padding:8px 10px;border-radius:6px;background:#E1E1E6;color:#5E5E66;font-weight:600">This week</span><span style="padding:8px 10px">Projects</span><span style="padding:8px 10px">Reports</span><span style="padding:8px 10px">Approvals</span>
+<span style="margin-top:auto;padding:8px 10px;font-size:12px">Signed out</span></div>
+<div style="flex:1;display:flex;align-items:center;justify-content:center">
+<div style="width:320px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:6px"><span style="width:56px;height:56px;border-radius:14px;background:#3584E4;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+<span style="font-size:20px;font-weight:700">Sign in</span><span style="font-size:13px;color:#6E6E77">Use your work account to log your hours.</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:600;color:#55555D">Email</span><div style="height:36px;border-radius:6px;background:#E8E8EC;display:flex;align-items:center;padding:0 12px;font-size:14px">alex@example.com</div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:600;color:#55555D">Password</span><div style="height:36px;border-radius:6px;background:#FFFFFF;box-shadow:0 0 0 2px #3584E4;display:flex;align-items:center;padding:0 12px;font-size:14px;letter-spacing:2px">••••••••</div></div>
+<div style="display:flex;align-items:center;justify-content:space-between;font-size:13px"><span style="display:flex;align-items:center;gap:8px"><span style="width:16px;height:16px;border-radius:4px;background:#3584E4;display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 2 2 4-4"/></svg></span>Remember me</span><span style="color:#1C71D8">Forgot password?</span></div>
+<div style="height:38px;border-radius:6px;background:#3584E4;color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:4px">Sign in</div>
+</div></div></div></div>'''
 
 def edge_block(edge):
     vertical = edge in ("left", "right")
@@ -71,13 +76,13 @@ def edge_block(edge):
     if vertical:
         side = "left:0" if edge == "left" else "right:0"
         wrap = f"position:absolute;{side};top:110px;height:600px;display:flex;align-items:center;flex-direction:{'row' if edge == 'left' else 'row-reverse'};z-index:2"
-        pstyle = f"width:320px;height:600px;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:14px;background:{{{{t.surface}}}};color:{{{{t.text}}}};border:1px solid {{{{t.border}}}};{'border-left:none;border-radius:0 8px 8px 0' if edge == 'left' else 'border-right:none;border-radius:8px 0 0 8px'};box-shadow:0 12px 40px rgba(0,0,0,.35)"
+        pstyle = f"width:320px;max-height:600px;box-sizing:border-box;padding:12px;display:flex;flex-direction:column;gap:12px;background:{{{{t.surface}}}};color:{{{{t.text}}}};border:1px solid {{{{t.edgeBorder}}}};{'border-left:none;border-radius:0 12px 12px 0' if edge == 'left' else 'border-right:none;border-radius:12px 0 0 12px'};box-shadow:{{{{t.shadow}}}}"
     else:
-        wrap = "position:absolute;bottom:0;left:360px;width:560px;display:flex;flex-direction:column-reverse;align-items:center;z-index:2"
-        pstyle = "width:560px;height:320px;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px;background:{{t.surface}};color:{{t.text}};border:1px solid {{t.border}};border-bottom:none;border-radius:8px 8px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.35)"
+        wrap = "position:absolute;bottom:0;left:320px;width:640px;display:flex;flex-direction:column-reverse;align-items:center;z-index:2"
+        pstyle = "width:640px;box-sizing:border-box;padding:12px;display:flex;flex-direction:column;gap:12px;background:{{t.surface}};color:{{t.text}};border:1px solid {{t.edgeBorder}};border-bottom:none;border-radius:12px 12px 0 0;box-shadow:{{t.shadow}}"
     return f'''<sc-if value="{{{{is_{edge}}}}}" hint-placeholder-val="{{{{ {'true' if edge == 'left' else 'false'} }}}}">
 <div style="{wrap}">
-<sc-if value="{{{{isOpen}}}}" hint-placeholder-val="{{{{ true }}}}"><div data-ui="edge-panel" class="gk" style="{pstyle}">{panel_body(wide=not vertical)}</div>{tab_html(("open", "open-running"), edge)}</sc-if>
+<sc-if value="{{{{isOpen}}}}" hint-placeholder-val="{{{{ true }}}}"><div data-ui="edge-panel" class="gk" style="{pstyle}">{panel_body(edge, wide=not vertical)}</div>{tab_html(("open", "open-running"), edge)}</sc-if>
 <sc-if value="{{{{isHidden}}}}" hint-placeholder-val="{{{{ false }}}}">{tab_html(("hidden", "running", "done", "recording", "error"), edge)}</sc-if>
 </div></sc-if>'''
 
@@ -108,7 +113,7 @@ props = json.dumps({
     "$preview": {"width": 1280, "height": 800}})
 
 logic = f'''renderVals() {{
-const TH = {json.dumps(THEMES)};
+const TH = {PM.theme_js()};
 const t = TH[this.props.theme ?? 'dark'];
 const EL = {json.dumps(T['elevation'])};
 const hc = (this.props.theme ?? 'dark').endsWith('-hc');
@@ -123,7 +128,7 @@ const caps = {{
   recording: 'Recording while hidden: a red light sweeps around the tab, like Running, and the owl shows the REC badge (red dot in viewfinder corners).',
   error: 'Something needs a look: an amber light sweeps around the tab and the owl turns amber with a "!" badge until you open the panel.',
   open: 'Open: slides out in 200 ms with an ease-out; slides back 350 ms after the pointer leaves.',
-  'open-running': 'Open while a script runs: the tab keeps its green sweep and green owl; the panel shows progress and a Stop button with the shortcut.',
+  'open-running': 'Open while a script runs: the tab keeps its green sweep and green owl; the panel shows progress and Stop, and the stop keys stay at the bottom.',
   dragging: 'Dragging the tab: real outer edges light up; release to snap to the nearest. The spot is remembered.'
 }};
 return {{
