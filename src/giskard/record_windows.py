@@ -184,7 +184,7 @@ class WindowsRecorder:
                             and abs(prev.y - p.y) < 4 and self.builder.steps
                             and self.builder.steps[-1].action == "click"):
                         self.builder.steps[-1].action = "double_click"
-                    elif not self.builder.paused:
+                    elif not self.builder.paused and not self.link.ignored(p):
                         step = self.builder.click(self._frame_before(t), p, button)
                         self.log(f"  {step.action} {step.value} at {p.rounded()}")
                     last_click = (t, p)

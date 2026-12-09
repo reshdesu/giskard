@@ -24,6 +24,10 @@ I_CHECK = ico('<path d="m3.5 8.5 3 3 6-7"/>', 14, 1.8)
 I_EYE = ico('<path d="M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8 12.1 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="1.8"/>', 14)
 I_WARN = ico('<path d="M8 2.2 14.2 13H1.8z"/><path d="M8 6.5v3"/><path d="M8 11.2v.1"/>', 14)
 I_UNDO = ico('<path d="M5.5 4 2.5 7l3 3"/><path d="M2.5 7H10a3.5 3.5 0 0 1 0 7H8"/>', 14)
+# Record: the REC viewfinder (corners split apart around a red dot), the same glyph as the
+# Recording owl badge (person asked for it 2026-12-09; replaces the dot with a dark ring)
+REC_ICON = ('<svg width="16" height="16" viewBox="0 0 11 11" aria-hidden="true"><path d="M1 3.2 V1 H3.2 M7.8 1 H10 V3.2 M10 7.8 V10 H7.8 M3.2 10 H1 V7.8" '
+            'fill="none" stroke="{ink}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="5.5" cy="5.5" r="2.4" fill="{dot}"/></svg>')
 I_PAUSE = ico('<path d="M5.5 3.5v9M10.5 3.5v9"/>', 14, 2)
 
 def kbd(keys, p):
@@ -50,10 +54,10 @@ def _record(p, disabled=False):
     if disabled:
         return (f'<button type="button" data-ui="record" disabled style="height:40px;border:0;border-radius:6px;background:{{{{{p}.surface2}}}};color:{{{{{p}.textDisabled}}}};'
                 f'font:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px">'
-                f'<span style="width:14px;height:14px;flex:none;border-radius:50%;border:2px solid currentColor;box-sizing:border-box"></span>Record</button>')
+                + REC_ICON.format(ink="currentColor", dot="currentColor") + 'Record</button>')
     return (f'<button type="button" data-ui="record" style="height:40px;border:0;border-radius:6px;background:{{{{{p}.accent}}}};color:{{{{{p}.onAccent}}}};'
             f'font:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px">'
-            f'<span style="width:10px;height:10px;flex:none;border-radius:50%;background:{{{{{p}.recording}}}};box-shadow:0 0 0 2px {{{{{p}.onAccent}}}}"></span>Record</button>')
+            + REC_ICON.format(ink=f'{{{{{p}.onAccent}}}}', dot=f'{{{{{p}.recording}}}}') + 'Record</button>')
 
 def section_head(p, n=None):
     count = f'<span class="num" style="font-weight:500;color:{{{{{p}.text2}}}}">{n}</span>' if n is not None else ""
@@ -161,6 +165,16 @@ CHANGES = [
     ("Softer corners", "6 px controls, 10 px cards, 12 px panel (tokens.json, 2026-12-09)."),
 ]
 
+def failed_start():
+    """Record pressed but the recorder couldn't start: the reason under the name, in error colour."""
+    return (f'<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:600">If Record can\'t start</span>'
+            f'<div data-ui="panel-header" class="gk" style="width:296px;box-sizing:border-box;background:{{{{a.surface}}}};color:{{{{a.text}}}};border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px">'
+            + OWL.format(s=28, id="fail", c="#468C4E") +
+            f'<div style="flex:1;display:flex;flex-direction:column;line-height:1.25"><span style="font-size:15px;font-weight:600">giskard</span>'
+            f'<span style="font-size:12px;color:{{{{a.errorText}}}}">Recording didn\'t start: the screen share sent no picture. Press Record to try again.</span></div></div>'
+            f'<span style="font-size:13px;color:#4A535E">The reason replaces Ready until the next Record. Nothing fails silently.</span></div>')
+
+
 def changes():
     li = "".join(f'<li style="display:flex;gap:10px"><span class="num" style="flex:none;width:22px;height:22px;border-radius:50%;background:#E6EEE2;color:#286329;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center">{i+1}</span>'
                  f'<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">{h}</span><span style="font-size:13px;color:#4A535E">{b}</span></div></li>'
@@ -174,7 +188,7 @@ BODY = f'''<div class="gk" data-ui="panel-proposal" style="width:2204px;box-sizi
 <p style="margin:0;font-size:15px;color:#4A535E">Same features, same tab, same owl. Fewer boxes, one clear action, a real empty state, and the panel only as tall as its content. Drawn with design/tokens.json colours; no blur or translucency, so it stays fast on Wayland and Windows.</p>
 </header>
 <div style="display:flex;gap:48px;align-items:flex-start">
-<aside style="width:300px;flex:none;display:flex;flex-direction:column;gap:12px"><span style="font-size:14px;font-weight:600">Rules</span>{changes()}</aside>
+<aside style="width:300px;flex:none;display:flex;flex-direction:column;gap:12px"><span style="font-size:14px;font-weight:600">Rules</span>{changes()}{failed_start()}</aside>
 <div style="display:flex;flex-direction:column;gap:32px">{row("a", "theme")}{row("b", "themeB")}</div>
 </div>
 </div>'''

@@ -75,6 +75,10 @@ def forget_grant() -> bool:
         return False
 
 
+class NoFrames(PortalError):
+    """The screen was shared but a stream never sent a frame."""
+
+
 class _Stream:
     def __init__(self, node: int, monitor: Monitor, pipeline, sink):
         self.node, self.monitor, self.pipeline, self.sink = node, monitor, pipeline, sink
@@ -122,7 +126,15 @@ class PortalBackend(Backend):
         self._closed = False
         self.app_id = register_app_id(self.bus, Gio, GLib)
         try:
-            self._open(persist)
+            for attempt in range(3):        # a silent stream (GNOME 50, about 1 in 3 starts): start over
+                try:
+                    self._open(persist)
+                    break
+                except NoFrames:
+                    if attempt == 2:
+                        raise
+                    self.close()
+                    self._closed, self.session = False, None
         except PortalError as e:
             if not isinstance(e, PortalDenied) and self._screen_locked():
                 raise PortalError("the screen is locked, so GNOME won't share it; unlock and try again") from e
@@ -297,13 +309,13 @@ class PortalBackend(Backend):
                     s.monitor = Monitor(s.monitor.name, s.monitor.rect, scale, s.monitor.handle)
         return img
 
-    def _wait_first_frames(self, timeout: float = 5.0) -> None:
+    def _wait_first_frames(self, timeout: float = 4.0) -> None:
         deadline = time.monotonic() + timeout
         for s in self.streams:
             while s.last is None and time.monotonic() < deadline:
                 self._pull(s, 0.2)
             if s.last is None:
-                raise PortalError(f"no frames from PipeWire stream {s.node}")
+                raise NoFrames(f"no frames from PipeWire stream {s.node}")
 
     def _on_closed(self, *_):
         self._closed = True

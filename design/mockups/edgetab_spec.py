@@ -1,5 +1,6 @@
 """The one edge tab drawing. Every board (EdgeTab close-ups, EdgePanel, Theme) uses this function,
-so the tab looks the same everywhere: 16x46 (20x46 on hover), 4 px radius on the side facing the
+so the tab looks the same everywhere: drawn at 16x46 and shown 1.25x as 20x58 with a 15 px owl
+(person chose the bigger tab 2026-12-09; CSS zoom scales owl, badge, chevron, corners and sweep), 4 px radius on the side facing the
 screen, 8x10 arrow, status in the slot above the arrow: owl (grey idle, green running), REC, tick, amber owl with tilted "!", sweep inside a filled
 2 px border so the size never changes.
 
@@ -12,7 +13,8 @@ import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 from giskard.ui.drawing import OWL_BODY, OWL_CUTS, CLOSED_EYES, BEAK, tab_symbol  # the one owl source
 
-W, H = 16, 46  # same size in every state; hover changes colour only
+W, H = 16, 46  # drawing units; same size in every state; hover changes colour only
+SCALE = 1.25   # shown at 20 x 58 (chosen 2026-12-09)
 # Thin chevrons, not solid triangles: a solid triangle reads as Play/Run (decided 2026-12-07).
 ARROWS = {"right": "M2.5 1.5 L6 5 L2.5 8.5", "left": "M5.5 1.5 L2 5 L5.5 8.5", "up": "M1.5 5.5 L5 2 L8.5 5.5", "down": "M1.5 2.5 L5 6 L8.5 2.5"}
 TICK = "M1.5 5.5 L3.6 7.6 L8.5 2.4"
@@ -48,7 +50,7 @@ def static_colours(theme: str, t: dict, elevation: dict) -> dict:
 FAMILY_KEY = {"hidden": "idle", "hover": "idle", "open": "idle", "open-running": "running", "dragging": "idle"}
 
 
-def tab(c: dict, state: str, edge: str = "left", seam_line: bool = False, family: str = "") -> str:
+def tab(c: dict, state: str, edge: str = "left", seam_line: bool = False, family: str = "", scale: float = SCALE) -> str:
     """state: hidden | hover | open | running | open-running | done | recording | error.
     No outline on the side that touches the screen edge (person chose option B, 2026-12-08);
     seam_line=True draws it, for the comparison only."""
@@ -73,7 +75,7 @@ def tab(c: dict, state: str, edge: str = "left", seam_line: bool = False, family
     sym = f'<div data-ui="edge-tab-status" style="{fpos}width:12px;height:12px">{family}</div>'
     sweep = ' class="sweep"' if state in ("running", "open-running", "recording", "error") else ""
     edge_col = c["recording"] if state == "recording" else c["warning"] if state == "error" else c["accent"]
-    return (f'<div data-ui="edge-tab"{sweep} style="position:relative;width:{w}px;height:{h}px;box-sizing:border-box;'
+    return (f'<div data-ui="edge-tab"{sweep} style="{f"zoom:{scale};" if scale != 1 else ""}position:relative;width:{w}px;height:{h}px;box-sizing:border-box;'
             f'border-radius:{RADIUS[edge]};background:{bg};border:1px solid {c["edgeBorder"]};box-shadow:{c["shadow"]};'
             f'{"" if seam_line else f"border-{edge}-width:0 !important;"}'
             f'display:flex;align-items:center;justify-content:center;flex:none;--sweep:{edge_col};--fill:{c["surface2"]};--edge:{c["edgeBorder"]}">'

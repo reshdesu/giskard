@@ -78,3 +78,15 @@ def test_no_service_keeps_recording(tmp_path):
     def down(*_, **__):
         raise ConnectionRefusedError
     assert RecordLink(StepBuilder(tmp_path), call=down, every=0).poll() is False
+
+
+def test_clicks_on_the_tab_and_panel_are_not_steps(tmp_path):
+    svc = Service(backend="fake")
+    svc.set_recording(True, name="x")
+    svc.set_panel_rects([[0, 100, 320, 400], [320, 280, 20, 58]])
+    link = RecordLink(StepBuilder(tmp_path), call=lambda m, **kw: getattr(svc, m)(**kw), every=0)
+    link.poll()
+    assert link.ignored(Point(150, 300)) and link.ignored(Point(330, 300))
+    assert not link.ignored(Point(900, 300))
+    svc.recording_cmd("stop")
+    assert link.poll() is True and link.poll() is True      # a stop is never lost

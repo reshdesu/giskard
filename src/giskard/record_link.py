@@ -35,23 +35,28 @@ class RecordLink:
         self.every = every
         self.clock = clock
         self._last = -1e9
-        self._sent = None
+        self.ignore: list[list[int]] = []        # tab and panel rects: clicks there aren't steps
+        self.stop_asked = False
+
+    def ignored(self, p) -> bool:
+        return any(x <= p.x < x + w and y <= p.y < y + h for x, y, w, h in self.ignore)
 
     def poll(self, force: bool = False) -> bool:
         """Sync with the service; apply pause, resume and undo. True when the panel asked to stop."""
         now = self.clock()
         if not force and now - self._last < self.every:
-            return False
+            return self.stop_asked
         self._last = now
         b = self.builder
         steps = [describe(s, b.out_dir) for s in b.steps]
         if b._typed:                     # typing still in progress shows too, so Undo drops what's seen
             steps.append(describe(Step("type", "".join(b._typed)), b.out_dir))
         try:
-            cmds = self.call("recording_sync", steps=steps, paused=b.paused) or []
+            reply = self.call("recording_sync", steps=steps, paused=b.paused) or {}
         except Exception:  # noqa: BLE001  (no service: keep recording, stop keys still work)
-            return False
-        stop = False
+            return self.stop_asked
+        cmds = reply.get("cmds", []) if isinstance(reply, dict) else list(reply)
+        self.ignore = reply.get("ignore", []) if isinstance(reply, dict) else []
         for c in cmds:
             if c == "pause":
                 b.paused = True
@@ -60,11 +65,10 @@ class RecordLink:
             elif c == "undo":
                 b.undo()
             elif c == "stop":
-                stop = True
-        if cmds and not stop:
-            self._last = -1e9            # show the result of pause or undo at once
-            return self.poll()
-        return stop
+                self.stop_asked = True
+        if cmds and not self.stop_asked:
+            return self.poll(force=True)   # show the result of pause or undo at once
+        return self.stop_asked
 
 
 def _service_call(method: str, **params):

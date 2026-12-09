@@ -2,6 +2,13 @@
   "v": 3,
   "attachments": {},
   "boards": {
+    "Cursor.dc.html": {
+      "h": 2320,
+      "title": "Pointer while giskard drives: owl talon, 3 variants (for review)",
+      "w": 1280,
+      "x": 7004,
+      "y": 1920
+    },
     "EdgePanel.dc.html": {
       "h": 1080,
       "title": "Edge panel on a real 1920 x 1080 desktop: tab, open panel, drag to snap",
@@ -17,8 +24,8 @@
       "y": 11260
     },
     "EdgeTab.dc.html": {
-      "h": 7700,
-      "title": "Edge tab: every state up close; for review: a bigger tab (20 x 58)",
+      "h": 6110,
+      "title": "Edge tab (20 x 58, chosen Dec 9): every state up close",
       "w": 1280,
       "x": 0,
       "y": 1920
@@ -98,7 +105,7 @@
     },
     "PanelModern.dc.html": {
       "h": 1620,
-      "title": "Edge panel (selected Dec 9): first run, ready, running, recording, paused",
+      "title": "Edge panel (selected Dec 9): first run, ready, running, recording, paused; Record = viewfinder icon; failed start",
       "w": 2204,
       "x": 4720,
       "y": 1920
@@ -146,6 +153,13 @@
       "w": 1280,
       "x": 1360,
       "y": 0
+    },
+    "EdgeTabSmall.dc.html": {
+      "h": 1600,
+      "title": "Rejected: 16 x 46 edge tab (chose 20 x 58)",
+      "w": 1280,
+      "x": 9520,
+      "y": 11260
     }
   },
   "createdOnFiles": {
@@ -181,7 +195,7 @@
     },
     "row-rejected": {
       "kind": "title1",
-      "maxW": 8000,
+      "maxW": 10800,
       "text": "Rejected",
       "w": 240,
       "x": 0,
@@ -189,7 +203,7 @@
     },
     "row-screen": {
       "kind": "title1",
-      "maxW": 6580,
+      "maxW": 8284,
       "text": "Always on screen",
       "w": 240,
       "x": 0,
@@ -213,6 +227,7 @@
     "EdgePanel.dc.html",
     "TrayMenu.dc.html",
     "PanelModern.dc.html",
+    "Cursor.dc.html",
     "FirstRun.dc.html",
     "Scripts.dc.html",
     "Recorder.dc.html",
@@ -224,7 +239,8 @@
     "EyeSize.dc.html",
     "OwlStatesPlacement.dc.html",
     "EdgePanelOld.dc.html",
-    "RecorderOld.dc.html"
+    "RecorderOld.dc.html",
+    "EdgeTabSmall.dc.html"
   ],
   "pages": [],
   "title": "Giskard mockups"
