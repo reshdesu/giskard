@@ -41,7 +41,9 @@ def step_of(job: dict) -> tuple[int, int, str] | None:
         head, _, rest = line.partition(" ")
         if "/" in head and head.replace("/", "").isdigit():
             i, n = head.split("/")
-            return int(i), int(n), rest
+            action, _, value = rest.partition(": ")
+            text = f'{action.capitalize()} “{value}”' if value else action.capitalize()
+            return int(i), int(n), text
     return None
 
 

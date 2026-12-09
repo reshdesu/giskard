@@ -71,7 +71,7 @@
       "y": 8450
     },
     "Theme.dc.html": {
-      "h": 1500,
+      "h": 1300,
       "title": "Theme: colours, contrast, colour-blind previews (signed off)",
       "w": 1280,
       "x": 0,
@@ -99,8 +99,8 @@
       "y": 1920
     },
     "OwlStates.dc.html": {
-      "h": 1420,
-      "title": "Owl states: one icon family; corner badge below 48 px, speech bubble at 48 px and up",
+      "h": 1300,
+      "title": "Owl states (selected): one icon family, corner badge at every size",
       "w": 1280,
       "x": 4080,
       "y": 0
@@ -111,6 +111,13 @@
       "w": 1280,
       "h": 880,
       "title": "Rejected: bigger owl eyes (1.5x, 2x); kept the current size"
+    },
+    "OwlStatesPlacement.dc.html": {
+      "x": 5560,
+      "y": 9670,
+      "w": 1280,
+      "h": 1420,
+      "title": "Rejected: speech bubble at 48 px and up (chose a corner badge at every size)"
     }
   },
   "createdOnFiles": {
@@ -173,7 +180,8 @@
     "IconFinal.dc.html",
     "IconUI.dc.html",
     "IconGlyph.dc.html",
-    "EyeSize.dc.html"
+    "EyeSize.dc.html",
+    "OwlStatesPlacement.dc.html"
   ],
   "pages": [],
   "title": "Giskard mockups"

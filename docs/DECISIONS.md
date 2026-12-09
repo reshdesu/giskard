@@ -88,3 +88,4 @@ Short log of decisions and why. Newest last. Details live in [SPEC.md](SPEC.md).
 | 2026-12-08 | No extras: anything the app shows must be on a board (`tests/test_no_extras.py`, CI); unmocked tab tooltip and tray menu removed | Person: catch divergence automatically, not by eye |
 | 2026-12-08 | Window boards switch with a Theme tweak (light, dark, both high contrast); roots carry `data-theme` | Fidelity needs all four themes |
 | 2026-12-08 | Edge panel opens on tab hover (150 ms) or click only, with a slightly wider invisible strip around the tab; no whole-edge trigger | Seen live: the whole edge opened it by accident (sidebars, scrollbars); person chose the recommendation |
+| 2026-12-08 | Owl state icons: corner badge at every size; speech bubble dropped from the icon family (old comparison board moved to Rejected) | One pattern (KISS); the owl stays full size everywhere instead of 64% beside a bubble; person chose the recommendation |

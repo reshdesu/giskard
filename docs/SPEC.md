@@ -335,18 +335,18 @@ Rules:
   symbol clashes with the Run button.
 - Where each size is used: edge tab 10 px slot (symbol replaces the owl except for Needs a look,
   which keeps the owl); tray 16-24 px (simplified owl plus corner badge); notifications 48 px (full
-  face plus speech bubble); empty and Failure screens 96 px and up (full face; Needs a look may use the
+  face plus corner badge); empty and Failure screens 96 px and up (full face; Needs a look may use the
   surprised face there).
-- **Symbol placement (decided 2026-12-08):** in square slots below 48 px (tray, small icons) the
-  symbol is a **corner badge** on the owl's top-right ear, with a 1 px cut-out around it, so the
-  owl keeps about 90% of the slot. At 48 px and up (notifications, empty and Failure screens) the
-  owl "says" the state in a **speech bubble** at its top right. The edge tab keeps its own signed-off
+- **Symbol placement (decided 2026-12-08, changed the same day):** at every size the symbol is a
+  **corner badge** on the owl's top-right ear, with a 1 px cut-out around it, so the owl stays full
+  size and keeps about 90% of the slot. One pattern, no speech bubble (the bubble shrank the owl to
+  64%). A bubble may come back only as a touch on big empty or Failure screens, mocked up first. The edge tab keeps its own signed-off
   layout (symbol in the upper slot; owl with "!" beside it for Needs a look).
 - The Owl states board in the mockups is the drawing of record; build to it.
 - **One owl source:** body, eyes, beak and the closed eyes come from `giskard.ui.drawing`
   (`OWL_BODY`, `EYES`/`EYE_R`, `BEAK`, `CLOSED_EYES`); `tests/test_owl_shapes.py` fails if any
   asset or board drifts. Kept differences, on purpose: the full face (face line, wings) only at
-  48 px and up; the owl at 64% beside the speech bubble; the sleeping (Offline) owl's outline is
+  48 px and up; the sleeping (Offline) owl's outline is
   about 1.2 screen pixels at every size, so it is a little thicker in owl units when small and
   never fades out (its shapes stay identical; only the line weight changes). The closed eyes are
   derived from the eye radius, so they follow any change to the eyes.

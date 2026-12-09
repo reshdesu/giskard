@@ -87,7 +87,7 @@ def sheet(theme, title):
         zoom = f'<div style="display:flex;align-items:center;justify-content:center;height:56px"><div style="transform:scale(3);transform-origin:center">{decided(key, theme, 16)}</div></div>'
         rows += (f'<div style="display:flex;flex-direction:column;justify-content:center;height:56px"><div style="font-size:14px;font-weight:600">{label}</div>'
                  f'<div style="font-size:12px;color:{t["text2"]}">"{word}"</div></div>{cells}{zoom}')
-    return f'''<section style="background:{t["surface"]};color:{t["text"]};padding:18px 22px;border-radius:8px;display:flex;flex-direction:column;gap:10px;flex:1">
+    return f'''<section data-theme="{theme}" style="background:{t["surface"]};color:{t["text"]};padding:18px 22px;border-radius:8px;display:flex;flex-direction:column;gap:10px;flex:1">
 <h2 style="font-size:17px;font-weight:600">{title}</h2>
 <div style="display:grid;grid-template-columns:172px repeat(4,58px) 84px;column-gap:10px;align-items:center">
 <div></div>{head}<div style="font-size:11px;color:{t["text2"]};text-align:center">16 px at 3x</div>{rows}</div></section>'''
@@ -164,9 +164,9 @@ def compare(theme, title):
             f'<div></div>{head}<div></div>{sizes}{rows}</div></section>')
 
 def decided(key, theme, size):
-    """The approved layout (2026-12-08): corner badge below 48 px, speech bubble at 48 px and up."""
+    """The selected layout (2026-12-08): a corner badge at every size; the owl stays full size."""
     if key in SYM_BOX:
-        return (place_bubble if size >= 48 else place_corner)(key, theme, size)
+        return place_corner(key, theme, size)
     u = SQ[3] / size
     if key == "offline":
         c = TH[theme]["text2"]
@@ -183,13 +183,12 @@ CMP_INTRO = ('<div><h1 style="font-size:20px;font-weight:600;color:{c}">Where sh
 
 L = TH["light"]
 body = f'''<div class="gk" style="width:1280px;box-sizing:border-box;padding:24px;background:{L["bg"]};display:flex;flex-direction:column;gap:20px">
-<div><h1 style="font-size:22px;font-weight:600;color:{L["text"]}">Owl states: one icon family for every state display</h1>
-<p style="margin:6px 0 0;font-size:14px;color:{L["text2"]};max-width:1000px;line-height:1.45">The same owl everywhere (tray, notifications, edge tab, empty and Failure screens). A state changes it in only two ways:
-the owl's colour (green while running, amber when something needs a look) or one symbol at its top-right ear: a corner badge below 48 px, a speech bubble at 48 px and up. Full face at 48 px, simplified below.
-Every state also has its own shape and its own word, so colour is never the only signal. Where the brand shows (app icon, About), Idle uses the full-colour logo.</p></div>
-<div style="display:flex;gap:20px">{sheet("dark", "Dark")}{sheet("light", "Light")}</div>
-{CMP_INTRO.format(c=L["text"], c2=L["text2"])}{compare("dark", "Dark")}{compare("light", "Light")}</div>'''
+<div><h1 style="font-size:22px;font-weight:600;color:{L["text"]}">Owl states (selected): one icon family, corner badge at every size</h1>
+<p style="margin:6px 0 0;font-size:14px;color:{L["text2"]};max-width:1000px;line-height:1.45">The same owl everywhere (tray, notifications, edge tab, empty and Failure screens), always at full size. A state changes it in only two ways:
+the owl's colour (green while running, amber when something needs a look) or one corner badge on its top-right ear, with a 1 px cut-out. Full face at 48 px and up, simplified below.
+Every state also has its own shape and its own word, so colour is never the only signal. Chosen 2026-12-08 over the speech bubble (see Rejected).</p></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">{sheet("dark", "Dark")}{sheet("light", "Light")}{sheet("dark-hc", "Dark, high contrast")}{sheet("light-hc", "Light, high contrast")}</div></div>'''
 
-html = page("giskard owl states", body, props='{"$preview":{"width":1280,"height":1420}}')
+html = page("giskard owl states", body, props='{"$preview":{"width":1280,"height":1300}}')
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "OwlStates.dc.html"), "w").write(html)
 print("ok", len(html))

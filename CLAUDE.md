@@ -35,7 +35,7 @@ Repo: https://github.com/reshdesu/giskard
 - `src/giskard/`: `geometry`, `frame`, `vision`, `keys`, `actions` (Bot), `script` (YAML steps),
   `record`, `ocr`, `cli`, `backends/` (`base`, `fake`, `portal`, `uinput`, `windows`).
 - `tests/`: pytest; `-m live` for tests that need a real desktop session.
-- `assets/`: final logo (approved 2026-12-07): filled green owl #468C4E, face cut out with SVG masks (heart-topped face line, two wing swooshes, big solid eyes, beak). App icon tiles: full face at 48 px and up (`app-icon*.svg`, `app-icon*-48.svg`); 32/24 and 16 px keep the outline, eyes and beak only. Tray: `giskard-symbolic.svg` (with eyes; `-plain` has none). Tray and every other state display use the owl state family in docs/SPEC.md "Owl states" (owl colour, or a corner badge below 48 px and a speech bubble at 48 px and up).
+- `assets/`: final logo (approved 2026-12-07): filled green owl #468C4E, face cut out with SVG masks (heart-topped face line, two wing swooshes, big solid eyes, beak). App icon tiles: full face at 48 px and up (`app-icon*.svg`, `app-icon*-48.svg`); 32/24 and 16 px keep the outline, eyes and beak only. Tray: `giskard-symbolic.svg` (with eyes; `-plain` has none). Tray and every other state display use the owl state family in docs/SPEC.md "Owl states" (owl colour, or a corner badge at every size).
 
 ## Conventions
 - venv: `uv venv --python /usr/bin/python3 --system-site-packages .venv` (system PyGObject).
