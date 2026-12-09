@@ -87,3 +87,4 @@ Short log of decisions and why. Newest last. Details live in [SPEC.md](SPEC.md).
 | 2026-12-08 | Mockups canvas in rows (theme/type/brand, always on screen, windows); rejected logo boards in a "Rejected" row, copies in `design/mockups/rejected/` | Person asked to tidy, keep rejects in a Rejected section |
 | 2026-12-08 | No extras: anything the app shows must be on a board (`tests/test_no_extras.py`, CI); unmocked tab tooltip and tray menu removed | Person: catch divergence automatically, not by eye |
 | 2026-12-08 | Window boards switch with a Theme tweak (light, dark, both high contrast); roots carry `data-theme` | Fidelity needs all four themes |
+| 2026-12-08 | Edge panel opens on tab hover (150 ms) or click only, with a slightly wider invisible strip around the tab; no whole-edge trigger | Seen live: the whole edge opened it by accident (sidebars, scrollbars); person chose the recommendation |

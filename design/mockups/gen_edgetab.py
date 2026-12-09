@@ -22,7 +22,7 @@ def tab(t, theme, state):
     return f'<div style="display:flex;align-items:center">{panel}{ES.tab(c, state, "left")}</div>'
 
 STATES = [
-    ("hidden", "Hidden", "Arrow points into the screen. Click or touch the edge to open."),
+    ("hidden", "Hidden", "Arrow points into the screen. Rest the pointer on the tab for a moment, or click it, to open."),
     ("hover", "Hover", "Same size; the tab turns one step stronger and the arrow darkens, so you know it's live."),
     ("open", "Open", "Arrow flips to point back at the edge: click it to close."),
     ("running", "Running", "Green light sweeps around the tab and the owl turns green."),

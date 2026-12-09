@@ -193,7 +193,8 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
             ui.toggle()
 
     class Strip(QWidget):
-        """The invisible 3 px strip along the edge, the panel's length: touching it opens the panel."""
+        """An invisible strip a little wider than the tab (24 x 62 px, on the edge): it counts as the
+        tab, so it's easy to hit. Resting on it (or the tab) for 150 ms opens the panel."""
         def __init__(self):
             flags = Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
             flags |= Qt.X11BypassWindowManagerHint if sys.platform.startswith("linux") else Qt.Tool
@@ -202,14 +203,21 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
             self.setAttribute(Qt.WA_ShowWithoutActivating)
             self.setObjectName("_edge-strip")   # invisible: SPEC "Edge panel"
             geo = edge_screen().geometry()
-            self.setGeometry(geo.left() if edge == "left" else geo.right() - 2, geo.top() + 110, 3, 600)
+            y = geo.top() + 110 + (600 - drawing.H) // 2 - 8
+            self.setGeometry(geo.left() if edge == "left" else geo.right() - 23, y, 24, drawing.H + 16)
 
         def paintEvent(self, _):
             p = QPainter(self)
             p.fillRect(self.rect(), QColor(0, 0, 0, 1))   # alpha 1: invisible but takes the pointer
 
         def enterEvent(self, _):
-            ui.open_panel()
+            ui.pointer(True)
+
+        def leaveEvent(self, _):
+            ui.pointer(False)
+
+        def mousePressEvent(self, _):
+            ui.toggle()
 
     class UI:
         def __init__(self, poll=True):
@@ -225,6 +233,7 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
             self.panel.hovered.connect(self.pointer)
             self.strip = Strip()
             self.closer = QTimer(singleShot=True, interval=350, timeout=self.close_panel)
+            self.opener = QTimer(singleShot=True, interval=150, timeout=self.open_panel)   # hover dwell
             self.jobs, self.scripts, self.slow = [], [], 0
             self.tray = QSystemTrayIcon()
             self.tray.setObjectName("tray-icons")   # icon only: the tray menu waits for its mockup
@@ -242,6 +251,7 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
         # -- panel ------------------------------------------------------------------------------
         def open_panel(self):
             self.closer.stop()
+            self.opener.stop()
             if not self.panel.is_open:
                 self.seen = time.time()
                 self.panel.slide(True, edge_screen(), still)
@@ -258,14 +268,20 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
                     self.tab.place()
 
         def toggle(self):
+            self.opener.stop()
             self.close_panel() if self.panel.is_open else self.open_panel()
 
         def pointer(self, inside: bool):
-            """Over the panel or tab: stay open; left both: close after 350 ms."""
+            """On the tab (or its strip) for 150 ms: open. Over the panel or tab: stay open.
+            Left them all: close after 350 ms."""
             if inside:
                 self.closer.stop()
-            elif self.panel.is_open:
-                self.closer.start()
+                if not self.panel.is_open:
+                    self.opener.start()
+            else:
+                self.opener.stop()
+                if self.panel.is_open:
+                    self.closer.start()
 
         def safe_call(self, method, **kw):
             try:

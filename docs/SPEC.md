@@ -289,9 +289,11 @@ done, and how Windows is tested:
 ## Edge panel (the always-reachable UI)
 
 Instead of a floating window, giskard lives in a panel that hides at a screen edge. Hidden,
-only a small arrow tab shows; an invisible 3 px strip along the edge senses the pointer.
-Touching the edge (or clicking the tab) slides the panel out in 200 ms with an ease-out; it
-slides back 350 ms after the pointer leaves. The tab rides on the panel's free side, so it can
+only a small arrow tab shows. Resting the pointer on the tab for 150 ms, or clicking it, slides
+the panel out in 200 ms with an ease-out; it slides back 350 ms after the pointer leaves. An
+invisible strip a few pixels wider than the tab (24 x 62 px around it, on the edge) counts as the
+tab, so it is easy to hit. The rest of the edge does nothing: sidebars, scrollbars and window
+resizing live there too (changed 2026-12-08 from a whole-edge trigger, after accidental opens). The tab rides on the panel's free side, so it can
 always be grabbed. Dragging it moves the panel to any outer edge (left, right, top, bottom) of
 any monitor; it snaps to the nearest real edge (never the seam between two monitors) and
 remembers the spot. Left is the default. Sizes and contents come from the mockups (EdgePanel
