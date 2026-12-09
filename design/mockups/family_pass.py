@@ -9,7 +9,7 @@ STATES = [("idle", "Idle"), ("running", "Running"), ("paused", "Paused"), ("perm
 
 
 def icon(state, size, panel, tag):
-    svg = open(os.path.join(TRAY, f"giskard-{state}-{size}-{panel}.svg")).read().strip()
+    svg = open(os.path.join(TRAY, f"giskard-{state}-{size}-{panel}.svg"), encoding="utf-8").read().strip()
     svg = re.sub(r"<\?xml.*?\?>", "", svg)
     old = re.findall(r'id="([^"]+)"', svg)
     for i in old:
@@ -22,7 +22,7 @@ def between(s, start, end, new):
     return s[:i] + new + s[j:]
 
 
-p = os.path.join(HERE, "Main.dc.html"); s = open(p).read()
+p = os.path.join(HERE, "Main.dc.html"); s = open(p, encoding="utf-8").read()
 items = "".join(f'<span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #FFFFFF">'
                 f'{icon(k, 16, "dark", "tb")}{w}</span>' for k, w in STATES)
 s = between(s, '<div data-ui="topbar-demo"', '<div data-ui="windows-tray"',
@@ -39,10 +39,10 @@ s = between(s, '<div data-ui="windows-tray"', '\n</section>',
     '<div data-ui="windows-tray" style="display: flex; flex-direction: column; gap: 10px">\n'
     '<p style="margin: 0; font-size: 13px; color: #ABB2BA; font-weight: 600">Windows notification area: light and dark taskbar</p>\n'
     f'<div style="display: flex; gap: 12px">\n{taskbar("light", "#EEF1F5", "#1B2333")}\n{taskbar("dark", "#1F1F1F", "#FFFFFF")}</div></div>')
-open(p, "w").write(s)
+open(p, "w", encoding="utf-8").write(s)
 
-p = os.path.join(HERE, "Recorder.dc.html"); s = open(p).read()
+p = os.path.join(HERE, "Recorder.dc.html"); s = open(p, encoding="utf-8").read()
 s = re.sub(r'(<span style="position: relative; display: flex; align-items: center; padding: 4px 6px; border-radius: 12px; background: #333">).*?(</span>\n<span>⏻</span>)',
            lambda m: m.group(1) + icon("recording", 16, "dark", "rt") + m.group(2), s, count=1, flags=re.S)
-open(p, "w").write(s)
+open(p, "w", encoding="utf-8").write(s)
 print("ok")

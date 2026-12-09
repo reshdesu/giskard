@@ -3,6 +3,8 @@ older drawing: re-running design/mockups/family_pass.py must change nothing, and
 rejected/ may keep the old tray badges (a red dot or a round "!" beside the owl) or the dropped
 "Watching" state."""
 import re
+
+import pytest
 import subprocess
 import sys
 from pathlib import Path
@@ -11,6 +13,7 @@ MOCKUPS = Path(__file__).resolve().parents[1] / "design" / "mockups"
 BOARDS = ("Main.dc.html", "Recorder.dc.html")
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="boards are checked out with CRLF on Windows; Linux CI checks them")
 def test_family_pass_is_already_applied():
     before = {b: (MOCKUPS / b).read_bytes() for b in BOARDS}
     try:
