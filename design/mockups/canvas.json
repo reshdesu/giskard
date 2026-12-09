@@ -57,7 +57,7 @@
     "Recorder.dc.html": {
       "expand": "fill",
       "h": 800,
-      "title": "Recorder: tray menu, notification, captured-steps window",
+      "title": "Recording: the edge panel is the Recorder; tray menu, notification",
       "w": 1280,
       "x": 2720,
       "y": 8450
@@ -86,7 +86,7 @@
     },
     "EdgePanel.dc.html": {
       "h": 800,
-      "title": "Edge panel: hidden tab, open panel, activity, drag to snap (signed off)",
+      "title": "Edge panel on the desktop: tab, open panel, drag to snap (selected look Dec 9)",
       "w": 1280,
       "x": 1360,
       "y": 1920
@@ -131,7 +131,21 @@
       "y": 1920,
       "w": 1860,
       "h": 1620,
-      "title": "Proposal (Dec 9): edge panel, modernised: first run, ready, running, recording"
+      "title": "Edge panel (selected Dec 9): first run, ready, running, recording"
+    },
+    "EdgePanelOld.dc.html": {
+      "x": 6800,
+      "y": 9670,
+      "w": 1280,
+      "h": 800,
+      "title": "Rejected: first edge panel look (boxed, full height)"
+    },
+    "RecorderOld.dc.html": {
+      "x": 8160,
+      "y": 9670,
+      "w": 1280,
+      "h": 800,
+      "title": "Rejected: separate captured-steps window while recording"
     }
   },
   "createdOnFiles": {
@@ -169,7 +183,7 @@
       "y": 9370,
       "text": "Rejected",
       "kind": "title1",
-      "maxW": 6720
+      "maxW": 9440
     },
     "legend": {
       "fill": "blue",
@@ -197,7 +211,9 @@
     "IconUI.dc.html",
     "IconGlyph.dc.html",
     "EyeSize.dc.html",
-    "OwlStatesPlacement.dc.html"
+    "OwlStatesPlacement.dc.html",
+    "EdgePanelOld.dc.html",
+    "RecorderOld.dc.html"
   ],
   "pages": [],
   "title": "Giskard mockups"

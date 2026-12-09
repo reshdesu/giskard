@@ -23,30 +23,20 @@ def script_rows():
 <button type="button" aria-label="Run {name}" style="width:32px;height:32px;border-radius:4px;border:1px solid {{{{t.border}}}};background:{{{{t.surface}}}};color:{{{{t.text}}}};display:flex;align-items:center;justify-content:center"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M1 1 L9 6 L1 11 Z" fill="currentColor"/></svg></button></li>''')
     return "".join(out)
 
-def panel_body(wide=False):
-    status = '''<sc-if value="{{running}}" hint-placeholder-val="{{ false }}">
-<div data-ui="run-status" style="border-radius:8px;background:{{t.surface2}};border:1px solid {{t.border}};padding:12px;display:flex;flex-direction:column;gap:8px">
-<div style="display:flex;align-items:center;gap:8px"><span class="ring" style="width:10px;height:10px;border-radius:50%;background:{{t.accent}}"></span><span style="font-size:12px;font-weight:600;color:{{t.successText}};text-transform:uppercase;letter-spacing:0.06em">Running</span></div>
-<span style="font-size:15px;font-weight:600">timesheet-sign-in</span>
-<span class="num" style="font-size:13px;color:{{t.text2}}">Step 3 of 7 · Click “Sign in”</span>
-<div style="height:4px;border-radius:2px;background:{{t.border}}"><div style="width:43%;height:4px;border-radius:2px;background:{{t.accent}}"></div></div>
-<button type="button" data-ui="stop" style="height:36px;border-radius:4px;border:1.5px solid {{t.error}};background:{{t.surface}};color:{{t.text}};font:inherit;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px"><span style="width:10px;height:10px;border-radius:2px;background:{{t.error}}"></span>Stop<span class="mono" style="font-size:12px;color:{{t.text2}};font-weight:500">Ctrl+Alt+End</span></button>
-</div></sc-if>
-<sc-if value="{{notRunning}}" hint-placeholder-val="{{ true }}">
-<div data-ui="idle-status" style="border-radius:8px;background:{{t.surface2}};border:1px solid {{t.border}};padding:12px;display:flex;align-items:center;gap:10px">
-<span style="width:20px;height:20px;border-radius:50%;background:{{t.success}};color:{{t.surface}};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">✓</span>
-<div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:500">Ready</span><span style="font-size:12px;color:{{t.text2}}">Stop anything with <span class="mono">Ctrl+Alt+End</span></span></div></div></sc-if>'''
-    actions = '''<div data-ui="actions" style="display:flex;gap:8px">
-<button type="button" style="flex:1;height:40px;border-radius:4px;border:none;background:{{t.accent}};color:{{t.onAccent}};font:inherit;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:{{t.onAccent}}"></span>Record</button>
-<button type="button" style="flex:1;height:40px;border-radius:4px;border:1px solid {{t.borderStrong}};background:{{t.surface}};color:{{t.text}};font:inherit;font-weight:500;font-size:14px">New script</button></div>'''
-    scripts = f'''<div data-ui="scripts" style="display:flex;flex-direction:column;gap:2px;min-height:0"><span style="font-size:12px;font-weight:600;color:{{{{t.text2}}}};text-transform:uppercase;letter-spacing:0.06em;padding:0 6px">Scripts</span>
-<ul style="margin:0;padding:0;list-style:none">{script_rows()}</ul></div>'''
-    header = '''<div data-ui="panel-header" style="display:flex;align-items:center;gap:10px">''' + OWL.format(id="{{edge}}") + '''<span style="font-size:17px;font-weight:600;flex:1">giskard</span>
-<button type="button" aria-label="Open the giskard window" style="width:32px;height:32px;border-radius:4px;border:1px solid {{t.border}};background:{{t.surface}};color:{{t.text2}};display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 2 H12 V6 M12 2 L7 7 M10 9 V12 H2 V4 H5"/></svg></button></div>'''
-    footer = '''<span data-ui="panel-hint" style="font-size:12px;color:{{t.text2}}">Drag the arrow to move this panel to another edge.</span>'''
-    if wide:
-        return f'''{header}<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;min-height:0"><div style="display:flex;flex-direction:column;gap:12px">{status}{actions}{footer}</div>{scripts}</div>'''
-    return f'''{header}{status}{actions}{scripts}<div style="flex:1"></div>{footer}'''
+import gen_panel_modern as PM   # the selected panel (2026-12-09); same drawing as the PanelModern board
+
+def panel_body(edge, wide=False):
+    t = "t"
+    scripts = lambda run: '<div style="display:flex;flex-direction:column;gap:2px;min-height:0">' + PM.section_head(t, 4) + PM.rows(t, hover=-1, running=run) + '</div>'
+    def layout(head, top, run):
+        if wide:
+            return (f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">'
+                    f'<div style="display:flex;flex-direction:column;gap:12px">{head}{top}<div style="flex:1"></div>{PM.footer(t)}</div>{scripts(run)}</div>')
+        return head + top + scripts(run) + PM.footer(t)
+    running = layout(PM.header(t, "Running", "#468C4E", f"ep-{edge}-r", "{{t.successText}}"), PM.run_card(t) + PM.record_btn(t, True), 0)
+    idle = layout(PM.header(t, "Ready · 1 watching", "#468C4E", f"ep-{edge}-i"), PM.record_btn(t), None)
+    return (f'<sc-if value="{{{{running}}}}" hint-placeholder-val="{{{{ false }}}}"><div style="display:contents">{running}</div></sc-if>'
+            f'<sc-if value="{{{{notRunning}}}}" hint-placeholder-val="{{{{ true }}}}"><div style="display:contents">{idle}</div></sc-if>')
 
 import edgetab_spec as ES
 
@@ -71,13 +61,13 @@ def edge_block(edge):
     if vertical:
         side = "left:0" if edge == "left" else "right:0"
         wrap = f"position:absolute;{side};top:110px;height:600px;display:flex;align-items:center;flex-direction:{'row' if edge == 'left' else 'row-reverse'};z-index:2"
-        pstyle = f"width:320px;height:600px;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:14px;background:{{{{t.surface}}}};color:{{{{t.text}}}};border:1px solid {{{{t.border}}}};{'border-left:none;border-radius:0 8px 8px 0' if edge == 'left' else 'border-right:none;border-radius:8px 0 0 8px'};box-shadow:0 12px 40px rgba(0,0,0,.35)"
+        pstyle = f"width:320px;max-height:600px;box-sizing:border-box;padding:12px;display:flex;flex-direction:column;gap:12px;background:{{{{t.surface}}}};color:{{{{t.text}}}};border:1px solid {{{{t.edgeBorder}}}};{'border-left:none;border-radius:0 12px 12px 0' if edge == 'left' else 'border-right:none;border-radius:12px 0 0 12px'};box-shadow:{{{{t.shadow}}}}"
     else:
-        wrap = "position:absolute;bottom:0;left:360px;width:560px;display:flex;flex-direction:column-reverse;align-items:center;z-index:2"
-        pstyle = "width:560px;height:320px;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px;background:{{t.surface}};color:{{t.text}};border:1px solid {{t.border}};border-bottom:none;border-radius:8px 8px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.35)"
+        wrap = "position:absolute;bottom:0;left:320px;width:640px;display:flex;flex-direction:column-reverse;align-items:center;z-index:2"
+        pstyle = "width:640px;box-sizing:border-box;padding:12px;display:flex;flex-direction:column;gap:12px;background:{{t.surface}};color:{{t.text}};border:1px solid {{t.edgeBorder}};border-bottom:none;border-radius:12px 12px 0 0;box-shadow:{{t.shadow}}"
     return f'''<sc-if value="{{{{is_{edge}}}}}" hint-placeholder-val="{{{{ {'true' if edge == 'left' else 'false'} }}}}">
 <div style="{wrap}">
-<sc-if value="{{{{isOpen}}}}" hint-placeholder-val="{{{{ true }}}}"><div data-ui="edge-panel" class="gk" style="{pstyle}">{panel_body(wide=not vertical)}</div>{tab_html(("open", "open-running"), edge)}</sc-if>
+<sc-if value="{{{{isOpen}}}}" hint-placeholder-val="{{{{ true }}}}"><div data-ui="edge-panel" class="gk" style="{pstyle}">{panel_body(edge, wide=not vertical)}</div>{tab_html(("open", "open-running"), edge)}</sc-if>
 <sc-if value="{{{{isHidden}}}}" hint-placeholder-val="{{{{ false }}}}">{tab_html(("hidden", "running", "done", "recording", "error"), edge)}</sc-if>
 </div></sc-if>'''
 
@@ -123,7 +113,7 @@ const caps = {{
   recording: 'Recording while hidden: a red light sweeps around the tab, like Running, and the owl shows the REC badge (red dot in viewfinder corners).',
   error: 'Something needs a look: an amber light sweeps around the tab and the owl turns amber with a "!" badge until you open the panel.',
   open: 'Open: slides out in 200 ms with an ease-out; slides back 350 ms after the pointer leaves.',
-  'open-running': 'Open while a script runs: the tab keeps its green sweep and green owl; the panel shows progress and a Stop button with the shortcut.',
+  'open-running': 'Open while a script runs: the tab keeps its green sweep and green owl; the panel shows progress and Stop, and the stop keys stay at the bottom.',
   dragging: 'Dragging the tab: real outer edges light up; release to snap to the nearest. The spot is remembered.'
 }};
 return {{

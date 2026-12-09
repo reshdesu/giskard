@@ -19,70 +19,70 @@ button{font:inherit;cursor:pointer}
 <div data-theme="{{t.name}}" data-ui="scripts-window" style="width: 100%; min-height: 800px; box-sizing: border-box; background: {{t.bg}}; color: {{t.ink}}; font-family: Inter, 'Adwaita Sans', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
 
 <header data-ui="headerbar" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 48px; padding: 6px 8px; background: {{t.header}}; border-bottom: 1px solid {{t.border}}">
-<button type="button" data-ui="record" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 4px; border: none; background: {{t.chip}}; color: {{t.ink}}; font-weight: 600"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{t.danger}}"></span>Record</button>
-<button type="button" data-ui="run" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 4px; border: none; background: {{t.accent}}; color: {{t.onAccent}}; font-weight: 700"><svg width="12" height="12" viewBox="0 0 24 24" fill="{{t.onAccent}}" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z"></path></svg>Run</button>
+<button type="button" data-ui="record" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 6px; border: none; background: {{t.chip}}; color: {{t.ink}}; font-weight: 600"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{t.danger}}"></span>Record</button>
+<button type="button" data-ui="run" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 6px; border: none; background: {{t.accent}}; color: {{t.onAccent}}; font-weight: 700"><svg width="12" height="12" viewBox="0 0 24 24" fill="{{t.onAccent}}" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z"></path></svg>Run</button>
 <span data-text style="flex: 1; text-align: center; font-weight: 700; font-size: 15px">close-update-popups</span>
-<button type="button" data-ui="sharing-status" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 4px; border: none; background: {{t.okBg}}; color: {{t.ok}}; font-size: 13px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{t.ok}}"></span>Sharing 2 screens</button>
-<button type="button" aria-label="Main menu" style="width: 36px; height: 36px; border-radius: 4px; border: none; background: transparent; color: {{t.ink}}"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"></path></svg></button>
+<button type="button" data-ui="sharing-status" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 6px; border: none; background: {{t.okBg}}; color: {{t.ok}}; font-size: 13px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{t.ok}}"></span>Sharing 2 screens</button>
+<button type="button" aria-label="Main menu" style="width: 36px; height: 36px; border-radius: 6px; border: none; background: transparent; color: {{t.ink}}"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"></path></svg></button>
 <button type="button" aria-label="Close window" style="width: 28px; height: 28px; margin: 0 6px; border-radius: 50%; border: none; background: {{t.chip}}; color: {{t.ink}}; display: flex; align-items: center; justify-content: center"><svg width="10" height="10" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"></path></svg></button>
 </header>
 
 <div style="display: flex; flex-wrap: wrap; flex: 1">
 
 <nav data-ui="sidebar" aria-label="Scripts" style="flex: 1 1 240px; max-width: 270px; box-sizing: border-box; padding: 12px; background: {{t.side}}; border-right: 1px solid {{t.border}}; display: flex; flex-direction: column; gap: 6px">
-<label style="position: relative; display: block"><span style="position: absolute; left: -9999px">Find script</span><input type="search" placeholder="Find script (Ctrl+F)" style="width: 100%; box-sizing: border-box; height: 36px; padding: 0 12px; border-radius: 4px; border: 1px solid {{t.border}}; background: {{t.surface}}; color: {{t.ink}}; font: inherit; font-size: 13px"></label>
-<a href="#" data-ui="script-item" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 8px; background: {{t.select}}; color: {{t.ink}}; text-decoration: none"><span style="font-weight: 600">close-update-popups</span><span style="font-size: 12px; color: {{t.muted}}">6 steps · ran 2 min ago</span></a>
-<a href="#" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 8px; color: {{t.ink}}; text-decoration: none"><span style="font-weight: 500">export-daily-report</span><span style="font-size: 12px; color: {{t.muted}}">11 steps</span></a>
-<a href="Failure.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 8px; color: {{t.ink}}; text-decoration: none"><span style="font-weight: 500">timesheet-sign-in</span><span style="font-size: 12px; color: {{t.danger}}">⚠ Failed at step 3 · see why</span></a>
+<label style="position: relative; display: block"><span style="position: absolute; left: -9999px">Find script</span><input type="search" placeholder="Find script (Ctrl+F)" style="width: 100%; box-sizing: border-box; height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid {{t.border}}; background: {{t.surface}}; color: {{t.ink}}; font: inherit; font-size: 13px"></label>
+<a href="#" data-ui="script-item" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: {{t.select}}; color: {{t.ink}}; text-decoration: none"><span style="font-weight: 600">close-update-popups</span><span style="font-size: 12px; color: {{t.muted}}">6 steps · ran 2 min ago</span></a>
+<a href="#" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; color: {{t.ink}}; text-decoration: none"><span style="font-weight: 500">export-daily-report</span><span style="font-size: 12px; color: {{t.muted}}">11 steps</span></a>
+<a href="Failure.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; color: {{t.ink}}; text-decoration: none"><span style="font-weight: 500">timesheet-sign-in</span><span style="font-size: 12px; color: {{t.danger}}">⚠ Failed at step 3 · see why</span></a>
 <p style="margin: 10px 4px 2px; font-size: 12px; font-weight: 700; color: {{t.muted}}">Watchers</p>
-<div data-ui="watcher" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid {{t.border}}; background: {{t.surface}}">
+<div data-ui="watcher" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid {{t.border}}; background: {{t.surface}}">
 <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">accept-teams-call</span><span style="font-size: 12px; color: {{t.ok}}">Armed · looks every 2 s</span></div>
 <label style="display: flex; align-items: center"><span style="position: absolute; left: -9999px">Armed</span><input type="checkbox" role="switch" checked style="width: 40px; height: 22px; accent-color: {{t.accent}}"></label>
 </div>
-<button type="button" data-ui="pause-all" style="height: 36px; border-radius: 4px; border: 1px solid {{t.border}}; background: transparent; color: {{t.ink}}; font-size: 13px">Pause all watchers</button>
+<button type="button" data-ui="pause-all" style="height: 36px; border-radius: 6px; border: 1px solid {{t.border}}; background: transparent; color: {{t.ink}}; font-size: 13px">Pause all watchers</button>
 <div style="flex: 1"></div>
-<p data-ui="stop-hint" style="margin: 0; padding: 10px 12px; border-radius: 8px; background: {{t.chip}}; font-size: 12px; color: {{t.muted}}; line-height: 1.5">Stop anything: <strong style="color: {{t.ink}}; font-family: 'JetBrains Mono', monospace">Ctrl+Alt+End</strong> · <a href="#" style="color: {{t.link}}">change</a></p>
+<p data-ui="stop-hint" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: {{t.chip}}; font-size: 12px; color: {{t.muted}}; line-height: 1.5">Stop anything: <strong style="color: {{t.ink}}; font-family: 'JetBrains Mono', monospace">Ctrl+Alt+End</strong> · <a href="#" style="color: {{t.link}}">change</a></p>
 </nav>
 
 <main data-ui="steps" style="flex: 999 1 520px; min-width: 0; box-sizing: border-box; padding: 18px 24px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
-<div role="tablist" aria-label="View" style="display: flex; padding: 3px; border-radius: 8px; background: {{t.chip}}">
-<button type="button" role="tab" aria-selected="true" style="height: 32px; padding: 0 16px; border-radius: 4px; border: none; background: {{t.surface}}; color: {{t.ink}}; font-weight: 600; font-size: 13px">Steps</button>
-<button type="button" role="tab" aria-selected="false" style="height: 32px; padding: 0 16px; border-radius: 4px; border: none; background: transparent; color: {{t.ink}}; font-size: 13px">YAML</button>
+<div role="tablist" aria-label="View" style="display: flex; padding: 3px; border-radius: 10px; background: {{t.chip}}">
+<button type="button" role="tab" aria-selected="true" style="height: 32px; padding: 0 16px; border-radius: 6px; border: none; background: {{t.surface}}; color: {{t.ink}}; font-weight: 600; font-size: 13px">Steps</button>
+<button type="button" role="tab" aria-selected="false" style="height: 32px; padding: 0 16px; border-radius: 6px; border: none; background: transparent; color: {{t.ink}}; font-size: 13px">YAML</button>
 </div>
 <span style="font-size: 12px; color: {{t.muted}}">Two views of one file. Export to Python is in the menu.</span>
 </div>
 
 <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px">
 <sc-for list="{{steps}}" as="s" hint-placeholder-count="6">
-<li data-ui="step-row" style="display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 6px; background: {{t.surface}}; border: {{s.border}}; outline: {{s.outline}}; outline-offset: 2px; border-radius: 8px">
+<li data-ui="step-row" style="display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 6px; background: {{t.surface}}; border: {{s.border}}; outline: {{s.outline}}; outline-offset: 2px; border-radius: 10px">
 <span aria-hidden="true" style="width: 14px; color: {{t.muted}}; font-size: 14px; letter-spacing: -2px; cursor: grab">⋮⋮</span>
 <label style="display: flex"><span style="position: absolute; left: -9999px">Step enabled</span><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: {{t.accent}}"></label>
 <span style="width: 18px; color: {{t.muted}}; font-size: 13px">{{s.n}}</span>
-<div aria-hidden="true" style="width: 96px; height: 56px; flex: none; border-radius: 4px; background: {{t.thumb}}; border: 1px solid {{t.border}}; display: flex; align-items: center; justify-content: center; font-size: {{s.thumbSize}}; color: {{s.thumbColor}}; font-family: {{s.thumbFont}}"><span style="padding: {{s.thumbPad}}; border-radius: 4px; background: {{s.thumbBg}}; border: {{s.thumbBorder}}; font-weight: 600">{{s.thumb}}</span></div>
+<div aria-hidden="true" style="width: 96px; height: 56px; flex: none; border-radius: 6px; background: {{t.thumb}}; border: 1px solid {{t.border}}; display: flex; align-items: center; justify-content: center; font-size: {{s.thumbSize}}; color: {{s.thumbColor}}; font-family: {{s.thumbFont}}"><span style="padding: {{s.thumbPad}}; border-radius: 6px; background: {{s.thumbBg}}; border: {{s.thumbBorder}}; font-weight: 600">{{s.thumb}}</span></div>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{s.title}}</span><span style="font-size: 12px; color: {{t.muted}}">{{s.detail}}</span></div>
-<span style="font-size: 12px; color: {{s.chipColor}}; background: {{s.chipBg}}; padding: 3px 8px; border-radius: 4px">{{s.chip}}</span>
-<button type="button" aria-label="Step actions" style="width: 32px; height: 32px; border-radius: 4px; border: none; background: transparent; color: {{t.muted}}; font-size: 16px">⋯</button>
+<span style="font-size: 12px; color: {{s.chipColor}}; background: {{s.chipBg}}; padding: 3px 8px; border-radius: 6px">{{s.chip}}</span>
+<button type="button" aria-label="Step actions" style="width: 32px; height: 32px; border-radius: 6px; border: none; background: transparent; color: {{t.muted}}; font-size: 16px">⋯</button>
 </li>
 </sc-for>
 </ol>
 <div style="display: flex; gap: 8px; flex-wrap: wrap">
-<button type="button" style="height: 36px; padding: 0 14px; border-radius: 4px; border: 1px dashed {{t.border2}}; background: transparent; color: {{t.muted}}">+ Add step</button>
+<button type="button" style="height: 36px; padding: 0 14px; border-radius: 6px; border: 1px dashed {{t.border2}}; background: transparent; color: {{t.muted}}">+ Add step</button>
 <span style="align-self: center; font-size: 12px; color: {{t.muted}}">Drag or Alt+↑/↓ to reorder · Ctrl+Z undoes anything · right-click for Insert above, Duplicate, Edit target</span>
 </div>
 </main>
 
 <aside data-ui="live-view" aria-label="Live view" style="flex: 1 1 300px; max-width: 360px; box-sizing: border-box; padding: 18px; border-left: 1px solid {{t.border}}; background: {{t.side}}; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 13px; font-weight: 700; color: {{t.muted}}">What giskard sees</h2><button type="button" aria-label="Open live view in its own window" style="height: 28px; padding: 0 8px; border-radius: 4px; border: 1px solid {{t.border}}; background: transparent; color: {{t.ink}}; font-size: 12px">Pop out</button></div>
-<div aria-hidden="true" style="position: relative; height: 180px; border-radius: 8px; background: {{t.thumb}}; border: 1px solid {{t.border}}; overflow: hidden">
-<div style="position: absolute; left: 50px; top: 50px; width: 200px; height: 96px; border-radius: 4px; background: #FFFFFF; border: 1px solid #B9C2CC"></div>
-<div style="position: absolute; left: 80px; top: 96px; width: 140px; height: 8px; border-radius: 4px; background: #C98A1E"></div>
-<div style="position: absolute; left: 74px; top: 88px; width: 152px; height: 24px; border: 2px solid {{t.accent}}; border-radius: 4px"></div>
-<span style="position: absolute; left: 74px; top: 116px; font-size: 11px; color: {{t.onAccent}}; background: {{t.accent}}; padding: 1px 6px; border-radius: 4px">step 3 · 95%</span>
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 13px; font-weight: 700; color: {{t.muted}}">What giskard sees</h2><button type="button" aria-label="Open live view in its own window" style="height: 28px; padding: 0 8px; border-radius: 6px; border: 1px solid {{t.border}}; background: transparent; color: {{t.ink}}; font-size: 12px">Pop out</button></div>
+<div aria-hidden="true" style="position: relative; height: 180px; border-radius: 10px; background: {{t.thumb}}; border: 1px solid {{t.border}}; overflow: hidden">
+<div style="position: absolute; left: 50px; top: 50px; width: 200px; height: 96px; border-radius: 6px; background: #FFFFFF; border: 1px solid #B9C2CC"></div>
+<div style="position: absolute; left: 80px; top: 96px; width: 140px; height: 8px; border-radius: 6px; background: #C98A1E"></div>
+<div style="position: absolute; left: 74px; top: 88px; width: 152px; height: 24px; border: 2px solid {{t.accent}}; border-radius: 6px"></div>
+<span style="position: absolute; left: 74px; top: 116px; font-size: 11px; color: {{t.onAccent}}; background: {{t.accent}}; padding: 1px 6px; border-radius: 6px">step 3 · 95%</span>
 </div>
 <p style="margin: 0; font-size: 12px; color: {{t.muted}}">Live only while this window is open or a script runs.</p>
 <h2 style="margin: 4px 0 0; font-size: 13px; font-weight: 700; color: {{t.muted}}">Run log</h2>
-<div data-ui="run-log" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.7; color: {{t.ink}}; background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 8px; padding: 10px 12px">
+<div data-ui="run-log" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.7; color: {{t.ink}}; background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 10px; padding: 10px 12px">
 <div>20:14:02 start</div>
 <div>20:14:02 1 popup found, clicked · 31 ms</div>
 <div>20:14:03 2 click (1712, 388) · 18 ms</div>

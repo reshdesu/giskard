@@ -1,6 +1,5 @@
-# Proposal board: modernised edge panel (UX review, Dec 9). Writes PanelModern.dc.html.
+# Selected edge panel board (UX review Dec 9, person approved Dec 9). Writes PanelModern.dc.html.
 # Two theme rows (props themeA / themeB) x four states: first run, idle, running, recording.
-# Region tags are data-ui-proposed until the person approves; then rename to data-ui (keeps test_no_extras honest).
 import sys, os, json, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import T, page
@@ -37,18 +36,22 @@ def btn_icon(icon, label, p, extra=""):
 
 def header(p, sub, owl_c, uid, sub_c=None):
     sc = sub_c or f"{{{{{p}.text2}}}}"
-    return (f'<div data-ui-proposed="panel-header" style="display:flex;align-items:center;gap:10px;padding:4px 4px 4px 6px">'
+    tag = ' data-ui="idle-status"' if sub.startswith("Ready") else ""
+    return (f'<div data-ui="panel-header" style="display:flex;align-items:center;gap:10px;padding:4px 4px 4px 6px">'
             + OWL.format(s=28, id=uid, c=owl_c) +
             f'<div style="flex:1;display:flex;flex-direction:column;line-height:1.25"><span style="font-size:15px;font-weight:600">giskard</span>'
-            f'<span style="font-size:12px;color:{sc}">{sub}</span></div>'
+            f'<span{tag} style="font-size:12px;color:{sc}">{sub}</span></div>'
             + btn_icon(I_OPEN, "Open giskard window", p) + '</div>')
 
 def record_btn(p, disabled=False):
+    return f'<div data-ui="actions" style="display:flex;flex-direction:column">{_record(p, disabled)}</div>'
+
+def _record(p, disabled=False):
     if disabled:
-        return (f'<button type="button" data-ui-proposed="record" disabled style="height:40px;border:0;border-radius:6px;background:{{{{{p}.surface2}}}};color:{{{{{p}.textDisabled}}}};'
+        return (f'<button type="button" data-ui="record" disabled style="height:40px;border:0;border-radius:6px;background:{{{{{p}.surface2}}}};color:{{{{{p}.textDisabled}}}};'
                 f'font:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px">'
                 f'<span style="width:10px;height:10px;border-radius:50%;border:2px solid currentColor;box-sizing:border-box"></span>Record</button>')
-    return (f'<button type="button" data-ui-proposed="record" style="height:40px;border:0;border-radius:6px;background:{{{{{p}.accent}}}};color:{{{{{p}.onAccent}}}};'
+    return (f'<button type="button" data-ui="record" style="height:40px;border:0;border-radius:6px;background:{{{{{p}.accent}}}};color:{{{{{p}.onAccent}}}};'
             f'font:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px">'
             f'<span style="width:10px;height:10px;border-radius:50%;background:{{{{{p}.recording}}}};box-shadow:0 0 0 2px {{{{{p}.onAccent}}}}"></span>Record</button>')
 
@@ -71,33 +74,33 @@ def rows(p, hover=0, running=None):
         bg = f"background:{{{{{p}.surface2}}}};" if i == hover else ""
         subc = col if st == "fail" else f"{{{{{p}.text2}}}}"
         run = btn_icon(I_PLAY, f"Run {name}", p, f"border-radius:50%;color:{{{{{p}.accent}}}};" + (f"background:{{{{{p}.accentSoft}}}};" if i == hover else ""))
-        out.append(f'<li data-ui-proposed="script-row" style="display:flex;align-items:center;gap:10px;height:48px;padding:0 6px 0 8px;border-radius:8px;{bg}">'
+        out.append(f'<li data-ui="script-row" style="display:flex;align-items:center;gap:10px;height:48px;padding:0 6px 0 8px;border-radius:8px;{bg}">'
                    f'<span style="width:20px;display:flex;justify-content:center;color:{col}">{icon}</span>'
                    f'<div style="flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3">'
                    f'<span style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{name}</span>'
                    f'<span style="font-size:12px;color:{subc};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{sub}</span></div>{run}</li>')
-    return f'<ul data-ui-proposed="scripts" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px">{"".join(out)}</ul>'
+    return f'<ul data-ui="scripts" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px">{"".join(out)}</ul>'
 
 def footer(p):
-    return (f'<div data-ui-proposed="panel-stop-key" style="display:flex;align-items:center;gap:6px;padding:10px 8px 2px;border-top:1px solid {{{{{p}.border}}}};'
+    return (f'<div data-ui="panel-stop-key" style="display:flex;align-items:center;gap:6px;padding:10px 8px 2px;border-top:1px solid {{{{{p}.border}}}};'
             f'font-size:12px;color:{{{{{p}.text2}}}}"><span style="flex:1">Stop everything</span>{kbd(["Ctrl", "Alt", "End"], p)}</div>')
 
 def shell(p, inner, label, note):
     return (f'<figure style="margin:0;display:flex;flex-direction:column;gap:10px;width:320px">'
             f'<figcaption style="display:flex;flex-direction:column;gap:2px;color:{{{{{p}.text2}}}}"><span style="font-size:14px;font-weight:600;color:{{{{{p}.text}}}}">{label}</span>'
             f'<span style="font-size:12px;line-height:1.4">{note}</span></figcaption>'
-            f'<div data-ui-proposed="edge-panel" class="gk" style="width:320px;box-sizing:border-box;background:{{{{{p}.surface}}}};color:{{{{{p}.text}}}};'
+            f'<div data-ui="edge-panel" class="gk" style="width:320px;box-sizing:border-box;background:{{{{{p}.surface}}}};color:{{{{{p}.text}}}};'
             f'border:1px solid {{{{{p}.edgeBorder}}}};border-left:0;border-radius:0 12px 12px 0;box-shadow:{{{{{p}.shadow}}}};'
             f'padding:12px;display:flex;flex-direction:column;gap:12px">{inner}</div></figure>')
 
 def first_run(p, uid):
-    empty = (f'<div data-ui-proposed="empty-state" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:20px 12px 16px">'
+    empty = (f'<div data-ui="empty-state" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:20px 12px 16px">'
              + OWL.format(s=48, id=uid + "e", c="#468C4E") +
              f'<span style="font-size:15px;font-weight:600;margin-top:4px">No scripts yet</span>'
              f'<span style="font-size:13px;color:{{{{{p}.text2}}}};max-width:240px">Press Record and do the task once. giskard turns it into a script you can run again.</span>'
              f'<button type="button" style="margin-top:4px;border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;color:{{{{{p}.accent}}}};padding:6px 8px;border-radius:6px">Write a script instead</button>'
              f'</div>'
-             f'<div data-ui-proposed="panel-hint" style="display:flex;gap:8px;align-items:flex-start;padding:10px;border-radius:8px;background:{{{{{p}.infoSoft}}}};font-size:12px;color:{{{{{p}.text}}}}">'
+             f'<div data-ui="panel-hint" style="display:flex;gap:8px;align-items:flex-start;padding:10px;border-radius:8px;background:{{{{{p}.infoSoft}}}};font-size:12px;color:{{{{{p}.text}}}}">'
              f'<span style="flex:1">Drag the tab to move this panel to any screen edge.</span>'
              f'<button type="button" style="border:0;background:transparent;font:inherit;font-size:12px;font-weight:600;color:{{{{{p}.text}}}};padding:0 2px">Got it</button></div>')
     return header(p, "Ready", "#468C4E", uid) + record_btn(p) + empty + footer(p)
@@ -105,13 +108,16 @@ def first_run(p, uid):
 def idle(p, uid):
     return header(p, "Ready · 1 watching", "#468C4E", uid) + record_btn(p) + '<div style="display:flex;flex-direction:column;gap:2px">' + section_head(p, 4) + rows(p, hover=1) + '</div>' + footer(p)
 
-def running(p, uid):
-    card = (f'<div data-ui-proposed="run-status" style="border-radius:10px;background:{{{{{p}.accentSoft}}}};padding:12px;display:flex;flex-direction:column;gap:10px">'
+def run_card(p):
+    return (f'<div data-ui="run-status" style="border-radius:10px;background:{{{{{p}.accentSoft}}}};padding:12px;display:flex;flex-direction:column;gap:10px">'
             f'<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">timesheet-sign-in</span>'
             f'<span class="num" style="font-size:12px;color:{{{{{p}.text2}}}}">Step 3 of 7 · Click “Sign in”</span></div>'
             f'<div role="progressbar" aria-valuenow="3" aria-valuemin="0" aria-valuemax="7" aria-label="Progress" style="height:4px;border-radius:2px;background:{{{{{p}.surface}}}}"><div style="width:43%;height:4px;border-radius:2px;background:{{{{{p}.accent}}}}"></div></div>'
-            f'<button type="button" data-ui-proposed="stop" style="height:36px;border:0;border-radius:6px;background:{{{{{p}.surface}}}};color:{{{{{p}.errorText}}}};font:inherit;font-size:14px;font-weight:600;'
+            f'<button type="button" data-ui="stop" style="height:36px;border:0;border-radius:6px;background:{{{{{p}.surface}}}};color:{{{{{p}.errorText}}}};font:inherit;font-size:14px;font-weight:600;'
             f'display:flex;align-items:center;justify-content:center;gap:8px"><span style="width:10px;height:10px;border-radius:2px;background:currentColor"></span>Stop</button></div>')
+
+def running(p, uid):
+    card = run_card(p)
     return (header(p, "Running", "#468C4E", uid, f"{{{{{p}.successText}}}}") + card + record_btn(p, True)
             + '<div style="display:flex;flex-direction:column;gap:2px">' + section_head(p, 4) + rows(p, hover=-1, running=0) + '</div>' + footer(p))
 
@@ -121,26 +127,26 @@ def recording(p, uid):
                  f'<span class="num" style="width:16px;font-size:12px;color:{{{{{p}.text2}}}};text-align:right">{n}</span>'
                  f'<span style="width:36px;height:24px;border-radius:4px;background:{{{{{p}.surface2}}}};border:1px solid {{{{{p}.border}}}};flex:none"></span>'
                  f'<span style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b style="font-weight:600">{v}</b> {o}</span></li>' for n, v, o in steps)
-    card = (f'<div data-ui-proposed="rec-status" style="border-radius:10px;background:{{{{{p}.errorSoft}}}};padding:12px;display:flex;flex-direction:column;gap:10px">'
+    card = (f'<div data-ui="rec-status" style="border-radius:10px;background:{{{{{p}.errorSoft}}}};padding:12px;display:flex;flex-direction:column;gap:10px">'
             f'<div style="display:flex;align-items:center;gap:8px"><span class="ring" style="width:10px;height:10px;border-radius:50%;background:{{{{{p}.recording}}}}"></span>'
             f'<span style="font-size:14px;font-weight:600;flex:1">Recording</span><span class="num mono" style="font-size:12px;color:{{{{{p}.text2}}}}">00:42</span></div>'
             f'<div style="display:flex;gap:8px">'
             f'<button type="button" style="flex:1;height:36px;border:0;border-radius:6px;background:{{{{{p}.surface}}}};color:{{{{{p}.text}}}};font:inherit;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px">{I_PAUSE}Pause</button>'
-            f'<button type="button" data-ui-proposed="stop" style="flex:1.4;height:36px;border:0;border-radius:6px;background:{{{{{p}.recording}}}};color:#FFFFFF;font:inherit;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px">'
+            f'<button type="button" data-ui="stop" style="flex:1.4;height:36px;border:0;border-radius:6px;background:{{{{{p}.recording}}}};color:#FFFFFF;font:inherit;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px">'
             f'<span style="width:10px;height:10px;border-radius:2px;background:currentColor"></span>Stop and save</button></div></div>')
     lst = (f'<div style="display:flex;flex-direction:column;gap:2px"><div style="display:flex;align-items:center;gap:6px;padding:0 2px 0 8px;height:32px">'
            f'<span style="font-size:13px;font-weight:600;flex:1">Captured steps <span class="num" style="font-weight:500;color:{{{{{p}.text2}}}}">4</span></span>'
-           + btn_icon(I_UNDO, "Undo last step", p) + f'</div><ol data-ui-proposed="captured-steps" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px">{li}</ol></div>')
+           + btn_icon(I_UNDO, "Undo last step", p) + f'</div><ol data-ui="captured-steps" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px">{li}</ol></div>')
     return header(p, "Recording · timesheet-sign-in", "#468C4E", uid, f"{{{{{p}.errorText}}}}") + card + lst + footer(p)
 
 STATES = [("First run", "Empty list teaches the one next step; tip shows once.", first_run),
           ("Ready", "Flat rows, one primary action, quiet stop key.", idle),
           ("Running", "Progress and Stop on top; Record waits its turn.", running),
-          ("Recording", "Proposed: the panel is the Recorder. No extra window.", recording)]
+          ("Recording", "The panel is the Recorder: no separate window.", recording)]
 
 def row(p, theme_hole):
     figs = "".join(shell(p, fn(p, f"{p}{i}"), lab, note) for i, (lab, note, fn) in enumerate(STATES))
-    return (f'<section style="display:flex;flex-direction:column;gap:14px"><h2 style="font-size:13px;font-weight:600;color:#4A535E;text-transform:none">Theme: {{{{{theme_hole}}}}}</h2>'
+    return (f'<section data-theme="{{{{{theme_hole}}}}}" style="display:flex;flex-direction:column;gap:14px"><h2 style="font-size:13px;font-weight:600;color:#4A535E;text-transform:none">Theme: {{{{{theme_hole}}}}}</h2>'
             f'<div style="display:flex;gap:24px;align-items:flex-start;padding:20px 24px 28px;border-radius:12px;background:{{{{{p}.bg}}}}">{figs}</div></section>')
 
 CHANGES = [
@@ -151,7 +157,7 @@ CHANGES = [
     ("Status in the header", "Ready, Running or Recording sits under the name, in words and colour. The tab keeps its owl state badges."),
     ("Panic stop always there", "Stop everything and its keys sit at the bottom in every state."),
     ("Sentence-case headings", "“Scripts”, not tracked capitals, as in GNOME 50 and Windows 11."),
-    ("Softer corners", "6 px controls, 12 px panel (was 4 and 8). Needs a token change."),
+    ("Softer corners", "6 px controls, 10 px cards, 12 px panel (tokens.json, 2026-12-09)."),
 ]
 
 def changes():
@@ -160,22 +166,15 @@ def changes():
                  for i, (h, b) in enumerate(CHANGES))
     return f'<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px">{li}</ol>'
 
-BODY = f'''<div class="gk" data-ui-proposed="panel-proposal" style="width:1860px;box-sizing:border-box;padding:48px;background:#F7F5F0;color:#1E252D;display:flex;flex-direction:column;gap:32px">
+BODY = f'''<div class="gk" data-ui="panel-proposal" style="width:1860px;box-sizing:border-box;padding:48px;background:#F7F5F0;color:#1E252D;display:flex;flex-direction:column;gap:32px">
 <header style="display:flex;flex-direction:column;gap:6px;max-width:980px">
-<span style="font-size:12px;font-weight:600;color:#286329">Proposal for review · not built</span>
-<h1 style="font-size:32px;font-weight:600">Edge panel, modernised</h1>
+<span style="font-size:12px;font-weight:600;color:#286329">Selected 2026-12-09 · replaces the first panel (now in Rejected)</span>
+<h1 style="font-size:32px;font-weight:600">Edge panel (selected)</h1>
 <p style="margin:0;font-size:15px;color:#4A535E">Same features, same tab, same owl. Fewer boxes, one clear action, a real empty state, and the panel only as tall as its content. Drawn with design/tokens.json colours; no blur or translucency, so it stays fast on Wayland and Windows.</p>
 </header>
 <div style="display:flex;gap:48px;align-items:flex-start">
-<aside style="width:300px;flex:none;display:flex;flex-direction:column;gap:20px">
-<figure style="margin:0;display:flex;flex-direction:column;gap:8px">
-<figcaption style="font-size:14px;font-weight:600">Before: built panel today (dark, first run)</figcaption>
-<img src="{BEFORE}" alt="Current edge panel: owl header, Ready card, Record and New script buttons, empty Scripts heading, tall empty space, drag hint at the bottom" style="width:254px;height:491px;border-radius:8px;border:1px solid #D5D1C7">
-<span style="font-size:12px;color:#4A535E">Real screenshot, shown at 75%.</span>
-</figure>
-<div style="display:flex;flex-direction:column;gap:12px"><span style="font-size:14px;font-weight:600">What changes</span>{changes()}</div>
-</aside>
-<div style="display:flex;flex-direction:column;gap:32px">{row("a", "themeA")}{row("b", "themeB")}</div>
+<aside style="width:300px;flex:none;display:flex;flex-direction:column;gap:12px"><span style="font-size:14px;font-weight:600">Rules</span>{changes()}</aside>
+<div style="display:flex;flex-direction:column;gap:32px">{row("a", "theme")}{row("b", "themeB")}</div>
 </div>
 </div>'''
 
@@ -198,15 +197,16 @@ def theme_js():
 
 LOGIC = f"""renderVals() {{
 const TH = {theme_js()};
-const A = this.props.themeA ?? 'dark', B = this.props.themeB ?? 'light';
-return {{ a: TH[A], b: TH[B], themeA: A, themeB: B }};
+const A = this.props.theme ?? 'dark', B = this.props.themeB ?? 'light';
+return {{ a: TH[A], b: TH[B], theme: A, themeB: B }};
 }}"""
 
 opts = list(TH.keys())
-PROPS = json.dumps({"themeA": {"editor": "enum", "options": opts, "default": "dark"},
+PROPS = json.dumps({"theme": {"editor": "enum", "options": opts, "default": "dark"},
                     "themeB": {"editor": "enum", "options": opts, "default": "light"},
                     "$preview": {"width": 1860, "height": 1620}})
 
-out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "PanelModern.dc.html")
-open(out, "w").write(page("Edge panel, modernised (proposal)", BODY, CSS, PROPS, LOGIC))
-print("wrote", out)
+if __name__ == "__main__":
+  out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "PanelModern.dc.html")
+  open(out, "w").write(page("Edge panel (selected)", BODY, CSS, PROPS, LOGIC))
+  print("wrote", out)
