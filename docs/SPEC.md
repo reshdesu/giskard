@@ -298,7 +298,7 @@ done, and how Windows is tested:
 Instead of a floating window, giskard lives in a panel that hides at a screen edge. Hidden,
 only a small arrow tab shows. Resting the pointer on the tab for 150 ms, or clicking it, slides
 the panel out in 200 ms with an ease-out; it slides back 350 ms after the pointer leaves. An
-invisible strip a few pixels wider than the tab (24 x 62 px around it, on the edge) counts as the
+invisible strip a few pixels wider than the tab (28 x 74 px around it, on the edge) counts as the
 tab, so it is easy to hit. The rest of the edge does nothing: sidebars, scrollbars and window
 resizing live there too (changed 2026-12-08 from a whole-edge trigger, after accidental opens). The tab rides on the panel's free side, so it can
 always be grabbed. Dragging it moves the panel to any outer edge (left, right, top, bottom) of
@@ -306,7 +306,7 @@ any monitor; it snaps to the nearest real edge (never the seam between two monit
 remembers the spot. Left is the default. Sizes and contents come from the mockups (EdgePanel
 board): 320 x 600 px on a side edge, 560 x 320 px at the top or bottom.
 
-The tab (16 x 46 px, signed off 2026-12-07; drawn once in `design/mockups/edgetab_spec.py`)
+The tab (20 x 58 px with a 15 px owl, chosen 2026-12-09: the 16 x 46 design shown 1.25x; drawn once in `design/mockups/edgetab_spec.py`)
 has two fixed slots: the chevron sits in the lower slot in every state, so it never moves, and
 the upper slot shows the owl or a status symbol (see "Owl states" below). Live states also
 run a light around the tab's 1 px outline (`border-strong`), 2 s per lap: green while running,
@@ -551,7 +551,7 @@ Rule: measure, don't assume. `giskard bench` reproduces these.
 ## Mockups at real size
 
 Every board is drawn at 1 CSS px = 1 logical px of the app at 100% display scaling, so a
-16 x 46 tab on a board is 16 x 46 on screen (twice that in device pixels at 200%). Zoomed views
+20 x 58 tab on a board is 20 x 58 on screen (twice that in device pixels at 200%). Zoomed views
 say so ("zoomed 3x") and sit next to a real-size copy. Desktop scenes (EdgePanel) are a
 1280 x 800 desktop, smaller than most real screens, so the panel and tab look bigger next to it
 than they will on a 1920 x 1080 or larger screen. To judge size, view a board at 100% canvas zoom.

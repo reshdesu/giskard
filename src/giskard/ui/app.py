@@ -137,7 +137,8 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
         def paintEvent(self, _):
             p = QPainter(self)
             p.setRenderHint(QPainter.Antialiasing)
-            r, rad = QRectF(0.5, 0.5, drawing.W - 1, drawing.H - 1), 4.0
+            p.scale(drawing.SCALE, drawing.SCALE)       # drawn in 16 x 46 units, shown at 20 x 58
+            r, rad = QRectF(0.5, 0.5, drawing.BASE_W - 1, drawing.BASE_H - 1), 4.0
             path = QPainterPath()   # square on the screen side, 4 px radius on the free side
             if edge == "left":
                 path.moveTo(r.left(), r.top()); path.lineTo(r.right() - rad, r.top())
@@ -206,7 +207,7 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
             ui.toggle()
 
     class Strip(QWidget):
-        """An invisible strip a little wider than the tab (24 x 62 px, on the edge): it counts as the
+        """An invisible strip a little wider than the tab (28 x 74 px, on the edge): it counts as the
         tab, so it's easy to hit. Resting on it (or the tab) for 150 ms opens the panel."""
         def __init__(self):
             flags = Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
@@ -217,7 +218,7 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
             self.setObjectName("_edge-strip")   # invisible: SPEC "Edge panel"
             geo = edge_screen().geometry()
             y = geo.top() + 110 + (600 - drawing.H) // 2 - 8
-            self.setGeometry(geo.left() if edge == "left" else geo.right() - 23, y, 24, drawing.H + 16)
+            self.setGeometry(geo.left() if edge == "left" else geo.right() - drawing.W - 7, y, drawing.W + 8, drawing.H + 16)
 
         def paintEvent(self, _):
             p = QPainter(self)

@@ -7,7 +7,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-W, H = 16, 46
+BASE_W, BASE_H = 16, 46       # the tab is drawn in these units (paths, slots, 12 px owl)...
+SCALE = 1.25                   # ...and shown 1.25x: 20 x 58 px, 15 px owl (person chose it 2026-12-09)
+W, H = round(BASE_W * SCALE), round(BASE_H * SCALE)
 ARROWS = {"right": "M2.5 1.5 L6 5 L2.5 8.5", "left": "M5.5 1.5 L2 5 L5.5 8.5"}
 TICK = "M1.5 5.5 L3.6 7.6 L8.5 2.4"
 OWL_BODY = ("M20.5 14 L40 27.5 C48 22.5 56 21 64 21 C72 21 80 22.5 88 27.5 L107 14 V106.5 "
