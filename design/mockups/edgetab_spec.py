@@ -61,7 +61,7 @@ def tab(c: dict, state: str, edge: str = "left", seam_line: bool = False) -> str
     pos = "position:absolute;top:7px;left:50%;translate:-50% 0;" if vertical else "position:absolute;left:7px;top:50%;translate:0 -50%;"
     if state == "error":   # Needs a look: the normal owl in the warning colour, with a tilted "!" by its right ear
         # same scale as the plain owl (10 px per 106 units) and the owl body in the same spot
-        epos = "position:absolute;top:6.25px;left:2.72px;" if vertical else "position:absolute;left:6.25px;top:50%;translate:0 -50%;"
+        epos = "position:absolute;top:6.25px;left:1.72px;" if vertical else "position:absolute;left:6.25px;top:50%;translate:0 -50%;"
         sym = (f'<svg data-ui="edge-tab-status" width="11.89" height="10.75" viewBox="14 2 126 114" aria-hidden="true" style="{epos}flex:none">'
                f'<mask id="gk-owl-e" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="128"><path d="{OWL_BODY}" fill="white" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>{OWL_CUTS}</mask>'
                f'<rect x="0" y="0" width="140" height="128" fill="{c["warningText"]}" mask="url(#gk-owl-e)"/>'

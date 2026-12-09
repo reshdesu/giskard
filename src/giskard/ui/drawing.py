@@ -78,8 +78,9 @@ def tab_parts(state: str, c: dict, edge: str = "left", hover: bool = False, open
                 'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>')
     if state == "error":    # amber owl with a tilted "!" by its right ear
         w = c["warning_text"]
-        # same scale as the plain owl (10 px per 106 units): 11.89 x 10.75 px, owl top still at y=7
-        sym = _doc(3 - 3 * 10 / 106, 7 - 8 * 10 / 106, 126 * 10 / 106, 114 * 10 / 106, "14 2 126 114", _owl_body(w, "e", 140) +
+        # same scale as the plain owl (10 px per 106 units): 11.89 x 10.75 px, owl top still at y=7;
+        # 1 px left of the plain owl so the "!" keeps clear of the outline (comment, 2026-12-08)
+        sym = _doc(2 - 3 * 10 / 106, 7 - 8 * 10 / 106, 126 * 10 / 106, 114 * 10 / 106, "14 2 126 114", _owl_body(w, "e", 140) +
                    f'<g transform="rotate(15 125.5 30)"><rect x="119" y="4" width="13" height="36" rx="6.5" '
                    f'fill="{w}"/><circle cx="125.5" cy="53" r="7" fill="{w}"/></g>')
     elif state == "recording":
