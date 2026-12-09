@@ -48,9 +48,9 @@ def tab_html(states, edge):
     return "".join(f'<sc-if value="{{{{tab_{st.replace('-', '_')}}}}}" hint-placeholder-val="{{{{ false }}}}"><div data-ui="edge-tab-state-{st}" style="display:contents">{ES.tab(TPL, st, edge)}</div></sc-if>'
                    for st in states)
 
-DESK = '''position:relative;width:1280px;height:800px;overflow:hidden;background:radial-gradient(1200px 700px at 70% 20%, #2B3A5C 0%, #141B2E 55%, #0B0F19 100%)'''
+DESK = '''position:relative;width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1800px 950px at 70% 20%, #2B3A5C 0%, #141B2E 55%, #0B0F19 100%)'''
 TOPBAR = '''<div style="position:absolute;left:0;top:0;right:0;height:28px;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;z-index:1">Sat 6 Dec 21:05</div>'''
-APP = '''<div aria-hidden="true" style="position:absolute;left:360px;top:84px;width:860px;height:580px;border-radius:12px;background:#FAFAFB;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 24px 56px rgba(0,0,0,.5);overflow:hidden;font-family:Inter,'Adwaita Sans',system-ui,sans-serif;color:#1E1E22;display:flex;flex-direction:column">
+APP = '''<div aria-hidden="true" style="position:absolute;left:620px;top:200px;width:860px;height:580px;border-radius:12px;background:#FAFAFB;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 24px 56px rgba(0,0,0,.5);overflow:hidden;font-family:Inter,'Adwaita Sans',system-ui,sans-serif;color:#1E1E22;display:flex;flex-direction:column">
 <div style="height:46px;flex:none;background:#EBEBED;border-bottom:1px solid #DADADF;display:flex;align-items:center;padding:0 8px;gap:6px">
 <span style="width:34px;height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3D3D45" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></span>
 <span style="flex:1;text-align:center;font-size:14px;font-weight:700">Timesheets</span>
@@ -75,10 +75,10 @@ def edge_block(edge):
     open_dir = {"left": "left", "right": "right", "bottom": "down"}[edge]
     if vertical:
         side = "left:0" if edge == "left" else "right:0"
-        wrap = f"position:absolute;{side};top:110px;height:600px;display:flex;align-items:center;flex-direction:{'row' if edge == 'left' else 'row-reverse'};z-index:2"
-        pstyle = f"width:320px;max-height:600px;box-sizing:border-box;padding:12px;display:flex;flex-direction:column;gap:12px;background:{{{{t.surface}}}};color:{{{{t.text}}}};border:1px solid {{{{t.edgeBorder}}}};{'border-left:none;border-radius:0 12px 12px 0' if edge == 'left' else 'border-right:none;border-radius:12px 0 0 12px'};box-shadow:{{{{t.shadow}}}}"
+        wrap = f"position:absolute;{side};top:160px;height:760px;display:flex;align-items:center;flex-direction:{'row' if edge == 'left' else 'row-reverse'};z-index:2"
+        pstyle = f"width:320px;max-height:760px;box-sizing:border-box;padding:12px;display:flex;flex-direction:column;gap:12px;background:{{{{t.surface}}}};color:{{{{t.text}}}};border:1px solid {{{{t.edgeBorder}}}};{'border-left:none;border-radius:0 12px 12px 0' if edge == 'left' else 'border-right:none;border-radius:12px 0 0 12px'};box-shadow:{{{{t.shadow}}}}"
     else:
-        wrap = "position:absolute;bottom:0;left:320px;width:640px;display:flex;flex-direction:column-reverse;align-items:center;z-index:2"
+        wrap = "position:absolute;bottom:0;left:640px;width:640px;display:flex;flex-direction:column-reverse;align-items:center;z-index:2"
         pstyle = "width:640px;box-sizing:border-box;padding:12px;display:flex;flex-direction:column;gap:12px;background:{{t.surface}};color:{{t.text}};border:1px solid {{t.edgeBorder}};border-bottom:none;border-radius:12px 12px 0 0;box-shadow:{{t.shadow}}"
     return f'''<sc-if value="{{{{is_{edge}}}}}" hint-placeholder-val="{{{{ {'true' if edge == 'left' else 'false'} }}}}">
 <div style="{wrap}">
@@ -92,7 +92,7 @@ DRAG = '''<sc-if value="{{isDragging}}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;right:0;top:40px;bottom:40px;width:6px;border-radius:4px 0 0 4px;background:{{t.indicator}};opacity:.35"></div>
 <div style="position:absolute;bottom:0;left:40px;right:40px;height:6px;border-radius:4px 4px 0 0;background:{{t.indicator}};opacity:.35"></div>
 <div style="position:absolute;top:0;left:40px;right:40px;height:6px;border-radius:0 0 4px 4px;background:{{t.indicator}};opacity:.35"></div>
-<div style="position:absolute;left:150px;top:330px;display:flex;align-items:center;gap:12px">
+<div style="position:absolute;left:150px;top:520px;display:flex;align-items:center;gap:12px">
 <div style="width:16px;height:46px;border-radius:4px;background:{{t.surface2}};border:1px solid {{t.borderStrong}};box-shadow:0 6px 18px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center"><svg width="8" height="10" viewBox="0 0 8 10"><path d="M2.5 1.5 L6 5 L2.5 8.5" fill="none" stroke="{{t.text2}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <span class="gk" style="font-size:13px;color:#fff;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:8px">Release to snap to the left edge</span></div>
 </div></sc-if>'''
@@ -110,7 +110,7 @@ props = json.dumps({
     "state": {"editor": "enum", "options": ["hidden", "running", "done", "recording", "error", "open", "open-running", "dragging"], "default": "open-running"},
     "edge": {"editor": "enum", "options": ["left", "right", "bottom"], "default": "left"},
     "theme": {"editor": "enum", "options": ["light", "dark", "light-hc", "dark-hc"], "default": "dark"},
-    "$preview": {"width": 1280, "height": 800}})
+    "$preview": {"width": 1920, "height": 1080}})
 
 logic = f'''renderVals() {{
 const TH = {PM.theme_js()};
