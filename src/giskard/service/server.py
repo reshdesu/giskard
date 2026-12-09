@@ -18,6 +18,28 @@ from .presence import Presence, TrackedBackend, default_idle_source
 from .transport import authkey, endpoint
 
 
+def _pid_alive(pid: int) -> bool:
+    """Is that process still running? (On Windows os.kill(pid, 0) would send Ctrl+C, so ask the
+    kernel for the process's exit code instead.)"""
+    if sys.platform == "win32":
+        import ctypes
+        k = ctypes.windll.kernel32
+        h = k.OpenProcess(0x1000, False, pid)          # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return False
+        code = ctypes.c_ulong()
+        ok = k.GetExitCodeProcess(h, ctypes.byref(code))
+        k.CloseHandle(h)
+        return bool(ok) and code.value == 259          # STILL_ACTIVE
+    try:
+        os.kill(pid, 0)
+    except PermissionError:
+        return True
+    except (OSError, ValueError):
+        return False
+    return True
+
+
 class Service:
     """One per user. ``backend`` names the screen backend screen jobs use (``auto`` = portal on
     Linux, Windows backend on Windows); it is opened lazily on the first screen job and kept, so
@@ -205,11 +227,8 @@ class Service:
 
     def _recording_alive(self) -> dict | None:
         r = self.recording
-        if r and r.get("pid"):                     # a recorder that crashed never said stop
-            try:
-                os.kill(int(r["pid"]), 0)
-            except (OSError, ValueError):
-                self.recording = r = None
+        if r and r.get("pid") and not _pid_alive(int(r["pid"])):   # a recorder that crashed never said stop
+            self.recording = r = None
         return r
 
     @staticmethod
