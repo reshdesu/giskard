@@ -38,8 +38,12 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
   rows with a Rejected row. Every window board has all four themes (Theme tweak, `data-theme`).
   No-extras check (`tests/test_no_extras.py`) removed an unmocked tab tooltip and tray menu, and
   found 3 tab states with no mockup: Paused, Needs your OK, Offline, now on the EdgeTab board for review.
+- **Edge panel built 2026-12-08** (`src/giskard/ui/panel.py`): slide in/out, run status + Stop, Record,
+  New script, scripts with Run. Left to do: drag the tab to any outer edge (top/bottom need the wide
+  layout), remember the spot; bundle Inter + JetBrains Mono (asked the person to OK the download).
+  Until the main window exists the open-window button opens the scripts folder.
 - **Next step (order approved 2026-12-08):** 1) high contrast: done, waiting on review; 2) edge panel
-  and Recorder window from the boards; 3) replay test on odin with the person watching; 4) "agent is
+  (drag/snap left) and Recorder window from the boards; 3) replay test on odin with the person watching; 4) "agent is
   driving" mockup, then a live MCP test. Then the signed Windows installer, then screenshot-to-PowerPoint.
 - **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with
   `python3 design/build_theme.py`, then the `gen_*.py` scripts, and publish the boards to the
