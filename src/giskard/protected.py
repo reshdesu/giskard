@@ -7,8 +7,10 @@ default, in every build and in CI. The list is ``protected.txt`` in giskard's co
 name per line (matched, case ignored, against running process names and command lines); it is
 created with the defaults below the first time it is read.
 
-Dev override, for the local dev setup only: ``GISKARD_DEV_ALLOW_PROTECTED=1`` in the environment.
-Nothing in the repo, CI or the installers sets it.
+Dev override, for the local dev setup only: a line ``GISKARD_DEV_ALLOW_PROTECTED=1`` in
+``.env.local`` at the root of a git checkout of giskard (gitignored, never committed). It is read
+only when giskard runs from that checkout, so installed and packaged builds can't be overridden,
+and an environment variable alone does nothing.
 
 How it stays invisible to anti-cheat: giskard only reads the list of running process names, as
 any task manager does. It never opens, reads or injects into another process, installs no driver,
@@ -61,6 +63,19 @@ def names(path: Path | None = None) -> list[str]:
     return [n for n in out if n and not n.startswith("#")]
 
 
+def dev_override(root: Path | None = None) -> bool:
+    """True only in a source checkout whose untracked .env.local sets the override."""
+    root = root or Path(__file__).resolve().parents[2]
+    if not ((root / ".git").exists() and (root / "pyproject.toml").exists()):
+        return False                       # installed or packaged: no override, ever
+    env = root / ".env.local"
+    try:
+        lines = env.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return False
+    return any(ln.strip().replace(" ", "") == f"{OVERRIDE}=1" for ln in lines)
+
+
 def processes() -> list[str]:
     """Lower-case 'name cmdline' of every running process this user can see."""
     if sys.platform == "win32":
@@ -97,7 +112,7 @@ class Guard:
         return self._hit
 
     def check(self) -> None:
-        if os.environ.get(OVERRIDE) == "1":
+        if dev_override():
             return
         hit = self.running()
         if hit:

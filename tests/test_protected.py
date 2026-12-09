@@ -4,7 +4,11 @@ import pytest
 from giskard.actions import Bot
 from giskard.backends.fake import FakeBackend
 from giskard.geometry import Point
-from giskard.protected import DEFAULTS, OVERRIDE, Guard, ProtectedAppRunning, names
+import subprocess
+from pathlib import Path
+
+import giskard.protected as P
+from giskard.protected import DEFAULTS, OVERRIDE, Guard, ProtectedAppRunning, dev_override, names
 
 
 def guard(tmp_path, procs):
@@ -19,7 +23,7 @@ def test_defaults_written_once(tmp_path):
 
 
 def test_blocks_input_while_game_runs(tmp_path, monkeypatch):
-    monkeypatch.delenv(OVERRIDE, raising=False)
+    monkeypatch.setattr(P, "dev_override", lambda: False)
     bot = Bot(FakeBackend(), guard=guard(tmp_path, ["bash", "java -jar /opt/Wakfu/wakfu.jar"]), debug_dir=None)
     for act in (lambda: bot.click(Point(5, 5)), lambda: bot.type("x"), lambda: bot.press("enter"),
                 lambda: bot.move(Point(1, 1)), lambda: bot.scroll(1)):
@@ -29,10 +33,31 @@ def test_blocks_input_while_game_runs(tmp_path, monkeypatch):
 
 
 def test_allows_input_otherwise_and_with_dev_override(tmp_path, monkeypatch):
-    monkeypatch.delenv(OVERRIDE, raising=False)
+    monkeypatch.setattr(P, "dev_override", lambda: False)
     Bot(FakeBackend(), guard=guard(tmp_path, ["bash", "firefox"]), debug_dir=None).click(Point(5, 5))
-    monkeypatch.setenv(OVERRIDE, "1")
+    monkeypatch.setenv(OVERRIDE, "1")            # an env var alone does nothing
+    with pytest.raises(ProtectedAppRunning):
+        Bot(FakeBackend(), guard=guard(tmp_path, ["wakfu"]), debug_dir=None).click(Point(5, 5))
+    monkeypatch.setattr(P, "dev_override", lambda: True)
     Bot(FakeBackend(), guard=guard(tmp_path, ["wakfu"]), debug_dir=None).click(Point(5, 5))
+
+
+def test_override_only_in_a_source_checkout(tmp_path):
+    (tmp_path / ".env.local").write_text(f"{OVERRIDE}=1\n")
+    assert not dev_override(tmp_path)            # not a checkout: an installed build
+    (tmp_path / ".git").mkdir(); (tmp_path / "pyproject.toml").write_text("")
+    assert dev_override(tmp_path)
+    (tmp_path / ".env.local").write_text(f"{OVERRIDE}=0\n")
+    assert not dev_override(tmp_path)
+
+
+def test_env_local_is_ignored_and_never_tracked():
+    root = Path(__file__).resolve().parents[1]
+    if not (root / ".git").exists():
+        pytest.skip("not a git checkout")
+    tracked = subprocess.run(["git", "ls-files", ".env.local"], cwd=root, capture_output=True, text=True).stdout
+    assert not tracked.strip()
+    assert subprocess.run(["git", "check-ignore", "-q", ".env.local"], cwd=root).returncode == 0
 
 
 def test_on_by_default_for_real_backends():

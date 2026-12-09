@@ -7,3 +7,5 @@ dist/
 build/
 /debug/
 /recordings/
+# local dev only: the protected-apps override (src/giskard/protected.py); never commit
+.env.local

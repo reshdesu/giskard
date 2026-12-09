@@ -600,6 +600,8 @@ Steam game (`steamapps/common` in a process's path, Proton included), and anti-c
 (EasyAntiCheat, BattlEye, Vanguard, FACEIT, ACE, nProtect, XIGNCODE); users add more. Detection
 only reads the running process list, like a task manager: no opening, reading or injecting into
 other processes, no drivers, so there is nothing for anti-cheat to flag. On by default in every
-build and in CI; the only override is `GISKARD_DEV_ALLOW_PROTECTED=1` in a local dev shell, which
-nothing in the repo sets (`tests/test_protected.py`). A job that hits the guard fails with a plain
+build and in CI; the only override is a line `GISKARD_DEV_ALLOW_PROTECTED=1` in `.env.local` at the root of a
+git checkout (gitignored). It is read only when giskard runs from that checkout, so installed and
+packaged builds can never be overridden, and an environment variable alone does nothing
+(`tests/test_protected.py` also fails if `.env.local` is ever tracked). A job that hits the guard fails with a plain
 message; an on-screen "paused for a game" state needs a mockup first.
