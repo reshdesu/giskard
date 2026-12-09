@@ -151,6 +151,12 @@ def cmd_record(args) -> int:
     out_dir = out.parent if out.suffix in (".yaml", ".yml") else out
     path = out if out.suffix in (".yaml", ".yml") else out / "flow.yaml"
     from .actions import Bot
+    from .protected import Guard, ProtectedAppRunning
+    try:
+        Guard().check()          # no recording (screenshots) while a game runs
+    except ProtectedAppRunning as e:
+        print(e, file=sys.stderr)
+        return 2
     opts = {"track_cursor": True} if sys.platform.startswith("linux") and args.backend in ("auto", "portal", "portal+uinput") else {}
     with Bot.connect(args.backend, backend_options=opts, debug_dir=args.debug_dir) as bot:
         if sys.platform == "win32":

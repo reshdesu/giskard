@@ -591,3 +591,15 @@ installer.
 | 0.5 | Point-and-label editor; MCP server |
 | 0.6 | Local vision-model fallback; offline model import; signed Windows installer |
 | later | Playwright add-on |
+
+## Protected apps (games) (decided 2026-12-09)
+giskard takes no screenshots and sends no clicks, keys or moves while a protected app runs
+(`src/giskard/protected.py`, enforced in `Bot` before every grab and input, and before recording).
+The list is `protected.txt` in giskard's config folder: the person's games (Wakfu, Dofus), any
+Steam game (`steamapps/common` in a process's path, Proton included), and anti-cheat services
+(EasyAntiCheat, BattlEye, Vanguard, FACEIT, ACE, nProtect, XIGNCODE); users add more. Detection
+only reads the running process list, like a task manager: no opening, reading or injecting into
+other processes, no drivers, so there is nothing for anti-cheat to flag. On by default in every
+build and in CI; the only override is `GISKARD_DEV_ALLOW_PROTECTED=1` in a local dev shell, which
+nothing in the repo sets (`tests/test_protected.py`). A job that hits the guard fails with a plain
+message; an on-screen "paused for a game" state needs a mockup first.

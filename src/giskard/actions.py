@@ -28,8 +28,13 @@ class Bot:
 
     def __init__(self, backend: Backend, *, threshold: float | None = None, poll: float = 0.25,
                  click_delay: float = 0.05, debug_dir: str | Path | None = "debug",
-                 scales: tuple[float, ...] = (1.0,), sleep=time.sleep, clock=time.monotonic):
+                 scales: tuple[float, ...] = (1.0,), sleep=time.sleep, clock=time.monotonic,
+                 guard=None):
         self.backend = backend
+        if guard is None and type(backend).__name__ != "FakeBackend":   # real input: protected apps
+            from .protected import Guard
+            guard = Guard()
+        self.guard = guard
         self.threshold = threshold
         self.poll = poll
         self.click_delay = click_delay
@@ -54,6 +59,7 @@ class Bot:
 
     # -- looking -----------------------------------------------------------------------
     def screenshot(self, region=None, path: str | Path | None = None) -> Frame:
+        self._safe()
         f = self.backend.grab(Rect.parse(region))
         if path:
             f.save(path)
@@ -73,12 +79,14 @@ class Bot:
         if isinstance(target, (Point, tuple)) and not isinstance(target, np.ndarray):
             p = target if isinstance(target, Point) else Point(*target)
             return Match(Rect(p.x, p.y, 1, 1), 1.0, p)
+        self._safe()
         frame = frame or self.backend.grab()
         return find(frame, self._template(target), threshold or self.threshold,
                     Rect.parse(region), self.scales, color)
 
     def find_all(self, target: Target, *, region=None, threshold: float | None = None,
                  color: bool = False) -> list[Match]:
+        self._safe()
         return find_all(self.backend.grab(), self._template(target), threshold or self.threshold,
                         Rect.parse(region), self.scales, color)
 
@@ -91,6 +99,7 @@ class Bot:
         deadline = self._clock() + timeout
         frame = None
         while True:
+            self._safe()
             frame = self.backend.grab()
             m = self.find(target, region=region, threshold=threshold, color=color, frame=frame)
             if m:
@@ -107,6 +116,7 @@ class Bot:
             self._sleep(self.poll)
 
     def pixel(self, x: float, y: float) -> tuple[int, int, int]:
+        self._safe()
         return self.backend.grab().pixel(Point(x, y))
 
     def color_is(self, x: float, y: float, color, tolerance: int = 10) -> bool:
@@ -114,10 +124,12 @@ class Bot:
 
     def read_text(self, region=None, lang: str = "eng") -> str:
         from .ocr import read_text
+        self._safe()
         return read_text(self.backend.grab(Rect.parse(region)), lang=lang)
 
     def find_text(self, text: str, *, region=None, lang: str = "eng"):
         from .ocr import find_text
+        self._safe()
         return find_text(self.backend.grab(), text, region=Rect.parse(region), lang=lang)
 
     # -- acting ------------------------------------------------------------------------
@@ -126,6 +138,7 @@ class Bot:
         if m is None:
             raise self._not_found(target, None, kw.get("region"), kw.get("color", False))
         p = clamp_to_desktop(self.backend.monitors(), m.click + tuple(offset))
+        self._safe()
         self.backend.move(p)
         return p
 
@@ -152,6 +165,7 @@ class Bot:
             p = self.move(target, offset=offset, timeout=timeout, **kw)
         self._sleep(self.click_delay)
         for _ in range(clicks):
+            self._safe()
             self.backend.button(button, True)
             self.backend.button(button, False)
         return p
@@ -179,6 +193,7 @@ class Bot:
         if mb is None:
             raise self._not_found(end, None, kw.get("region"), False)
         b = mb.click
+        self._safe()
         self.backend.button(button, True)
         for i in range(1, steps + 1):
             t = i / steps
@@ -189,20 +204,28 @@ class Bot:
     def scroll(self, dy: int = 1, dx: int = 0, at: Target | None = None) -> None:
         if at is not None:
             self.move(at)
+        self._safe()
         self.backend.scroll(dx, dy)
 
     def type(self, text: str, interval: float = 0.0) -> None:
+        self._safe()
         self.backend.type_text(text, interval)
 
     def press(self, combo: str, hold: float = 0.0) -> None:
         """Press a combo like 'ctrl+s', 'alt+f4', 'enter'."""
         names = K.parse_combo(combo)
+        self._safe()
         for n in names:
             self.backend.key(n, True)
         if hold:
             self._sleep(hold)
         for n in reversed(names):
             self.backend.key(n, False)
+
+    def _safe(self) -> None:
+        """Before any click, key or move: refuse while a protected app (a game) is running."""
+        if self.guard is not None:
+            self.guard.check()
 
     def sleep(self, seconds: float) -> None:
         self._sleep(seconds)

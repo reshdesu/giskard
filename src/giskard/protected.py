@@ -1,0 +1,106 @@
+"""Protected apps: giskard never captures the screen, clicks or types while one of them is running
+(decided 2026-12-09).
+
+Games forbid automated input (Wakfu's rules ban bots), so one slip, such as a script started by
+accident or an agent aiming at the wrong window, could cost an account. The guard is on by
+default, in every build and in CI. The list is ``protected.txt`` in giskard's config folder, one
+name per line (matched, case ignored, against running process names and command lines); it is
+created with the defaults below the first time it is read.
+
+Dev override, for the local dev setup only: ``GISKARD_DEV_ALLOW_PROTECTED=1`` in the environment.
+Nothing in the repo, CI or the installers sets it.
+
+How it stays invisible to anti-cheat: giskard only reads the list of running process names, as
+any task manager does. It never opens, reads or injects into another process, installs no driver,
+and while a protected app runs it sends no input and takes no screenshots at all.
+
+Checked by process, not by focused window: GNOME Wayland does not tell apps which window has
+focus, and "while the game runs at all" is the safer rule anyway. Works offline on both OSes.
+"""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+DEFAULTS = (
+    # games the person plays
+    "wakfu", "dofus",
+    # any Steam game (Linux and Windows paths; Proton games too)
+    "steamapps/common", "steamapps\\common",
+    # anti-cheat services: if one runs, a protected game is running
+    "easyanticheat", "beservice", "battleye", "vgc.exe", "vgtray", "faceit", "ace-base", "nprotect", "xigncode",
+)
+OVERRIDE = "GISKARD_DEV_ALLOW_PROTECTED"
+CACHE_S = 2.0
+
+
+class ProtectedAppRunning(RuntimeError):
+    pass
+
+
+def list_path() -> Path:
+    from .mcp import config_dir
+    return config_dir() / "protected.txt"
+
+
+def names(path: Path | None = None) -> list[str]:
+    path = path or list_path()
+    if not path.exists():
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("# giskard pauses (no screenshots, clicks or keys) while one of these is running.\n"
+                            "# One name per line, matched against process names and command lines (case ignored).\n"
+                            + "".join(f"{n}\n" for n in DEFAULTS), encoding="utf-8")
+        except OSError:
+            return list(DEFAULTS)
+    out = [ln.strip().lower() for ln in path.read_text(encoding="utf-8").splitlines()]
+    return [n for n in out if n and not n.startswith("#")]
+
+
+def processes() -> list[str]:
+    """Lower-case 'name cmdline' of every running process this user can see."""
+    if sys.platform == "win32":
+        r = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True, text=True,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        return [ln.split('","')[0].strip('"').lower() for ln in r.stdout.splitlines() if ln]
+    out = []
+    for d in Path("/proc").iterdir():
+        if not d.name.isdigit():
+            continue
+        try:
+            comm = (d / "comm").read_text().strip()
+            cmd = (d / "cmdline").read_bytes().replace(b"\0", b" ").decode(errors="replace")
+        except OSError:
+            continue
+        out.append(f"{comm} {cmd}".lower())
+    return out
+
+
+class Guard:
+    """Call ``check()`` before any input. Raises ProtectedAppRunning while a protected app runs."""
+
+    def __init__(self, path: Path | None = None, list_processes=processes, clock=time.monotonic):
+        self.path, self._list, self._clock = path, list_processes, clock
+        self._at, self._hit = -CACHE_S, None
+
+    def running(self) -> str | None:
+        now = self._clock()
+        if now - self._at >= CACHE_S:
+            watch = names(self.path)
+            procs = self._list()
+            self._hit = next((n for n in watch for p in procs if n in p), None)
+            self._at = now
+        return self._hit
+
+    def check(self) -> None:
+        if os.environ.get(OVERRIDE) == "1":
+            return
+        hit = self.running()
+        if hit:
+            raise ProtectedAppRunning(
+                f"giskard is paused while {hit} is running (protected app, so a script can't "
+                f"act on a game by accident). Close it, or edit {self.path or list_path()}.")
