@@ -121,28 +121,29 @@ def running(p, uid):
     return (header(p, "Running", "#468C4E", uid, f"{{{{{p}.successText}}}}") + card + record_btn(p, True)
             + '<div style="display:flex;flex-direction:column;gap:2px">' + section_head(p, 4) + rows(p, hover=-1, running=0) + '</div>' + footer(p))
 
-def recording(p, uid):
+def recording(p, uid, paused=False):
     steps = [("1", "Click", "“Timesheets” in the dock"), ("2", "Click", "the Password field"), ("3", "Type", "•••••••• (hidden)"), ("4", "Click", "“Connect”")]
     li = "".join(f'<li style="display:flex;align-items:center;gap:10px;height:40px;padding:0 8px;border-radius:6px;{"background:{{%s.surface2}};" % p if n == "4" else ""}">'
                  f'<span class="num" style="width:16px;font-size:12px;color:{{{{{p}.text2}}}};text-align:right">{n}</span>'
                  f'<span style="width:36px;height:24px;border-radius:4px;background:{{{{{p}.surface2}}}};border:1px solid {{{{{p}.border}}}};flex:none"></span>'
                  f'<span style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b style="font-weight:600">{v}</b> {o}</span></li>' for n, v, o in steps)
     card = (f'<div data-ui="rec-status" style="border-radius:10px;background:{{{{{p}.errorSoft}}}};padding:12px;display:flex;flex-direction:column;gap:10px">'
-            f'<div style="display:flex;align-items:center;gap:8px"><span class="ring" style="width:10px;height:10px;border-radius:50%;background:{{{{{p}.recording}}}}"></span>'
-            f'<span style="font-size:14px;font-weight:600;flex:1">Recording</span><span class="num mono" style="font-size:12px;color:{{{{{p}.text2}}}}">00:42</span></div>'
+            f'<div style="display:flex;align-items:center;gap:8px"><span class="{"" if paused else "ring"}" style="width:10px;height:10px;border-radius:50%;background:{{{{{p}.recording}}}}"></span>'
+            f'<span style="font-size:14px;font-weight:600;flex:1">{"Paused" if paused else "Recording"}</span><span class="num mono" style="font-size:12px;color:{{{{{p}.text2}}}}">00:42</span></div>'
             f'<div style="display:flex;gap:8px">'
-            f'<button type="button" style="flex:1;height:36px;border:0;border-radius:6px;background:{{{{{p}.surface}}}};color:{{{{{p}.text}}}};font:inherit;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px">{I_PAUSE}Pause</button>'
+            f'<button type="button" style="flex:1;height:36px;border:0;border-radius:6px;background:{{{{{p}.surface}}}};color:{{{{{p}.text}}}};font:inherit;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px">{I_PLAY + "Resume" if paused else I_PAUSE + "Pause"}</button>'
             f'<button type="button" data-ui="stop" style="flex:1.4;height:36px;border:0;border-radius:6px;background:{{{{{p}.recording}}}};color:#FFFFFF;font:inherit;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px">'
             f'<span style="width:10px;height:10px;border-radius:2px;background:currentColor"></span>Stop and save</button></div></div>')
     lst = (f'<div style="display:flex;flex-direction:column;gap:2px"><div style="display:flex;align-items:center;gap:6px;padding:0 2px 0 8px;height:32px">'
            f'<span style="font-size:13px;font-weight:600;flex:1">Captured steps <span class="num" style="font-weight:500;color:{{{{{p}.text2}}}}">4</span></span>'
            + btn_icon(I_UNDO, "Undo last step", p) + f'</div><ol data-ui="captured-steps" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px">{li}</ol></div>')
-    return header(p, "Recording · timesheet-sign-in", "#468C4E", uid, f"{{{{{p}.errorText}}}}") + card + lst + footer(p)
+    return header(p, ("Paused" if paused else "Recording") + " · timesheet-sign-in", "#468C4E", uid, f"{{{{{p}.errorText}}}}") + card + lst + footer(p)
 
 STATES = [("First run", "Empty list teaches the one next step; tip shows once.", first_run),
           ("Ready", "Flat rows, one primary action, quiet stop key.", idle),
           ("Running", "Progress and Stop on top; Record waits its turn.", running),
-          ("Recording", "The panel is the Recorder: no separate window.", recording)]
+          ("Recording", "The panel is the Recorder: no separate window.", recording),
+          ("Recording, paused", "Captures nothing until Resume; the dot stops pulsing.", lambda p, uid: recording(p, uid, True))]
 
 def row(p, theme_hole):
     figs = "".join(shell(p, fn(p, f"{p}{i}"), lab, note) for i, (lab, note, fn) in enumerate(STATES))
@@ -166,7 +167,7 @@ def changes():
                  for i, (h, b) in enumerate(CHANGES))
     return f'<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px">{li}</ol>'
 
-BODY = f'''<div class="gk" data-ui="panel-proposal" style="width:1860px;box-sizing:border-box;padding:48px;background:#F7F5F0;color:#1E252D;display:flex;flex-direction:column;gap:32px">
+BODY = f'''<div class="gk" data-ui="panel-proposal" style="width:2204px;box-sizing:border-box;padding:48px;background:#F7F5F0;color:#1E252D;display:flex;flex-direction:column;gap:32px">
 <header style="display:flex;flex-direction:column;gap:6px;max-width:980px">
 <span style="font-size:12px;font-weight:600;color:#286329">Selected 2026-12-09 · replaces the first panel (now in Rejected)</span>
 <h1 style="font-size:32px;font-weight:600">Edge panel (selected)</h1>
@@ -204,7 +205,7 @@ return {{ a: TH[A], b: TH[B], theme: A, themeB: B }};
 opts = list(TH.keys())
 PROPS = json.dumps({"theme": {"editor": "enum", "options": opts, "default": "dark"},
                     "themeB": {"editor": "enum", "options": opts, "default": "light"},
-                    "$preview": {"width": 1860, "height": 1620}})
+                    "$preview": {"width": 2204, "height": 1620}})
 
 if __name__ == "__main__":
   out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "PanelModern.dc.html")
