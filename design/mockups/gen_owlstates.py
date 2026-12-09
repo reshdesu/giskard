@@ -181,14 +181,15 @@ CMP_INTRO = ('<div><h1 style="font-size:20px;font-weight:600;color:{c}">Where sh
              '<p style="margin:6px 0 0;font-size:14px;color:{c2};max-width:1000px;line-height:1.45">Each icon sits in a square slot (the shaded box), '
              'the shape tray and notification icons get. Compare how big the owl stays and how well the symbol reads from 16 to 48 px.</p></div>')
 
-L = TH["light"]
-body = f'''<div class="gk" style="width:1280px;box-sizing:border-box;padding:24px;background:{L["bg"]};display:flex;flex-direction:column;gap:20px">
+if __name__ == "__main__":
+    L = TH["light"]
+    body = f'''<div class="gk" style="width:1280px;box-sizing:border-box;padding:24px;background:{L["bg"]};display:flex;flex-direction:column;gap:20px">
 <div><h1 style="font-size:22px;font-weight:600;color:{L["text"]}">Owl states (selected): one icon family, corner badge at every size</h1>
 <p style="margin:6px 0 0;font-size:14px;color:{L["text2"]};max-width:1000px;line-height:1.45">The same owl everywhere (tray, notifications, edge tab, empty and Failure screens), always at full size. A state changes it in only two ways:
 the owl's colour (green while running, amber when something needs a look) or one corner badge on its top-right ear, with a 1 px cut-out. Full face at 48 px and up, simplified below.
 Every state also has its own shape and its own word, so colour is never the only signal. Chosen 2026-12-08 over the speech bubble (see Rejected).</p></div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">{sheet("dark", "Dark")}{sheet("light", "Light")}{sheet("dark-hc", "Dark, high contrast")}{sheet("light-hc", "Light, high contrast")}</div></div>'''
 
-html = page("giskard owl states", body, props='{"$preview":{"width":1280,"height":1300}}')
-open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "OwlStates.dc.html"), "w").write(html)
-print("ok", len(html))
+    html = page("giskard owl states", body, props='{"$preview":{"width":1280,"height":1300}}')
+    open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "OwlStates.dc.html"), "w").write(html)
+    print("ok", len(html))

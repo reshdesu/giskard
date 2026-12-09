@@ -44,7 +44,7 @@ def static_colours(theme: str, t: dict, elevation: dict) -> dict:
             "ink": t["bg"] if theme.startswith("dark") else t["text"]}
 
 
-def tab(c: dict, state: str, edge: str = "left", seam_line: bool = False) -> str:
+def tab(c: dict, state: str, edge: str = "left", seam_line: bool = False, family: str = "") -> str:
     """state: hidden | hover | open | running | open-running | done | recording | error.
     No outline on the side that touches the screen edge (person chose option B, 2026-12-08);
     seam_line=True draws it, for the comparison only."""
@@ -82,6 +82,9 @@ def tab(c: dict, state: str, edge: str = "left", seam_line: bool = False) -> str
     if state == "done":
         sym = (f'<svg data-ui="edge-tab-status" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true" style="{pos}flex:none"><path d="{TICK}" fill="none" '
                f'stroke="{c["successText"]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+    if family:   # proposal 2026-12-08: the selected owl state family icon (12 px) in the upper slot
+        fpos = "position:absolute;top:5px;left:1.5px;" if vertical else "position:absolute;left:5px;top:50%;translate:0 -50%;"
+        sym = f'<div data-ui="edge-tab-status" style="{fpos}width:12px;height:12px">{family}</div>'
     sweep = ' class="sweep"' if state in ("running", "open-running", "recording", "error") else ""
     edge_col = c["recording"] if state == "recording" else c["warning"] if state == "error" else c["accent"]
     return (f'<div data-ui="edge-tab"{sweep} style="position:relative;width:{w}px;height:{h}px;box-sizing:border-box;'

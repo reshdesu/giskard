@@ -8,7 +8,7 @@
       "title": "Failed step: what it expected, what it saw, fixes",
       "w": 1280,
       "x": 4080,
-      "y": 8450
+      "y": 9670
     },
     "FirstRun.dc.html": {
       "expand": "fill",
@@ -16,28 +16,28 @@
       "title": "First run and permissions",
       "w": 1280,
       "x": 0,
-      "y": 8450
+      "y": 9670
     },
     "IconFinal.dc.html": {
       "h": 800,
       "title": "Rejected: app icon, Perch and Horned face",
       "w": 1280,
       "x": 0,
-      "y": 9670
+      "y": 10890
     },
     "IconGlyph.dc.html": {
       "h": 800,
       "title": "Rejected: app icon, chunky glyph style",
       "w": 1280,
       "x": 2720,
-      "y": 9670
+      "y": 10890
     },
     "IconUI.dc.html": {
       "h": 800,
       "title": "Rejected: app icon, clean line style",
       "w": 1280,
       "x": 1360,
-      "y": 9670
+      "y": 10890
     },
     "Labeler.dc.html": {
       "expand": "fill",
@@ -45,7 +45,7 @@
       "title": "Target editor, opened from a step",
       "w": 1280,
       "x": 5440,
-      "y": 8450
+      "y": 9670
     },
     "Main.dc.html": {
       "h": 800,
@@ -60,7 +60,7 @@
       "title": "Recorder: tray menu, notification, captured-steps window",
       "w": 1280,
       "x": 2720,
-      "y": 8450
+      "y": 9670
     },
     "Scripts.dc.html": {
       "expand": "fill",
@@ -68,7 +68,7 @@
       "title": "Scripts window",
       "w": 1280,
       "x": 1360,
-      "y": 8450
+      "y": 9670
     },
     "Theme.dc.html": {
       "h": 1300,
@@ -92,8 +92,8 @@
       "y": 1920
     },
     "EdgeTab.dc.html": {
-      "h": 6110,
-      "title": "Edge tab: every state up close, no outline on the screen side; Paused, Needs your OK, Offline new for review",
+      "h": 7330,
+      "title": "Edge tab: every state up close; proposed: the selected owl icons in every state (for review)",
       "w": 1280,
       "x": 0,
       "y": 1920
@@ -107,17 +107,24 @@
     },
     "EyeSize.dc.html": {
       "x": 4080,
-      "y": 9670,
+      "y": 10890,
       "w": 1280,
       "h": 880,
       "title": "Rejected: bigger owl eyes (1.5x, 2x); kept the current size"
     },
     "OwlStatesPlacement.dc.html": {
       "x": 5440,
-      "y": 9670,
+      "y": 10890,
       "w": 1280,
       "h": 1420,
       "title": "Rejected: speech bubble at 48 px and up (chose a corner badge at every size)"
+    },
+    "TrayMenu.dc.html": {
+      "x": 2720,
+      "y": 1920,
+      "w": 1280,
+      "h": 620,
+      "title": "Tray menu: Open panel, Stop everything, Quit giskard (new, for review)"
     }
   },
   "createdOnFiles": {
@@ -141,18 +148,18 @@
       "y": 1620,
       "text": "Always on screen",
       "kind": "title1",
-      "maxW": 2640
+      "maxW": 4000
     },
     "row-windows": {
       "x": 0,
-      "y": 8150,
+      "y": 9370,
       "text": "Windows",
       "kind": "title1",
       "maxW": 6720
     },
     "row-rejected": {
       "x": 0,
-      "y": 9370,
+      "y": 10590,
       "text": "Rejected",
       "kind": "title1",
       "maxW": 6720
@@ -172,6 +179,7 @@
     "OwlStates.dc.html",
     "EdgeTab.dc.html",
     "EdgePanel.dc.html",
+    "TrayMenu.dc.html",
     "FirstRun.dc.html",
     "Scripts.dc.html",
     "Recorder.dc.html",
