@@ -1,5 +1,7 @@
 """The panel is the Recorder: steps go from `giskard record` to the service, presses come back."""
 
+from pathlib import Path
+
 import numpy as np
 
 from giskard.frame import Frame
@@ -18,7 +20,7 @@ def _frame():
 def test_describe_hides_typed_text(tmp_path):
     assert describe(Step("type", "hunter2"), tmp_path)["text"] == "••••••• (hidden)"
     d = describe(Step("click", "crops/001.png"), tmp_path)
-    assert d["verb"] == "Click" and d["crop"].endswith("crops/001.png")
+    assert d["verb"] == "Click" and Path(d["crop"]) == tmp_path / "crops" / "001.png"
     assert describe(Step("press", "ctrl+s"), tmp_path) == {"verb": "Press", "text": "ctrl+s", "crop": None}
 
 
