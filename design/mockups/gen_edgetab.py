@@ -65,6 +65,30 @@ def screen(theme, edge, seam, state):
     return (f'<div data-theme="{theme}" style="position:relative;width:150px;height:150px;overflow:hidden;background:{t["bg"]}">'
             f'<div style="position:absolute;{pos}"><div style="transform:scale(3);transform-origin:{origin}">{ES.tab(c, state, edge, seam)}</div></div></div>')
 
+def bigger():
+    """For review 2026-12-09: the tab 1.25x (20 x 58 px, 15 px owl) next to today's 16 x 46."""
+    rows = ""
+    for theme, name in (("dark", "Dark"), ("light", "Light"), ("dark-hc", "Dark, high contrast"), ("light-hc", "Light, high contrast")):
+        t = TH[theme]
+        c = ES.static_colours(theme, t, EL)
+        def shot(scale, zoom, st):
+            return (f'<div style="position:relative;width:{int(30 * zoom)}px;height:{int(80 * zoom)}px;background:{t["bg"]};border-left:1px solid {t["borderStrong"]};overflow:hidden">'
+                    f'<div style="position:absolute;left:0;top:50%;transform:translateY(-50%) scale({scale * zoom});transform-origin:left center">{ES.tab(c, st, "left")}</div></div>')
+        cells = ""
+        for label, scale in (("Now: 16 x 46", 1.0), ("Bigger: 20 x 58", 1.25)):
+            real = "".join(shot(scale, 1, st) for st in ("hidden", "running", "recording", "error"))
+            zoom = "".join(shot(scale, 3, st) for st in ("hidden", "running", "recording", "error"))
+            cells += (f'<div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:13px;font-weight:600">{label}</div>'
+                      f'<div style="display:flex;gap:10px;align-items:center">{real}<span style="font-size:11px;color:{t["text2"]}">real size</span></div>'
+                      f'<div style="display:flex;gap:10px">{zoom}</div></div>')
+        rows += (f'<section data-theme="{theme}" data-ui="edge-tab-size-option" style="background:{t["surface"]};color:{t["text"]};padding:16px 20px;border-radius:8px;display:flex;flex-direction:column;gap:10px">'
+                 f'<h3 style="font-size:15px;font-weight:600;margin:0">{name}</h3><div style="display:flex;gap:48px">{cells}</div></section>')
+    t = TH["light"]
+    return (f'<div><h2 style="font-size:19px;font-weight:600;color:{t["text"]};margin:0">For review 2026-12-09: a bigger tab, 20 x 58 px with a 15 px owl</h2>'
+            f'<p style="margin:6px 0 0;font-size:14px;color:{t["text2"]};max-width:1060px">Everything scales by 1.25: owl, badge, arrow, corner radius and sweep. '
+            f'Easier to see and to hit; it still covers very little of the screen edge. Ready, Running, Recording and Needs a look, at real size and zoomed 3x.</p></div>{rows}')
+
+
 def compare():
     rows = ""
     for theme, name in (("dark", "Dark"), ("light", "Light"), ("dark-hc", "Dark, high contrast"), ("light-hc", "Light, high contrast")):
@@ -87,9 +111,9 @@ body = f'''<div class="gk" style="width:1280px;box-sizing:border-box;padding:24p
 <div><h1 style="font-size:22px;font-weight:600;color:{TH["light"]["text"]}">Edge tab: every state, zoomed 4x (real size bottom right)</h1>
 <p style="margin:6px 0 0;font-size:14px;color:{TH["light"]["text2"]};max-width:900px">The tab sits on the screen edge (the line on the left). Status lives inside the tab, above the arrow, so nothing
 sticks out: the selected owl state icon from the Owl states board (approved 2026-12-09), with a sweep in the state colour while live.</p></div>
-{compare()}{sheet("dark", "Dark")}{sheet("light", "Light")}{sheet("dark-hc", "Dark, high contrast")}{sheet("light-hc", "Light, high contrast")}</div>'''
+{bigger()}{compare()}{sheet("dark", "Dark")}{sheet("light", "Light")}{sheet("dark-hc", "Dark, high contrast")}{sheet("light-hc", "Light, high contrast")}</div>'''
 
 css = ES.SWEEP_CSS
-html = page("giskard edge tab states", body, css, props='{"$preview":{"width":1280,"height":6110}}')
+html = page("giskard edge tab states", body, css, props='{"$preview":{"width":1280,"height":7700}}')
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "EdgeTab.dc.html"), "w").write(html)
 print("ok", len(html))
