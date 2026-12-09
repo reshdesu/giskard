@@ -125,6 +125,13 @@
       "w": 1280,
       "h": 620,
       "title": "Tray menu: Open panel, Stop everything, Quit giskard (approved)"
+    },
+    "PanelModern.dc.html": {
+      "x": 4080,
+      "y": 1920,
+      "w": 1860,
+      "h": 1620,
+      "title": "Proposal (Dec 9): edge panel, modernised: first run, ready, running, recording"
     }
   },
   "createdOnFiles": {
@@ -180,6 +187,7 @@
     "EdgeTab.dc.html",
     "EdgePanel.dc.html",
     "TrayMenu.dc.html",
+    "PanelModern.dc.html",
     "FirstRun.dc.html",
     "Scripts.dc.html",
     "Recorder.dc.html",
