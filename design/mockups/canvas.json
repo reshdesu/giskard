@@ -3,11 +3,18 @@
   "attachments": {},
   "boards": {
     "Cursor.dc.html": {
-      "h": 2320,
-      "title": "Pointer while giskard drives: owl talon, 3 variants (for review)",
+      "h": 2280,
+      "title": "Pointer while giskard drives: owl foot traced from photos, round 2 (for review)",
       "w": 1280,
       "x": 7004,
       "y": 1920
+    },
+    "CursorOld.dc.html": {
+      "h": 2320,
+      "title": "Rejected: first talon pointers (did not look like real owl talons)",
+      "w": 1280,
+      "x": 9520,
+      "y": 11260
     },
     "EdgePanel.dc.html": {
       "h": 1080,
@@ -188,7 +195,7 @@
     },
     "row-rejected": {
       "kind": "title1",
-      "maxW": 8000,
+      "maxW": 10800,
       "text": "Rejected",
       "w": 240,
       "x": 0,
@@ -232,7 +239,8 @@
     "EyeSize.dc.html",
     "OwlStatesPlacement.dc.html",
     "EdgePanelOld.dc.html",
-    "RecorderOld.dc.html"
+    "RecorderOld.dc.html",
+    "CursorOld.dc.html"
   ],
   "pages": [],
   "title": "Giskard mockups"
