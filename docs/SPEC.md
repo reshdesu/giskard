@@ -548,6 +548,15 @@ for air-gapped machines.
 
 Rule: measure, don't assume. `giskard bench` reproduces these.
 
+## Mockups at real size
+
+Every board is drawn at 1 CSS px = 1 logical px of the app at 100% display scaling, so a
+16 x 46 tab on a board is 16 x 46 on screen (twice that in device pixels at 200%). Zoomed views
+say so ("zoomed 3x") and sit next to a real-size copy. Desktop scenes (EdgePanel) are a
+1280 x 800 desktop, smaller than most real screens, so the panel and tab look bigger next to it
+than they will on a 1920 x 1080 or larger screen. To judge size, view a board at 100% canvas zoom.
+The app is built from the same numbers, and the fidelity score compares them.
+
 ## UI fidelity score
 
 The UI is built to match the mockups. Each mockup region carries a `data-ui` name; the built
