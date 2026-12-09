@@ -3,9 +3,9 @@
   "attachments": {},
   "boards": {
     "EdgePanel.dc.html": {
-      "h": 800,
-      "title": "Edge panel on the desktop: tab, open panel, drag to snap (selected look Dec 9)",
-      "w": 1280,
+      "h": 1080,
+      "title": "Edge panel on a real 1920 x 1080 desktop: tab, open panel, drag to snap",
+      "w": 1920,
       "x": 1360,
       "y": 1920
     },
@@ -100,7 +100,7 @@
       "h": 1620,
       "title": "Edge panel (selected Dec 9): first run, ready, running, recording",
       "w": 1860,
-      "x": 4080,
+      "x": 4720,
       "y": 1920
     },
     "Recorder.dc.html": {
@@ -137,7 +137,7 @@
       "h": 620,
       "title": "Tray menu: Open panel, Stop everything, Quit giskard (approved)",
       "w": 1280,
-      "x": 2720,
+      "x": 3360,
       "y": 1920
     },
     "Type.dc.html": {
@@ -189,7 +189,7 @@
     },
     "row-screen": {
       "kind": "title1",
-      "maxW": 4000,
+      "maxW": 6580,
       "text": "Always on screen",
       "w": 240,
       "x": 0,
