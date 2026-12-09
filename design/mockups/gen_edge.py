@@ -50,9 +50,24 @@ def tab_html(states, edge):
 
 DESK = '''position:relative;width:1280px;height:800px;overflow:hidden;background:radial-gradient(1200px 700px at 70% 20%, #2B3A5C 0%, #141B2E 55%, #0B0F19 100%)'''
 TOPBAR = '''<div style="position:absolute;left:0;top:0;right:0;height:28px;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;z-index:1">Sat 6 Dec 21:05</div>'''
-APP = '''<div aria-hidden="true" style="position:absolute;left:210px;top:90px;width:860px;height:560px;border-radius:12px;background:#F4F4F2;box-shadow:0 20px 50px rgba(0,0,0,.45);overflow:hidden">
-<div style="height:42px;background:#E6E6E3;display:flex;align-items:center;padding:0 16px;font-size:13px;font-weight:600;color:#333">Timesheets</div>
-<div style="padding:40px;display:flex;flex-direction:column;gap:14px;align-items:flex-start;color:#333"><div style="width:280px;height:34px;border-radius:6px;background:#fff;border:1px solid #ccc"></div><div style="width:280px;height:34px;border-radius:6px;background:#fff;border:1px solid #ccc"></div><div style="padding:9px 18px;border-radius:6px;background:#2F6FC9;color:#fff;font-size:13px;font-weight:600">Sign in</div></div></div>'''
+APP = '''<div aria-hidden="true" style="position:absolute;left:360px;top:84px;width:860px;height:580px;border-radius:12px;background:#FAFAFB;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 24px 56px rgba(0,0,0,.5);overflow:hidden;font-family:Inter,'Adwaita Sans',system-ui,sans-serif;color:#1E1E22;display:flex;flex-direction:column">
+<div style="height:46px;flex:none;background:#EBEBED;border-bottom:1px solid #DADADF;display:flex;align-items:center;padding:0 8px;gap:6px">
+<span style="width:34px;height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3D3D45" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></span>
+<span style="flex:1;text-align:center;font-size:14px;font-weight:700">Timesheets</span>
+<span style="width:34px;height:34px;display:flex;align-items:center;justify-content:center"><span style="width:24px;height:24px;border-radius:50%;background:#DCDCE0;display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 10 10" stroke="#3D3D45" stroke-width="1.6" stroke-linecap="round"><path d="M2 2l6 6M8 2 2 8"/></svg></span></span></div>
+<div style="flex:1;display:flex">
+<div style="width:200px;flex:none;background:#F2F2F4;border-right:1px solid #E1E1E6;padding:12px 8px;display:flex;flex-direction:column;gap:2px;font-size:13px;color:#8A8A93">
+<span style="padding:8px 10px;border-radius:6px;background:#E1E1E6;color:#5E5E66;font-weight:600">This week</span><span style="padding:8px 10px">Projects</span><span style="padding:8px 10px">Reports</span><span style="padding:8px 10px">Approvals</span>
+<span style="margin-top:auto;padding:8px 10px;font-size:12px">Signed out</span></div>
+<div style="flex:1;display:flex;align-items:center;justify-content:center">
+<div style="width:320px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:6px"><span style="width:56px;height:56px;border-radius:14px;background:#3584E4;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+<span style="font-size:20px;font-weight:700">Sign in</span><span style="font-size:13px;color:#6E6E77">Use your work account to log your hours.</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:600;color:#55555D">Email</span><div style="height:36px;border-radius:6px;background:#E8E8EC;display:flex;align-items:center;padding:0 12px;font-size:14px">alex@example.com</div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:600;color:#55555D">Password</span><div style="height:36px;border-radius:6px;background:#FFFFFF;box-shadow:0 0 0 2px #3584E4;display:flex;align-items:center;padding:0 12px;font-size:14px;letter-spacing:2px">••••••••</div></div>
+<div style="display:flex;align-items:center;justify-content:space-between;font-size:13px"><span style="display:flex;align-items:center;gap:8px"><span style="width:16px;height:16px;border-radius:4px;background:#3584E4;display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 2 2 4-4"/></svg></span>Remember me</span><span style="color:#1C71D8">Forgot password?</span></div>
+<div style="height:38px;border-radius:6px;background:#3584E4;color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:4px">Sign in</div>
+</div></div></div></div>'''
 
 def edge_block(edge):
     vertical = edge in ("left", "right")
