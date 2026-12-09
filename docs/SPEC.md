@@ -552,6 +552,13 @@ the screen **fails** for that theme (rule from the person, 2026-12-08). Boards m
 with `data-theme="light|dark|light-hc|dark-hc"`; `giskard.ui.fidelity.gaps()` lists what a board
 still lacks, before any pixels are compared.
 
+**No extras.** Nothing goes into the app that no board shows: no widget, tooltip, menu entry,
+popup, notification, state or interaction (hover, focus) without a mockup first. Every element
+the app can show carries its board's `data-ui` name (`objectName` in Qt, or a name in
+`giskard.ui.app.inventory()` for states and interactions), and `tests/test_no_extras.py` fails on
+any name that no board has. It runs in CI on Ubuntu and Windows, and before any UI is reported as
+done. (Added 2026-12-08 after a tab tooltip and a tray menu went in without mockups.)
+
 ## Size of the download
 
 Kept small without hurting speed: `opencv-python-headless` (no GUI parts), PySide6 with only

@@ -36,6 +36,21 @@ def tray_icon_path(state: str, size: int = 24, panel: str = "dark") -> Path:
     return ASSETS / "tray" / f"giskard-{state}-{size}-{panel}.svg"
 
 
+def tab_symbol(state: str, ink: str):
+    """Tab-scale symbols for Paused, Waiting for permission and Offline (EdgeTab board, 2026-12-08):
+    (x, y, w, h, viewBox, body) in the tab's upper slot. Same drawings as the Owl states board."""
+    if state == "paused":     # two bars, 11 px slot
+        return (2.5, 7, 11, 11, "0 0 11 11", f'<rect x="2.7" y="1.5" width="2.2" height="8" rx="1.1" fill="{ink}"/>'
+                f'<rect x="6.1" y="1.5" width="2.2" height="8" rx="1.1" fill="{ink}"/>')
+    if state == "permission":  # the key from the Owl states board, 11 px tall
+        return (5.35, 7, 5.3, 11, "113 6 26 54", f'<circle cx="126" cy="19" r="8" fill="none" stroke="{ink}" stroke-width="5.4"/>'
+                f'<path d="M126 27 V54 M126 45 H134 M126 53 H132" fill="none" stroke="{ink}" stroke-width="5.4" stroke-linecap="round"/>')
+    if state == "offline":     # the sleeping owl: outline, closed eyes, beak, in the owl's own spot
+        return (3, 7, 10, 10, "17 10 94 106", f'<path d="{OWL_BODY}" fill="none" stroke="{ink}" stroke-width="10.6" stroke-linejoin="round"/>'
+                f'<path d="{CLOSED_EYES}" fill="none" stroke="{ink}" stroke-width="10.6" stroke-linecap="round"/><path d="{BEAK}" fill="{ink}"/>')
+    return None
+
+
 def sweep_colour(state: str, c: dict) -> str | None:
     """Live states run a light around the outline: green running, red recording, amber error."""
     return {"running": c["accent"], "recording": c["recording"], "error": c["warning"]}.get(state)
@@ -73,6 +88,9 @@ def tab_parts(state: str, c: dict, edge: str = "left", hover: bool = False) -> l
     elif state == "done":
         sym = _doc(3.5, 7, 9, 9, "0 0 10 10", f'<path d="{TICK}" fill="none" stroke="{c["success_text"]}" '
                    'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>')
-    else:                   # idle, paused, permission, offline: grey owl; running: green owl
+    elif tab_symbol(state, ink):   # paused, permission, offline: the symbol replaces the owl
+        x, y, w, h, vb, body = tab_symbol(state, ink)
+        sym = _doc(x, y, w, h, vb, body)
+    else:                   # idle: grey owl; running: green owl
         sym = _doc(3, 7, 10, 10, "17 10 94 106", _owl_body(c["success_text"] if state == "running" else ink, "o"))
     return [sym, chev]

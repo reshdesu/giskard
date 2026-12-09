@@ -9,7 +9,7 @@ values: real colours for static boards, or ``{{...}}`` template references for E
 
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
-from giskard.ui.drawing import OWL_BODY, OWL_CUTS, CLOSED_EYES, BEAK  # the one owl source
+from giskard.ui.drawing import OWL_BODY, OWL_CUTS, CLOSED_EYES, BEAK, tab_symbol  # the one owl source
 
 W, H = 16, 46  # same size in every state; hover changes colour only
 # Thin chevrons, not solid triangles: a solid triangle reads as Play/Run (decided 2026-12-07).
@@ -75,6 +75,10 @@ def tab(c: dict, state: str, edge: str = "left", seam_line: bool = False) -> str
         sym = (f'<svg data-ui="edge-tab-status" width="11" height="11" viewBox="0 0 11 11" aria-hidden="true" style="{pos}flex:none">'
                f'<path d="{REC_FRAME}" fill="none" stroke="{ink}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>'
                f'<circle cx="5.5" cy="5.5" r="2.3" fill="{c["recording"]}"/></svg>')  # steady REC: red dot in viewfinder corners
+    if tab_symbol(state, ink):   # paused, permission, offline (added 2026-12-08)
+        x, y, w2, h2, vb2, body = tab_symbol(state, ink)
+        spos = f"position:absolute;top:{y}px;left:{x}px;" if vertical else f"position:absolute;left:{y}px;top:50%;translate:0 -50%;"
+        sym = f'<svg data-ui="edge-tab-status" width="{w2}" height="{h2}" viewBox="{vb2}" aria-hidden="true" style="{spos}flex:none">{body}</svg>'
     if state == "done":
         sym = (f'<svg data-ui="edge-tab-status" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true" style="{pos}flex:none"><path d="{TICK}" fill="none" '
                f'stroke="{c["successText"]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>')

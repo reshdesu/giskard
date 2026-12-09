@@ -85,3 +85,5 @@ Short log of decisions and why. Newest last. Details live in [SPEC.md](SPEC.md).
 | 2026-12-08 | Edge tab: no outline on the side touching the screen edge (option B) | Person: looks better; reads as part of the edge |
 | 2026-12-08 | One owl source: body, eyes, beak, closed eyes in `giskard.ui.drawing`; every asset and board checked by `tests/test_owl_shapes.py` | Person: same sizes and ratios everywhere unless needed |
 | 2026-12-08 | Mockups canvas in rows (theme/type/brand, always on screen, windows); rejected logo boards in a "Rejected" row, copies in `design/mockups/rejected/` | Person asked to tidy, keep rejects in a Rejected section |
+| 2026-12-08 | No extras: anything the app shows must be on a board (`tests/test_no_extras.py`, CI); unmocked tab tooltip and tray menu removed | Person: catch divergence automatically, not by eye |
+| 2026-12-08 | Window boards switch with a Theme tweak (light, dark, both high contrast); roots carry `data-theme` | Fidelity needs all four themes |

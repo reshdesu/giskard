@@ -16,7 +16,7 @@ a{color:#2E7638}a:hover{color:#25632E}
 button{font:inherit;cursor:pointer}
 </style>
 </helmet>
-<div style="width: 100%; min-height: 800px; box-sizing: border-box; padding: 48px 24px; background: {{t.desk}}; font-family: Inter, 'Adwaita Sans', 'Segoe UI', system-ui, sans-serif; font-size: 15px; color: {{t.ink}}; display: flex; align-items: center; justify-content: center">
+<div data-theme="{{t.name}}" style="width: 100%; min-height: 800px; box-sizing: border-box; padding: 48px 24px; background: {{t.desk}}; font-family: Inter, 'Adwaita Sans', 'Segoe UI', system-ui, sans-serif; font-size: 15px; color: {{t.ink}}; display: flex; align-items: center; justify-content: center">
 <div data-ui="firstrun-window" style="width: 100%; max-width: 640px; border-radius: 8px; background: {{t.surface}}; border: 1px solid {{t.border}}; box-shadow: 0 12px 40px rgba(0,0,0,0.25); overflow: hidden">
 
 <div data-ui="headerbar" style="display: flex; align-items: center; height: 48px; padding: 0 8px 0 16px; background: {{t.header}}; border-bottom: 1px solid {{t.border}}">
@@ -96,14 +96,16 @@ button{font:inherit;cursor:pointer}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"step":{"editor":"enum","options":["welcome","prompt","shortcut","denied"],"default":"prompt"},"dark":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":800}}'>
+<script type="text/x-dc" data-dc-script data-props='{"step":{"editor":"enum","options":["welcome","prompt","shortcut","denied"],"default":"prompt"},"theme":{"editor":"enum","options":["light","dark","light-hc","dark-hc"],"default":"light"},"$preview":{"width":1280,"height":800}}'>
 class Component extends DCLogic {
 renderVals() {
 const T = {
-light: { desk: '#D8D4CA', surface: '#F7F5F0', header: '#E7E4DC', ink: '#1E252D', muted: '#4A535E', border: '#D5D1C7', border2: '#858A90', chip: '#E7E4DC', sunken: '#EEECE5', link: '#2E7638', todo: '#D5D1C7', accent: '#2E7638', accentHover: '#25632E', onAccent: '#F7F5F0', accentRing: '#2E763866', warnFill: '#C97A00', onWarn: '#1E252D', rec: '#D52935', onRec: '#F7F5F0', info: '#004479' },
-dark: { desk: '#10151B', surface: '#1E242C', header: '#28303A', ink: '#ECE9E1', muted: '#ABB2BA', border: '#37414C', border2: '#6F7985', chip: '#28303A', sunken: '#161B22', link: '#62B86F', todo: '#37414C', accent: '#62B86F', accentHover: '#79C885', onAccent: '#141A21', accentRing: '#62B86F66', warnFill: '#FFD087', onWarn: '#141A21', rec: '#EA494F', onRec: '#F7F5F0', info: '#0076C3' }
+'light': { name: 'light', desk: '#D8D4CA', surface: '#F7F5F0', header: '#E7E4DC', ink: '#1E252D', muted: '#4A535E', border: '#D5D1C7', border2: '#858A90', chip: '#E7E4DC', sunken: '#EEECE5', link: '#2E7638', todo: '#D5D1C7', accent: '#2E7638', accentHover: '#25632E', onAccent: '#F7F5F0', accentRing: '#2E763866', warnFill: '#C97A00', onWarn: '#1E252D', rec: '#D52935', onRec: '#F7F5F0', info: '#004479' },
+'dark': { name: 'dark', desk: '#10151B', surface: '#1E242C', header: '#28303A', ink: '#ECE9E1', muted: '#ABB2BA', border: '#37414C', border2: '#6F7985', chip: '#28303A', sunken: '#161B22', link: '#62B86F', todo: '#37414C', accent: '#62B86F', accentHover: '#79C885', onAccent: '#141A21', accentRing: '#62B86F66', warnFill: '#FFD087', onWarn: '#141A21', rec: '#EA494F', onRec: '#F7F5F0', info: '#0076C3' },
+'light-hc': { name: 'light-hc', desk: '#D5D1C7', surface: '#FAF9F5', header: '#EEECE6', ink: '#10151B', muted: '#252C34', border: '#10151B', border2: '#10151B', chip: '#EEECE6', sunken: '#FAF9F5', link: '#145A1E', todo: '#10151B', accent: '#145A1E', accentHover: '#0D4415', onAccent: '#FAF9F5', accentRing: '#145A1E66', warnFill: '#6B3A00', onWarn: '#10151B', rec: '#B00000', onRec: '#FAF9F5', info: '#0039A6' },
+'dark-hc': { name: 'dark-hc', desk: '#05080B', surface: '#10151B', header: '#1C232B', ink: '#FAF9F5', muted: '#E4E2DC', border: '#FAF9F5', border2: '#FAF9F5', chip: '#1C232B', sunken: '#10151B', link: '#8BE698', todo: '#FAF9F5', accent: '#8BE698', accentHover: '#A8F0B2', onAccent: '#10151B', accentRing: '#8BE69866', warnFill: '#FFD27A', onWarn: '#10151B', rec: '#FF7A70', onRec: '#F7F5F0', info: '#9CC4FF' }
 };
-const t = T[this.props.dark ? 'dark' : 'light'];
+const t = T[this.props.theme ?? 'light'];
 const step = this.props.step ?? 'prompt';
 const order = ['welcome', 'prompt', 'shortcut'];
 const idx = step === 'denied' ? 1 : order.indexOf(step);

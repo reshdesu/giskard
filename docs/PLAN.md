@@ -33,8 +33,14 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - **Release plan (2026-12-07, confirmed):** signed MSIX on GitHub Releases + winget, Flathub + .deb,
   SignPath signing (Certum only if a Smart App Control VM test blocks), tag-driven releases and
   pre-commit hooks; see SPEC "Release and antivirus" and "Releases and CI/CD", Phase 5.
-- **Next step:** the live checks above, then Linux hidden desktop as a job target. (MCP server is
-  being built in a separate thread.)
+- **2026-12-08 late:** `giskard ui` (tray owl + edge tab, follows the service; recorder reports
+  Recording), checked on odin. Edge tab option B. One owl source + shape test. Mockups tidied into
+  rows with a Rejected row. Every window board has all four themes (Theme tweak, `data-theme`).
+  No-extras check (`tests/test_no_extras.py`) removed an unmocked tab tooltip and tray menu, and
+  found 3 tab states with no mockup: Paused, Needs your OK, Offline, now on the EdgeTab board for review.
+- **Next step (order approved 2026-12-08):** 1) high contrast: done, waiting on review; 2) edge panel
+  and Recorder window from the boards; 3) replay test on odin with the person watching; 4) "agent is
+  driving" mockup, then a live MCP test. Then the signed Windows installer, then screenshot-to-PowerPoint.
 - **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with
   `python3 design/build_theme.py`, then the `gen_*.py` scripts, and publish the boards to the
   mockups artifact as files under `project/`.

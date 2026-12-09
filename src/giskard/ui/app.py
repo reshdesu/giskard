@@ -25,18 +25,50 @@ def _reduced_motion() -> bool:
     return False
 
 
+# what each owl state looks like on the tab, by its name on the EdgeTab board
+TAB_BOARD_STATE = {"idle": "hidden", "running": "running", "paused": "paused", "permission": "permission",
+                   "recording": "recording", "done": "done", "error": "error", "offline": "offline"}
+
+
 def run(theme: str = "dark", edge: str = "left") -> int:
+    app, _ui = build(theme, edge)
+    return app.exec()
+
+
+def inventory(app, ui) -> list[str]:
+    """Everything the UI can show, by the data-ui names of the mockups: widgets (objectName),
+    tooltips, menu entries, and each state and interaction of the tab. tests/test_no_extras.py
+    fails on any name no board shows (no tooltip, menu or state goes in without a mockup)."""
+    names = set()
+    for w in app.allWidgets():
+        if w.isWindow() and not w.objectName():
+            names.add(f"unnamed window {type(w).__name__}")
+        if w.objectName():
+            names.add(w.objectName())
+        if w.toolTip():
+            names.add(f"{w.objectName() or type(w).__name__}-tooltip")
+    names.add(ui.tray.objectName() or "unnamed tray")
+    if ui.tray.toolTip():
+        names.add("tray-tooltip")
+    if ui.tray.contextMenu() is not None:
+        names.add("tray-menu")
+    names |= {f"edge-tab-state-{s}" for s in TAB_BOARD_STATE.values()}
+    names.add("edge-tab-state-hover")
+    return sorted(names)
+
+
+def build(theme: str = "dark", edge: str = "left", poll: bool = True):
     if sys.platform.startswith("linux"):
         os.environ.setdefault("QT_QPA_PLATFORM", "xcb")
-    from PySide6.QtCore import QByteArray, QPoint, QRectF, Qt, QTimer
-    from PySide6.QtGui import (QAction, QColor, QConicalGradient, QGuiApplication, QIcon, QPainter,
+    from PySide6.QtCore import QByteArray, QRectF, Qt, QTimer
+    from PySide6.QtGui import (QColor, QConicalGradient, QGuiApplication, QIcon, QPainter,
                                QPainterPath, QPen)
     from PySide6.QtSvg import QSvgRenderer
-    from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon, QToolTip, QWidget
+    from PySide6.QtWidgets import QApplication, QSystemTrayIcon, QWidget
 
     from ..service.client import Client, ServiceNotRunning
     from . import drawing
-    from .state import owl_state, tooltip
+    from .state import owl_state
 
     app = QApplication(sys.argv)
     app.setApplicationName("giskard")
@@ -54,7 +86,8 @@ def run(theme: str = "dark", edge: str = "left") -> int:
             self.setAttribute(Qt.WA_ShowWithoutActivating)
             self.setFixedSize(drawing.W, drawing.H)
             self.setAccessibleName("giskard")
-            self.state, self.tip, self.hover, self.t0 = "idle", "giskard: Ready", False, time.monotonic()
+            self.setObjectName("edge-tab")
+            self.state, self.hover, self.t0 = "idle", False, time.monotonic()
             self.parts = []
             self._load()
             self.anim = QTimer(self, interval=FRAME_MS, timeout=self.update)
@@ -74,8 +107,7 @@ def run(theme: str = "dark", edge: str = "left") -> int:
             self.parts = [(QSvgRenderer(QByteArray(svg.encode())), QRectF(*rect))
                           for svg, rect in drawing.tab_parts(self.state, c, edge, self.hover)]
 
-        def set_state(self, state: str, tip: str):
-            self.tip = tip
+        def set_state(self, state: str):
             if state != self.state:
                 self.state = state
                 self._load()
@@ -140,39 +172,28 @@ def run(theme: str = "dark", edge: str = "left") -> int:
             self.hover = True
             ui.seen = time.time()
             self._load(); self.update()
-            QToolTip.showText(self.mapToGlobal(QPoint(drawing.W + 4, 8)), self.tip, self)
 
         def leaveEvent(self, _):
             self.hover = False
             self._load(); self.update()
-            QToolTip.hideText()
-
-        def mousePressEvent(self, _):
-            QToolTip.showText(self.mapToGlobal(QPoint(drawing.W + 4, 8)), self.tip, self)
 
     class UI:
-        def __init__(self):
+        def __init__(self, poll=True):
             self.seen = time.time()   # Done and Needs a look from before the UI started stay quiet
             self.client = None
             self.status = None
             self.tab = Tab()
             self.tray = QSystemTrayIcon()
-            menu = QMenu()
-            self.word = QAction("giskard: Ready"); self.word.setEnabled(False)
-            stop = QAction("Stop all jobs", triggered=self.stop_all)
-            quit_ = QAction("Hide the tray and tab", triggered=app.quit)
-            for a in (self.word, stop, quit_):
-                menu.addAction(a)
-            self.menu = menu
-            self.tray.setContextMenu(menu)
+            self.tray.setObjectName("tray-icons")   # icon only: the tray menu waits for its mockup
             self.tray.activated.connect(lambda *_: setattr(self, "seen", time.time()))
             self.state = None
             self.apply("offline")
             self.tray.show()
             self.tab.show()
             self.timer = QTimer(interval=POLL_MS, timeout=self.poll)
-            self.timer.start()
-            self.poll()
+            if poll:
+                self.timer.start()
+                self.poll()
 
         def call(self, method, **kw):
             if self.client is None:
@@ -187,19 +208,11 @@ def run(theme: str = "dark", edge: str = "left") -> int:
             self.apply(owl_state(self.status, self.seen))
 
         def apply(self, state):
-            tip = tooltip(state, self.status)
-            self.tab.set_state(state, tip)
+            self.tab.set_state(state)
             if state != self.state:
                 self.state = state
                 self.tray.setIcon(QIcon(str(drawing.tray_icon_path(state))))
-            self.tray.setToolTip(tip)
-            self.word.setText(tip.splitlines()[0])
 
-        def stop_all(self):
-            try:
-                self.call("stop_all")
-            except Exception:  # noqa: BLE001
-                pass
 
-    ui = UI()
-    return app.exec()
+    ui = UI(poll)
+    return app, ui

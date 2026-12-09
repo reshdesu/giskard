@@ -13,7 +13,8 @@ Repo: https://github.com/reshdesu/giskard
 
 ## Project rules
 - **Mockups first.** Before any UI is built or changed, make or update the mockups and get the
-  person's review. UI is then built to match them (fidelity score, region names = `data-ui` tags).
+  person's review. UI is then built to match them (fidelity score, region names = `data-ui` tags), with nothing
+  extra: no tooltip, menu, state or interaction that no board shows (`tests/test_no_extras.py`).
 - **KISS, and performance and UX together.** Pick the simplest design that is both fast and
   pleasant; never trade one for the other. Measure speed (show real timings), don't assume it.
 - **Never silent.** Screen capture and input on Linux only go through xdg-desktop-portal with

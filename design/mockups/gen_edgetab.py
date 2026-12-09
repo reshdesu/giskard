@@ -29,12 +29,15 @@ STATES = [
     ("done", "Done", "Green tick above the arrow after a run ends; stays until you hover or open the panel."),
     ("recording", "Recording", "Red sweep, and a steady REC symbol (red dot in viewfinder corners) above the arrow."),
     ("error", "Needs a look", "Amber sweep; the owl turns amber with a tilted \"!\" by its ear until you open the panel."),
+    ("paused", "Paused (new, for review)", "Pause bars replace the owl while a screen job waits for you to stop using the computer. No sweep."),
+    ("permission", "Needs your OK (new, for review)", "A key replaces the owl while GNOME or Windows asks for your yes. No sweep."),
+    ("offline", "Service not running (new, for review)", "The sleeping owl: outline, eyes closed, beak kept. No sweep."),
 ]
 
 def cell(theme, key, label, desc):
     t = TH[theme]
     big = f'<div style="transform:scale(4);transform-origin:left center">{tab(t, theme, key)}</div>'
-    return f'''<div style="display:flex;flex-direction:column;gap:8px;width:280px">
+    return f'''<div data-ui="edge-tab-state-{key}" style="display:flex;flex-direction:column;gap:8px;width:280px">
 <div style="position:relative;height:220px;border-radius:8px;background:{t["bg"]};border:1px solid {t["border"]};overflow:hidden;display:flex;align-items:center">
 <div style="position:absolute;left:0;top:0;bottom:0;width:2px;background:{t["borderStrong"]};opacity:.5"></div>
 <div style="height:46px;display:flex;align-items:center">{big}</div>
@@ -48,7 +51,7 @@ def cell(theme, key, label, desc):
 def sheet(theme, title):
     t = TH[theme]
     cells = "".join(cell(theme, *s) for s in STATES)
-    return f'''<section style="background:{t["surface"]};color:{t["text"]};padding:20px 24px;border-radius:8px;display:flex;flex-direction:column;gap:14px">
+    return f'''<section data-theme="{theme}" style="background:{t["surface"]};color:{t["text"]};padding:20px 24px;border-radius:8px;display:flex;flex-direction:column;gap:14px">
 <h2 style="font-size:17px;font-weight:600">{title}</h2>
 <div style="display:grid;grid-template-columns:repeat(4,280px);gap:20px 22px">{cells}</div></section>'''
 
@@ -84,9 +87,9 @@ body = f'''<div class="gk" style="width:1280px;box-sizing:border-box;padding:24p
 <div><h1 style="font-size:22px;font-weight:600;color:{TH["light"]["text"]}">Edge tab: every state, zoomed 4x (real size bottom right)</h1>
 <p style="margin:6px 0 0;font-size:14px;color:{TH["light"]["text2"]};max-width:900px">The tab sits on the screen edge (the line on the left). Status lives inside the tab, above the arrow, so nothing
 sticks out: a sweep in the state colour while live, a steady REC symbol while recording, a green tick when done, an amber owl with a "!" when something needs a look. With no status, the giskard owl sits there.</p></div>
-{compare()}{sheet("dark", "Dark")}{sheet("light", "Light")}</div>'''
+{compare()}{sheet("dark", "Dark")}{sheet("light", "Light")}{sheet("dark-hc", "Dark, high contrast")}{sheet("light-hc", "Light, high contrast")}</div>'''
 
 css = ES.SWEEP_CSS
-html = page("giskard edge tab states", body, css, props='{"$preview":{"width":1280,"height":3200}}')
+html = page("giskard edge tab states", body, css, props='{"$preview":{"width":1280,"height":6110}}')
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "EdgeTab.dc.html"), "w").write(html)
 print("ok", len(html))

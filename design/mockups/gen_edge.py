@@ -92,7 +92,7 @@ DRAG = '''<sc-if value="{{isDragging}}" hint-placeholder-val="{{ false }}">
 <span class="gk" style="font-size:13px;color:#fff;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:8px">Release to snap to the left edge</span></div>
 </div></sc-if>'''
 
-body = f'''<div class="gk" data-ui="edge-desktop" style="{DESK}">{TOPBAR}{APP}
+body = f'''<div class="gk" data-ui="edge-desktop" data-theme="{{{{themeName}}}}" style="{DESK}">{TOPBAR}{APP}
 {edge_block("left")}{edge_block("right")}{edge_block("bottom")}{DRAG}
 <div class="gk" style="position:absolute;right:16px;top:40px;z-index:4;font-size:12px;color:rgba(255,255,255,.75);text-align:right;max-width:420px">{{{{caption}}}}</div>
 </div>'''
@@ -127,7 +127,7 @@ const caps = {{
   dragging: 'Dragging the tab: real outer edges light up; release to snap to the nearest. The spot is remembered.'
 }};
 return {{
-  t, edge, caption: caps[state],
+  t, edge, caption: caps[state], themeName: this.props.theme ?? 'dark',
   is_left: edge === 'left' && state !== 'dragging', is_right: edge === 'right' && state !== 'dragging', is_bottom: edge === 'bottom' && state !== 'dragging',
   isOpen: open, isHidden: !open, isDragging: state === 'dragging',
   running: state === 'open-running', notRunning: state !== 'open-running',
