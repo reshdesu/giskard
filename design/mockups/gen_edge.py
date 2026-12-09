@@ -51,7 +51,7 @@ def panel_body(wide=False):
 import edgetab_spec as ES
 
 TPL = {k: "{{t.%s}}" % k for k in ("text", "text2", "successText", "recording", "accent", "onAccent", "bg", "warning", "warningText", "surface2", "indicator")}
-TPL.update(ink="{{bangInk}}", edgeBorder="{{tabBorder}}", shadow="{{tabShadow}}")
+TPL.update(ink="{{bangInk}}", edgeBorder="{{tabBorder}}", shadow="{{tabShadow}}", themeKey="tpl")
 
 def tab_html(states, edge):
     """The shared edge tab drawing (same as the EdgeTab board), one copy per state."""
@@ -119,9 +119,9 @@ const err = state === 'error';
 const caps = {{
   hidden: 'Hidden: only the arrow tab shows. Rest the pointer on the tab or click it to open; the rest of the edge does nothing.',
   running: 'Running while hidden: a soft green light sweeps around the tab and the owl turns green.',
-  done: 'Done: a small green tick above the arrow after a run ends; it stays until you hover the tab or open the panel.',
-  recording: 'Recording while hidden: a red light sweeps around the tab, like Running, and a steady REC symbol (red dot in viewfinder corners) above the arrow.',
-  error: 'Something needs a look: an amber light sweeps around the tab and the owl turns amber with a tilted "!" by its ear until you open the panel.',
+  done: 'Done: the owl gets a green tick badge after a run ends; it stays until you hover the tab or open the panel.',
+  recording: 'Recording while hidden: a red light sweeps around the tab, like Running, and the owl shows the REC badge (red dot in viewfinder corners).',
+  error: 'Something needs a look: an amber light sweeps around the tab and the owl turns amber with a "!" badge until you open the panel.',
   open: 'Open: slides out in 200 ms with an ease-out; slides back 350 ms after the pointer leaves.',
   'open-running': 'Open while a script runs: the tab keeps its green sweep and green owl; the panel shows progress and a Stop button with the shortcut.',
   dragging: 'Dragging the tab: real outer edges light up; release to snap to the nearest. The spot is remembered.'

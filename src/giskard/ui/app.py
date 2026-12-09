@@ -50,8 +50,13 @@ def inventory(app, ui) -> list[str]:
     names.add(ui.tray.objectName() or "unnamed tray")
     if ui.tray.toolTip():
         names.add("tray-tooltip")
-    if ui.tray.contextMenu() is not None:
-        names.add("tray-menu")
+    menu = ui.tray.contextMenu()
+    if menu is not None:
+        names.add(menu.objectName() or "unnamed tray menu")
+        for a in menu.actions():
+            if a.isSeparator() or a.objectName().startswith("_"):
+                continue
+            names.add(a.objectName() or f"unnamed menu entry {a.text()!r}")
     names |= {f"edge-tab-state-{s}" for s in TAB_BOARD_STATE.values()}
     names |= {"edge-tab-state-hover", "edge-tab-state-open", "edge-tab-state-open-running"}
     return sorted(names)
@@ -64,16 +69,24 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
     from PySide6.QtGui import (QColor, QConicalGradient, QGuiApplication, QIcon, QPainter,
                                QPainterPath, QPen)
     from PySide6.QtSvg import QSvgRenderer
-    from PySide6.QtWidgets import QApplication, QSystemTrayIcon, QWidget
+    from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon, QWidget
 
     from ..service.client import Client, ServiceNotRunning
     from . import drawing
-    from .state import owl_state
+    from .state import WORDS, owl_state
 
     app = QApplication.instance() or QApplication(sys.argv)
     app.setApplicationName("giskard")
     app.setDesktopFileName("io.github.reshdesu.giskard")
     app.setQuitOnLastWindowClosed(False)
+    # bundled fonts (Inter, JetBrains Mono; SIL OFL, approved 2026-12-09): the UI matches the boards offline
+    from pathlib import Path
+    from PySide6.QtGui import QFont, QFontDatabase
+    for f in sorted((Path(__file__).parent / "fonts").glob("*.ttf")):
+        QFontDatabase.addApplicationFont(str(f))
+    font = QFont("Inter Variable")
+    font.setPixelSize(14)
+    app.setFont(font)
     c = drawing.colours(theme)
     still = _reduced_motion()
 
@@ -111,7 +124,7 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
 
         def _load(self):
             self.parts = [(QSvgRenderer(QByteArray(svg.encode())), QRectF(*rect))
-                          for svg, rect in drawing.tab_parts(self.state, c, edge, self.hover, self.open)]
+                          for svg, rect in drawing.tab_parts(self.state, c, edge, self.hover, self.open, theme)]
 
         def set_state(self, state: str):
             if state != self.state:
@@ -236,8 +249,20 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
             self.opener = QTimer(singleShot=True, interval=150, timeout=self.open_panel)   # hover dwell
             self.jobs, self.scripts, self.slow = [], [], 0
             self.tray = QSystemTrayIcon()
-            self.tray.setObjectName("tray-icons")   # icon only: the tray menu waits for its mockup
-            self.tray.activated.connect(lambda *_: setattr(self, "seen", time.time()))
+            self.tray.setObjectName("tray-icons")
+            # the tray menu (TrayMenu board, approved 2026-12-09): state line, Open panel,
+            # Stop everything (only while something runs), Quit giskard
+            self.menu = QMenu()
+            self.menu.setObjectName("tray-menu")
+            self.m_state = self.menu.addAction("Ready"); self.m_state.setObjectName("_tray-menu-state"); self.m_state.setEnabled(False)
+            self.m_open = self.menu.addAction("Open panel", self.open_panel); self.m_open.setObjectName("tray-menu-open")
+            self.m_stop = self.menu.addAction("Stop everything\tCtrl+Alt+End", lambda: self.safe_call("stop_all"))
+            self.m_stop.setObjectName("tray-menu-stop")
+            self.menu.addSeparator()
+            self.m_quit = self.menu.addAction("Quit giskard", self.quit); self.m_quit.setObjectName("tray-menu-quit")
+            self.menu.aboutToShow.connect(self.fill_menu)
+            self.tray.setContextMenu(self.menu)
+            self.tray.activated.connect(self.tray_clicked)
             self.state = None
             self.apply("offline")
             self.tray.show()
@@ -247,6 +272,30 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
             if poll:
                 self.timer.start()
                 self.poll()
+
+        # -- tray menu --------------------------------------------------------------------------
+        def tray_clicked(self, reason):
+            self.seen = time.time()
+            if reason == QSystemTrayIcon.Trigger and sys.platform == "win32":   # GNOME opens the menu itself
+                from PySide6.QtGui import QCursor
+                self.menu.popup(QCursor.pos())
+
+        def fill_menu(self):
+            job = next((j for j in self.jobs if j["state"] in ("running", "paused")), None)
+            if job:
+                name = os.path.splitext(os.path.basename(job["params"].get("path", job["kind"])))[0]
+                self.m_state.setText(f"● Running {name}")
+            else:
+                self.m_state.setText(WORDS.get(self.state or "offline", "Ready"))
+            self.m_stop.setVisible(job is not None)
+
+        def quit(self):
+            """Stop the service (a running script stops with it) and close the owl and the tab.
+            giskard starts again at the next login if autostart is on."""
+            self.safe_call("stop_all")
+            self.safe_call("shutdown")
+            self.tray.hide()
+            QApplication.instance().quit()
 
         # -- panel ------------------------------------------------------------------------------
         def open_panel(self):

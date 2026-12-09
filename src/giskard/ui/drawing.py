@@ -37,6 +37,10 @@ def tray_icon_path(state: str, size: int = 24, panel: str = "dark") -> Path:
     return ASSETS / "tray" / f"giskard-{state}-{size}-{panel}.svg"
 
 
+def tab_icon_path(state: str, theme: str = "dark") -> Path:
+    return ASSETS / "tab" / f"giskard-{state}-{theme}.svg"
+
+
 def tab_symbol(state: str, ink: str):
     """Tab-scale symbols for Paused, Waiting for permission and Offline (EdgeTab board, 2026-12-08):
     (x, y, w, h, viewBox, body) in the tab's upper slot. Same drawings as the Owl states board."""
@@ -69,30 +73,15 @@ def _owl_body(fill: str, mid: str, size: int = 128) -> str:
             f'{OWL_CUTS}</mask><rect width="{size}" height="128" fill="{fill}" mask="url(#{mid})"/>')
 
 
-def tab_parts(state: str, c: dict, edge: str = "left", hover: bool = False, open_: bool = False) -> list:
+def tab_parts(state: str, c: dict, edge: str = "left", hover: bool = False, open_: bool = False,
+              theme: str = "dark") -> list:
     """The status symbol (upper slot) and the chevron (lower slot, never moves) on the 16x46 tab,
     as (svg, (x, y, w, h)) pairs. ``state`` is an owl state (ui.state.STATES)."""
     ink = c["text"] if hover else c["text_2"]
     # chevron: 8x10, centred, shifted 6 px down into the lower slot
     chev = _doc(4, 24, 8, 10, "0 0 8 10", f'<path d="{ARROWS[(BACK if open_ else INTO)[edge]]}" fill="none" stroke="{ink}" '
                 'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>')
-    if state == "error":    # amber owl with a tilted "!" by its right ear
-        w = c["warning_text"]
-        # same scale as the plain owl (10 px per 106 units): 11.89 x 10.75 px, owl top still at y=7;
-        # 1 px left of the plain owl so the "!" keeps clear of the outline (comment, 2026-12-08)
-        sym = _doc(2 - 3 * 10 / 106, 7 - 8 * 10 / 106, 126 * 10 / 106, 114 * 10 / 106, "14 2 126 114", _owl_body(w, "e", 140) +
-                   f'<g transform="rotate(15 125.5 30)"><rect x="119" y="4" width="13" height="36" rx="6.5" '
-                   f'fill="{w}"/><circle cx="125.5" cy="53" r="7" fill="{w}"/></g>')
-    elif state == "recording":
-        sym = _doc(2.5, 7, 11, 11, "0 0 11 11", f'<path d="{REC_FRAME}" fill="none" stroke="{ink}" '
-                   'stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>'
-                   f'<circle cx="5.5" cy="5.5" r="2.3" fill="{c["recording"]}"/>')
-    elif state == "done":
-        sym = _doc(3.5, 7, 9, 9, "0 0 10 10", f'<path d="{TICK}" fill="none" stroke="{c["success_text"]}" '
-                   'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>')
-    elif tab_symbol(state, ink):   # paused, permission, offline: the symbol replaces the owl
-        x, y, w, h, vb, body = tab_symbol(state, ink)
-        sym = _doc(x, y, w, h, vb, body)
-    else:                   # idle: grey owl; running: green owl
-        sym = _doc(3, 7, 10, 10, "17 10 94 106", _owl_body(c["success_text"] if state == "running" else ink, "o"))
+    # status: the selected owl state icon, 12 px in the upper slot (EdgeTab board, approved 2026-12-09)
+    x = 1.5 if edge == "left" else 2.5
+    sym = (tab_icon_path(state, theme).read_text(encoding="utf-8"), (x, 5, 12, 12))
     return [sym, chev]

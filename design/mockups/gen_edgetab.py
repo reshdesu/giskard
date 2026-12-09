@@ -26,12 +26,12 @@ STATES = [
     ("hover", "Hover", "Same size; the tab turns one step stronger and the arrow darkens, so you know it's live."),
     ("open", "Open", "Arrow flips to point back at the edge: click it to close."),
     ("running", "Running", "Green light sweeps around the tab and the owl turns green."),
-    ("done", "Done", "Green tick above the arrow after a run ends; stays until you hover or open the panel."),
-    ("recording", "Recording", "Red sweep, and a steady REC symbol (red dot in viewfinder corners) above the arrow."),
-    ("error", "Needs a look", "Amber sweep; the owl turns amber with a tilted \"!\" by its ear until you open the panel."),
-    ("paused", "Paused (new, for review)", "Pause bars replace the owl while a screen job waits for you to stop using the computer. No sweep."),
-    ("permission", "Needs your OK (new, for review)", "A key replaces the owl while GNOME or Windows asks for your yes. No sweep."),
-    ("offline", "Service not running (new, for review)", "The sleeping owl: outline, eyes closed, beak kept. No sweep."),
+    ("done", "Done", "The owl with a green tick badge after a run ends; stays until you hover or open the panel."),
+    ("recording", "Recording", "Red sweep, and the owl with the REC badge (red dot in viewfinder corners)."),
+    ("error", "Needs a look", "Amber sweep; the owl turns amber with a \"!\" badge until you open the panel."),
+    ("paused", "Paused", "The owl with a pause badge while a screen job waits for you to stop using the computer. No sweep."),
+    ("permission", "Needs your OK", "The owl with a key badge while GNOME or Windows asks for your yes. No sweep."),
+    ("offline", "Service not running", "The sleeping owl: the same filled owl, eyes closed. No sweep."),
 ]
 
 def cell(theme, key, label, desc):
@@ -65,38 +65,6 @@ def screen(theme, edge, seam, state):
     return (f'<div data-theme="{theme}" style="position:relative;width:150px;height:150px;overflow:hidden;background:{t["bg"]}">'
             f'<div style="position:absolute;{pos}"><div style="transform:scale(3);transform-origin:{origin}">{ES.tab(c, state, edge, seam)}</div></div></div>')
 
-import gen_owlstates as OS
-FAMILY = [("hidden", "idle", "Ready"), ("running", "running", "Running"), ("done", "done", "Done"), ("recording", "recording", "Recording"),
-          ("error", "error", "Needs a look"), ("paused", "paused", "Paused"), ("permission", "permission", "Needs your OK"), ("offline", "offline", "Service not running")]
-
-
-def family_icon(state, theme):
-    svg = OS.decided(state, theme, 12)
-    svg = re.sub(r'^<div[^>]*>', '', svg)[:-len('</div>')]          # drop the board's grey slot box
-    return re.sub(r'id="([^"]+)"', lambda m: f'id="tab-{m.group(1)}"', svg).replace('url(#', 'url(#tab-')
-
-
-def family():
-    rows = ""
-    for theme, name in (("dark", "Dark"), ("light", "Light"), ("dark-hc", "Dark, high contrast"), ("light-hc", "Light, high contrast")):
-        t = TH[theme]
-        c = ES.static_colours(theme, t, EL)
-        cells = ""
-        for tab_state, fam, word in FAMILY:
-            big = f'<div style="transform:scale(4);transform-origin:left center">{ES.tab(c, tab_state, "left", family=family_icon(fam, theme))}</div>'
-            cells += (f'<div style="display:flex;flex-direction:column;gap:6px;width:120px">'
-                      f'<div style="position:relative;height:200px;border-radius:6px;background:{t["bg"]};border:1px solid {t["border"]};overflow:hidden;display:flex;align-items:center">'
-                      f'<div style="height:46px;display:flex;align-items:center">{big}</div>'
-                      f'<div style="position:absolute;right:8px;bottom:8px;display:flex;align-items:center;height:50px;width:24px;background:{t["bg"]}">{ES.tab(c, tab_state, "left", family=family_icon(fam, theme))}</div></div>'
-                      f'<div style="font-size:12px;font-weight:600;color:{t["text"]}">{word}</div></div>')
-        rows += (f'<section data-theme="{theme}" style="background:{t["surface"]};color:{t["text"]};padding:16px 20px;border-radius:8px;display:flex;flex-direction:column;gap:10px">'
-                 f'<h3 style="font-size:15px;font-weight:600;margin:0">{name}</h3><div style="display:grid;grid-template-columns:repeat(8,120px);gap:16px">{cells}</div></section>')
-    t = TH["light"]
-    return (f'<div data-ui="edge-tab-family-option"><h2 style="font-size:19px;font-weight:600;color:{t["text"]};margin:0">Proposed 2026-12-08 (for review): the selected owl state icons in the tab</h2>'
-            f'<p style="margin:6px 0 0;font-size:14px;color:{t["text2"]};max-width:1060px">Every state shows the owl, exactly the icon from Owl states (selected), at 12 px, with its corner badge; '
-            f'the sweep stays for live states. Zoomed 4x, real size bottom right. If you pick this, it replaces the symbols in the sheets below and in the app.</p></div>{rows}')
-
-
 def compare():
     rows = ""
     for theme, name in (("dark", "Dark"), ("light", "Light"), ("dark-hc", "Dark, high contrast"), ("light-hc", "Light, high contrast")):
@@ -118,10 +86,10 @@ def compare():
 body = f'''<div class="gk" style="width:1280px;box-sizing:border-box;padding:24px;background:{TH["light"]["bg"]};display:flex;flex-direction:column;gap:20px">
 <div><h1 style="font-size:22px;font-weight:600;color:{TH["light"]["text"]}">Edge tab: every state, zoomed 4x (real size bottom right)</h1>
 <p style="margin:6px 0 0;font-size:14px;color:{TH["light"]["text2"]};max-width:900px">The tab sits on the screen edge (the line on the left). Status lives inside the tab, above the arrow, so nothing
-sticks out: a sweep in the state colour while live, a steady REC symbol while recording, a green tick when done, an amber owl with a "!" when something needs a look. With no status, the giskard owl sits there.</p></div>
-{family()}{compare()}{sheet("dark", "Dark")}{sheet("light", "Light")}{sheet("dark-hc", "Dark, high contrast")}{sheet("light-hc", "Light, high contrast")}</div>'''
+sticks out: the selected owl state icon from the Owl states board (approved 2026-12-09), with a sweep in the state colour while live.</p></div>
+{compare()}{sheet("dark", "Dark")}{sheet("light", "Light")}{sheet("dark-hc", "Dark, high contrast")}{sheet("light-hc", "Light, high contrast")}</div>'''
 
 css = ES.SWEEP_CSS
-html = page("giskard edge tab states", body, css, props='{"$preview":{"width":1280,"height":7330}}')
+html = page("giskard edge tab states", body, css, props='{"$preview":{"width":1280,"height":6110}}')
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "EdgeTab.dc.html"), "w").write(html)
 print("ok", len(html))

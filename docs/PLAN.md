@@ -38,13 +38,9 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
   rows with a Rejected row. Every window board has all four themes (Theme tweak, `data-theme`).
   No-extras check (`tests/test_no_extras.py`) removed an unmocked tab tooltip and tray menu, and
   found 3 tab states with no mockup: Paused, Needs your OK, Offline, now on the EdgeTab board for review.
-- **Parked 2026-12-08 late (usage limit). Approved, to build next:** (1) edge tab shows the
-  selected owl state icon (12 px, `gen_owlstates.decided`) in every state: export per giskard theme
-  (e.g. assets/tab/) and use it in `drawing.tab_parts`, sweep unchanged; (2) tray menu from the
-  TrayMenu board: Open panel, Stop everything (only while running), Quit giskard (service shutdown +
-  quit UI); objectNames tray-menu-open/-stop/-quit, extend `inventory()`. Done on boards, not yet in
-  app: Offline is now the filled owl with closed eyes (no outline exception; update SPEC "One owl
-  source" wording). Open: font bundling (Inter, JetBrains Mono) still unanswered.
+- **Built 2026-12-09:** edge tab shows the selected owl icon in every state (assets/tab/, from
+  `export_tray.py`); tray menu with Open panel / Stop everything / Quit giskard; Inter and JetBrains
+  Mono bundled. Next: Recorder window from the Recorder board, then the replay test on odin.
 - **Edge panel built 2026-12-08** (`src/giskard/ui/panel.py`): slide in/out, run status + Stop, Record,
   New script, scripts with Run. Left to do: drag the tab to any outer edge (top/bottom need the wide
   layout), remember the spot; bundle Inter + JetBrains Mono (asked the person to OK the download).

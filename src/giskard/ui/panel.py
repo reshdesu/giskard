@@ -156,6 +156,7 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path):
             self.stop.setMinimumHeight(36)
             self.stop.clicked.connect(lambda: call("stop_all")); r.addWidget(self.stop)
             v.addWidget(self.run)
+            self.run.setVisible(False)   # until the first status says something runs
             self.idle = QFrame(); self.idle.setObjectName("idle-status")
             i = QHBoxLayout(self.idle); i.setContentsMargins(12, 12, 12, 12); i.setSpacing(10)
             mark = QLabel("✓"); mark.setObjectName("_done-mark"); mark.setFixedSize(20, 20); mark.setAlignment(Qt.AlignCenter)

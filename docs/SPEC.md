@@ -340,16 +340,18 @@ Rules:
 - **Symbol placement (decided 2026-12-08, changed the same day):** at every size the symbol is a
   **corner badge** on the owl's top-right ear, with a 1 px cut-out around it, so the owl stays full
   size and keeps about 90% of the slot. One pattern, no speech bubble (the bubble shrank the owl to
-  64%). A bubble may come back only as a touch on big empty or Failure screens, mocked up first. The edge tab keeps its own signed-off
-  layout (symbol in the upper slot; owl with "!" beside it for Needs a look).
+  64%). A bubble may come back only as a touch on big empty or Failure screens, mocked up first. The edge tab shows the same icon,
+  12 px, in its upper slot in every state (approved 2026-12-09; `assets/tab/`), plus the sweep.
+- **Tray menu (approved 2026-12-09):** click the owl: a state line, Open panel, Stop everything
+  (only while something runs), Quit giskard (stops any script and the service, closes the owl and
+  the tab; autostart brings giskard back at the next login).
 - The Owl states board in the mockups is the drawing of record; build to it.
 - **One owl source:** body, eyes, beak and the closed eyes come from `giskard.ui.drawing`
   (`OWL_BODY`, `EYES`/`EYE_R`, `BEAK`, `CLOSED_EYES`); `tests/test_owl_shapes.py` fails if any
   asset or board drifts. Kept differences, on purpose: the full face (face line, wings) only at
-  48 px and up; the sleeping (Offline) owl's outline is
-  about 1.2 screen pixels at every size, so it is a little thicker in owl units when small and
-  never fades out (its shapes stay identical; only the line weight changes). The closed eyes are
-  derived from the eye radius, so they follow any change to the eyes.
+  48 px and up. The sleeping (Offline) owl is the same filled owl with its eyes cut as closed
+  lines (changed 2026-12-08 from an outline). The closed eyes are derived from the eye radius, so
+  they follow any change to the eyes.
 
 **Linux (GNOME Wayland):** native Wayland clients can't stay on top or pick their position, so
 the panel window runs under XWayland (`QT_QPA_PLATFORM=xcb`) as an override-redirect window

@@ -5,6 +5,7 @@ import edgetab_spec as ES
 
 def camel(k): return re.sub(r'-(\w)', lambda m: m.group(1).upper(), k)
 TH = {n: {camel(k): v for k, v in t.items()} for n, t in T["themes"].items()}
+TH["tpl"] = {k: "{{t.%s}}" % k for k in TH["dark"]}   # templated colours, for boards with a theme tweak
 
 # Full-face cuts from assets/app-icon-48.svg (face line, wing swooshes); used at 48 px and up.
 FACE = ('<path d="M64 38 C59 31.5 52.5 29.5 46 30 C35 31 28 41.5 28 56 C28 74 44.5 86.5 64 86.5 C83.5 86.5 99.5 74 99.5 56 '
