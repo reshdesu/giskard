@@ -101,7 +101,11 @@ SYM_BOX = {  # approx centre and size of each symbol in owl units, for fitting i
 def body_markup(state, theme, u, full, mid, extra_cut=""):
     t = TH[theme]
     colour = {"running": t["successText"], "error": t["warningText"]}.get(state, t["text2"])
-    cuts = (FACE.format(w=max(1.75, 0.75 * u)) if full else "") + ES.OWL_CUTS + extra_cut
+    eyes = ES.OWL_CUTS
+    if state == "offline":   # asleep: the same filled owl, eyes closed (cut as lines), beak kept
+        eyes = (f'<path d="{ES.CLOSED_EYES}" fill="none" stroke="black" stroke-width="{max(5, 1.15 * u):.2f}" stroke-linecap="round"/>'
+                f'<path d="{ES.BEAK}" fill="black"/>')
+    cuts = (FACE.format(w=max(1.75, 0.75 * u)) if full else "") + eyes + extra_cut
     return (f'<mask id="{mid}" maskUnits="userSpaceOnUse" x="-20" y="-20" width="180" height="170">'
             f'<path d="{ES.OWL_BODY}" fill="white" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>{cuts}</mask>'
             f'<rect x="-20" y="-20" width="180" height="170" fill="{colour}" mask="url(#{mid})"/>')
@@ -168,13 +172,7 @@ def decided(key, theme, size):
     if key in SYM_BOX:
         return place_corner(key, theme, size)
     u = SQ[3] / size
-    if key == "offline":
-        c = TH[theme]["text2"]
-        inner = (f'<path d="{ES.OWL_BODY}" fill="none" stroke="{c}" stroke-width="{1.2 * u}" stroke-linejoin="round"/>'
-                 f'<path d="{ES.CLOSED_EYES}" fill="none" stroke="{c}" stroke-width="{max(5, 1.15 * u)}" stroke-linecap="round"/>'
-                 f'<path d="{ES.BEAK}" fill="{c}"/>')
-    else:
-        inner = body_markup(key, theme, u, size >= 48, f"pd-{theme}-{key}-{size}")
+    inner = body_markup(key, theme, u, size >= 48, f"pd-{theme}-{key}-{size}")
     return slot(inner, size, theme)
 
 CMP_INTRO = ('<div><h1 style="font-size:20px;font-weight:600;color:{c}">Where should the symbol go? Decided 2026-12-08: corner badge below 48 px, speech bubble at 48 px and up</h1>'
