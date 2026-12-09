@@ -256,6 +256,9 @@ class LinuxRecorder:
         """A press at ``pos``: a new click step, or turn the last click into a double click."""
         if self.builder.paused:
             return last_click
+        self.link.poll(force=True)             # fresh tab and panel position
+        if self.link.ignored(pos):             # a click on giskard's own tab or panel
+            return last_click
         frame = self.backend.grab()
         now = time.monotonic()
         t0, prev = last_click

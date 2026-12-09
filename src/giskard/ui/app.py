@@ -350,6 +350,9 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
             except (ServiceNotRunning, OSError, EOFError, Exception):  # noqa: BLE001
                 self.client, self.status = None, None
             self.apply(owl_state(self.status, self.seen))
+            if self.status and self.status.get("recording"):     # clicks on the tab or panel aren't steps
+                ws = [w for w in (self.tab, self.panel, getattr(self, "strip", None)) if w is not None and w.isVisible()]
+                self.safe_call("panel_rects", rects=[[w.x(), w.y(), w.width(), w.height()] for w in ws])
             self.slow += 1
             if self.panel.is_open or self.slow % 4 == 0:    # jobs and scripts: 1 s, or every poll while open
                 from ..mcp import list_scripts

@@ -66,6 +66,12 @@ def step_of(job: dict) -> tuple[int, int, str] | None:
     return None
 
 
+def record_log_path() -> Path:
+    from ..mcp import config_dir
+    config_dir().mkdir(parents=True, exist_ok=True)
+    return config_dir() / "last-record.log"
+
+
 def hint_seen_path() -> Path:
     from ..mcp import config_dir
     return config_dir() / "panel-hint-seen"
@@ -76,9 +82,9 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
     from PySide6.QtGui import QIcon, QPainter, QPixmap
     from PySide6.QtSvg import QSvgRenderer
     from PySide6.QtSvgWidgets import QSvgWidget
-    from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QLayout, QPushButton, QSizePolicy, QVBoxLayout, QWidget
+    from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
-    from .drawing import OWL_BODY, OWL_CUTS
+    from .drawing import OWL_BODY, OWL_CUTS, REC_FRAME
 
     hc = theme.endswith("-hc")
     left = edge == "left"
@@ -201,9 +207,9 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
             self.setObjectName("edge-panel")
             self.setFixedWidth(W)
             self.setStyleSheet(qss)
+            self.ensurePolished()
             self.setAccessibleName("giskard panel")
             v = QVBoxLayout(self)
-            v.setSizeConstraint(QLayout.SetFixedSize)          # only as tall as what it shows
             v.setContentsMargins(12, 12, 12, 12)
             v.setSpacing(12)
 
@@ -214,6 +220,7 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
             names = QVBoxLayout(); names.setSpacing(0)
             names.addWidget(label("giskard", "font-size:15px;font-weight:600"))
             self.status_word = label("Ready", f"font-size:12px;color:{c['text_2']}", "idle-status")
+            self.status_word.setWordWrap(True)
             names.addWidget(self.status_word)
             h.addLayout(names, 1)
             self.open_btn = icon_button(I_OPEN, "Open giskard window", c["text_2"])
@@ -284,14 +291,15 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
             # Record: the one filled button
             act = QWidget(); act.setObjectName("actions")
             a = QVBoxLayout(act); a.setContentsMargins(0, 0, 0, 0)
-            self.rec = QPushButton("Record"); self.rec.setObjectName("record")
-            self.rec.setIcon(svg_icon(f'<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14">'
-                                      f'<circle cx="7" cy="7" r="6" fill="{c["on_accent"]}"/><circle cx="7" cy="7" r="5" fill="{c["recording"]}"/></svg>',
-                                      "", 14, 14))
-            self.rec.setIconSize(QSize(14, 14))
-            self.rec_icons = (self.rec.icon(), svg_icon(
-                '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" '
-                'fill="none" stroke="currentColor" stroke-width="2"/></svg>', c["text_disabled"], 14, 14))
+            self.rec = QPushButton("  Record"); self.rec.setObjectName("record")
+            def rec_svg(ink, dot):   # REC viewfinder: corners split apart around a red dot (PanelModern board)
+                return ('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 11 11"><path '
+                        f'd="{REC_FRAME}" fill="none" stroke="{ink}" stroke-width="1.2" stroke-linecap="round" '
+                        f'stroke-linejoin="round"/><circle cx="5.5" cy="5.5" r="2.4" fill="{dot}"/></svg>')
+            self.rec_icons = (svg_icon(rec_svg(c["on_accent"], c["recording"]), "", 16, 16),
+                              svg_icon(rec_svg(c["text_disabled"], c["text_disabled"]), "", 16, 16))
+            self.rec.setIcon(self.rec_icons[0])
+            self.rec.setIconSize(QSize(16, 16))
             self.rec.setCursor(Qt.PointingHandCursor)
             self.rec.clicked.connect(self.record)
             a.addWidget(self.rec)
@@ -322,6 +330,7 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
             why = label("Press Record and do the task once. giskard turns it into a script you can run again.",
                         f"font-size:13px;color:{c['text_2']}")
             why.setWordWrap(True); why.setAlignment(Qt.AlignCenter); why.setFixedWidth(240)
+            why.ensurePolished(); why.setFixedHeight(why.heightForWidth(240))     # wrapped text: reserve its real height
             e.addWidget(why, 0, Qt.AlignHCenter)
             write = QPushButton("Write a script instead"); write.setProperty("kind", "link")
             write.setCursor(Qt.PointingHandCursor); write.clicked.connect(self.new_script)
@@ -356,17 +365,30 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
             self.anim.setEasingCurve(QEasingCurve.OutCubic)
             self.is_open = False
 
+        def fit(self):
+            """320 px wide always; only as tall as what it shows (the board)."""
+            lay = self.layout()
+            lay.activate()
+            h = lay.totalHeightForWidth(W) if lay.hasHeightForWidth() else lay.totalSizeHint().height()
+            if h == self.height() and self.minimumHeight() == h:
+                return
+            self.setFixedHeight(h)
+            scr = getattr(self, "_screen", None)
+            if scr is not None and self.isVisible() and self.anim.state() != QPropertyAnimation.Running:
+                g = scr.geometry()                     # stay centred on the tab as the height changes
+                self.move(self.x(), g.top() + BAND_TOP + BAND_H // 2 - h // 2)
+
         # -- slide ------------------------------------------------------------------------------
         def geometry_for(self, open_: bool, screen):
             g = screen.geometry()
-            self.adjustSize()
+            self.fit()
             y = g.top() + BAND_TOP + BAND_H // 2 - self.height() // 2     # centred on the tab
             if left:
                 return (g.left() if open_ else g.left() - W), y
             return (g.right() - W + 1 if open_ else g.right() + 1), y
 
         def slide(self, open_: bool, screen, still: bool):
-            self.is_open = open_
+            self.is_open, self._screen = open_, screen
             x, y = self.geometry_for(open_, screen)
             if not self.isVisible():
                 sx, sy = self.geometry_for(False, screen)
@@ -407,6 +429,11 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
                 n, total = (st[0], st[1]) if st else (0, 1)
                 self.job_step.setText(f"Step {n} of {total} · {st[2]}" if st else "Starting")
                 self.fill.setFixedWidth(max(0, int((W - 48) * (n - 1) / max(total, 1))))
+            elif self._record_failed():
+                self.status_word.setText(self._rec_error)
+                self.status_word.setStyleSheet(f"font-size:12px;color:{c['error_text']}")
+            elif getattr(self, "_rec_proc", None) is not None:
+                self.status_word.setText("Starting…")
             else:
                 self.status_word.setText("Ready")
                 self.status_word.setStyleSheet(f"font-size:12px;color:{c['text_2']}")
@@ -446,11 +473,11 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
                 if key != self._caps_shown:
                     self._caps_shown = key
                     self._fill_caps(rec.get("steps") or [], rec.get("count", 0))
-                self.adjustSize()
+                self.fit()
             elif was:
                 self._shown = None              # back to the scripts: refill and resize
                 self.act.setVisible(True)
-                self.adjustSize()
+                self.fit()
 
         def _fill_caps(self, steps: list[dict], count: int):
             while self.cap_rows.count():
@@ -501,7 +528,7 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
             self.list.setVisible(bool(rows))
             self.empty.setVisible(not rows)
             self.hint.setVisible(not rows and not hint_seen_path().exists())
-            self.adjustSize()
+            self.fit()
 
         def hint_done(self):
             try:
@@ -510,13 +537,31 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
             except OSError:
                 pass
             self.hint.setVisible(False)
-            self.adjustSize()
+            self.fit()
 
         # -- actions ----------------------------------------------------------------------------
         def record(self):
             scripts_dir.mkdir(parents=True, exist_ok=True)
             out = scripts_dir / time.strftime("recording-%Y%m%d-%H%M%S.yaml")
-            subprocess.Popen([sys.executable, "-m", "giskard", "record", str(out)], start_new_session=True)
+            log = open(record_log_path(), "w", encoding="utf-8")
+            self._rec_proc = subprocess.Popen([sys.executable, "-m", "giskard", "record", str(out)],
+                                              stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+            log.close()
+            self._rec_error = None
+            self.status_word.setText("Starting…")
+
+        def _record_failed(self) -> str | None:
+            """Why the last Record didn't start, shown under the name instead of failing silently."""
+            p = getattr(self, "_rec_proc", None)
+            if p is not None and p.poll() not in (None, 0):
+                lines = [l for l in record_log_path().read_text(encoding="utf-8", errors="replace").splitlines() if l.strip()]
+                why = lines[-1].removeprefix("error: ") if lines else f"exit code {p.returncode}"
+                if "no frames from PipeWire" in why:
+                    why = "the screen share sent no picture. Press Record to try again."
+                self._rec_error, self._rec_proc = f"Recording didn't start: {why}", None
+            elif p is not None and p.poll() == 0:
+                self._rec_proc = None
+            return getattr(self, "_rec_error", None)
 
         def new_script(self):
             scripts_dir.mkdir(parents=True, exist_ok=True)

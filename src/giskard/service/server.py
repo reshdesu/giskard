@@ -91,6 +91,8 @@ class Service:
         self._methods["recording"] = self.set_recording
         self._methods["recording_sync"] = self.recording_sync
         self._methods["recording_cmd"] = self.recording_cmd
+        self._methods["panel_rects"] = self.set_panel_rects
+        self.panel_rects: list[list[int]] = []    # the edge tab and panel on screen: clicks there aren't steps
 
     # -- jobs ---------------------------------------------------------------------------------
     def bot(self):
@@ -215,14 +217,20 @@ class Service:
 
     REC_SHOWN = 50                                # the panel lists the last steps only
 
-    def recording_sync(self, steps: list[dict], paused: bool = False) -> list[str]:
-        """The recorder sends what it captured; gets back what the panel asked for since."""
+    def recording_sync(self, steps: list[dict], paused: bool = False) -> dict:
+        """The recorder sends what it captured; gets back what the panel asked for since, and
+        where the tab and panel are (clicks on giskard itself are not steps)."""
         r = self.recording
         if r is None:
-            return []
+            return {"cmds": [], "ignore": self.panel_rects}
         r.update(steps=steps[-self.REC_SHOWN:], count=len(steps), paused=paused)
         cmds, self._rec_cmds = self._rec_cmds, []
-        return cmds
+        return {"cmds": cmds, "ignore": self.panel_rects}
+
+    def set_panel_rects(self, rects: list[list[int]]) -> bool:
+        """The UI says where its tab and open panel are, in desktop coordinates."""
+        self.panel_rects = [list(map(int, r)) for r in rects][:4]
+        return True
 
     def recording_cmd(self, cmd: str) -> bool:
         """From the panel: pause, resume, undo or stop (Stop and save)."""
