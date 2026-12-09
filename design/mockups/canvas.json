@@ -4,7 +4,7 @@
   "boards": {
     "Cursor.dc.html": {
       "h": 2280,
-      "title": "Pointer while giskard drives: owl foot traced from photos, round 2 (for review)",
+      "title": "Pointer while giskard drives: cute cartoon owl foot, round 3 (for review)",
       "w": 1280,
       "x": 7004,
       "y": 1920
@@ -167,6 +167,13 @@
       "w": 1280,
       "x": 10880,
       "y": 11260
+    },
+    "CursorRound2.dc.html": {
+      "h": 2280,
+      "title": "Rejected: owl foot traced from photos, round 2 (wanted cartoon and cute)",
+      "w": 1280,
+      "x": 12240,
+      "y": 11260
     }
   },
   "createdOnFiles": {
@@ -202,7 +209,7 @@
     },
     "row-rejected": {
       "kind": "title1",
-      "maxW": 12160,
+      "maxW": 13520,
       "text": "Rejected",
       "w": 240,
       "x": 0,
@@ -248,7 +255,8 @@
     "EdgePanelOld.dc.html",
     "RecorderOld.dc.html",
     "EdgeTabSmall.dc.html",
-    "CursorOld.dc.html"
+    "CursorOld.dc.html",
+    "CursorRound2.dc.html"
   ],
   "pages": [],
   "title": "Giskard mockups"

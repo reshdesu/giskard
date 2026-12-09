@@ -1,5 +1,5 @@
 """Cursor board: the owl foot that shows while giskard drives the mouse (for review, 2026-12-09).
-Owl foot pointer variants (round 2, traced from the person's photos) at 24/32/48 px, light and dark desktops, colour-blind previews, Windows (system
+Owl foot pointer variants (round 3: cartoon, cute like the logo) at 24/32/48 px, light and dark desktops, colour-blind previews, Windows (system
 cursor swap) vs GNOME Wayland (a claw badge that rides beside the person's own arrow), hover and
 click feedback, reduce motion. Mockup only: nothing is built yet."""
 import math, os, sys
@@ -9,14 +9,12 @@ from common import T, page
 L, D = T["themes"]["light"], T["themes"]["dark"]
 G = T["brand"]; CLAW = "#1E252D"; EDGE = "#10151B"; WHITE = "#FFFFFF"
 
-# ---------------------------------------------------------------- the owl foot, traced
-# Traced over the person's reference photo of a great horned owl's foot (overlay, 447 px photo coords):
-# zygodactyl, four toes in an X, each a chain of bumpy pads, ending in a dark, strongly hooked claw.
-PALM = [(212, 250, 46), (180, 262, 34), (248, 262, 34)]
-TOES = [([(168, 238, 27), (161, 187, 25), (154, 137, 19), (152, 98, 19)], (149, 22), -0.16),   # (pads palm->out, claw tip, hook)
-        ([(238, 190, 22), (260, 152, 20), (281, 124, 16), (305, 96, 19)], (356, 30), 0.20),
-        ([(262, 272, 21), (287, 286, 17), (312, 301, 17)], (373, 342), 0.16),
-        ([(150, 298, 19), (136, 322, 16), (126, 346, 16)], (106, 400), -0.18)]
+# ---------------------------------------------------------------- the owl foot, cartoon
+# Round 3 (person: "more cartoon", "our logo owl is cute so the talon can be cute"). Anatomy from the
+# traced photo (round 2, in Rejected): four toes in a zygodactyl X, two forward about 50 degrees apart,
+# two back, each ending in a hooked claw. Drawn like the logo: filled, plump, rounded, one soft knuckle
+# per toe, soft curved claws, a bold dark outline. The front-left claw is the longest; its tip clicks.
+TOE_ANGLES = [-125, -76, 8, 104]      # front-left (click), front-right, back-right, back-left
 
 def claw_path(B, T, w, bend):
     """Hooked claw from base centre B to tip T, base width w; bend bulges it sideways (fraction of length)."""
@@ -27,71 +25,64 @@ def claw_path(B, T, w, bend):
     f = lambda p: f"{p[0]:.2f} {p[1]:.2f}"
     return f"M{f(bl)} C{f(c1)} {f(c2)} {f(T)} C{f(i1)} {f(i2)} {f(br)} Z"
 
-def _xf(p, ang, rm, c=(212, 250)):
-    a = math.radians(ang); x, y = p[0] - c[0], p[1] - c[1]
-    q = (c[0] + x * math.cos(a) - y * math.sin(a), c[1] + x * math.sin(a) + y * math.cos(a))
-    return q + (p[2] * rm,) if len(p) > 2 else q
+def hull(c1, c2):
+    """Tapered toe: the outline around two circles (base and tip)."""
+    (x1, y1, r1), (x2, y2, r2) = c1, c2
+    d = math.hypot(x2 - x1, y2 - y1); th = math.atan2(y2 - y1, x2 - x1); a = math.acos(max(-1, min(1, (r1 - r2) / d)))
+    pt = lambda x, y, r, t: (x + r * math.cos(t), y + r * math.sin(t))
+    pts = [pt(x1, y1, r1, th + a), pt(x2, y2, r2, th + a), pt(x2, y2, r2, th - a), pt(x1, y1, r1, th - a)]
+    return "M" + " L".join(f"{x:.2f} {y:.2f}" for x, y in pts) + "Z"
 
-def tune(toes, keep, claw_k, bend_k=1.0):
-    """keep[i] pads on toe i; claw_k[i] scales its claw; bend_k deepens every hook."""
-    out = []
-    for (pads, tip, bend), k, ck in zip(toes, keep, claw_k):
-        x, y, _ = pads[-1]; p = pads[:k]; lx, ly, _ = p[-1]
-        out.append((p, (lx + (tip[0] - x) * ck, ly + (tip[1] - y) * ck), bend * bend_k))
-    return out
-
-FEET = {   # variant: (palm, toes, turn in degrees, pad size, link width); toe 0's claw is the click point
-    "foot": (PALM, tune(TOES, [4, 4, 3, 3], [1.4, 0.8, 0.85, 0.85], 1.25), -30, 1.25, 0.68),
-    "chunky": ([(212, 250, 46), (184, 262, 36), (244, 262, 36)], tune(TOES, [3, 3, 2, 2], [1.9, 1.2, 1.3, 1.3], 1.7), -30, 1.65, 0.68),
+FEET = {   # palm radius; per toe: (length, base radius, tip radius, claw length, claw width x tip radius, hook)
+    "plump": (64, [(198, 40, 31, 72, 1.5, -0.26), (150, 38, 29, 45, 1.45, 0.24), (132, 36, 28, 42, 1.45, 0.26), (138, 36, 28, 42, 1.45, -0.26)]),
+    "bean": (68, [(180, 46, 37, 63, 1.35, -0.32), (132, 44, 35, 36, 1.3, 0.30), (114, 42, 34, 36, 1.3, 0.32), (120, 42, 34, 36, 1.3, -0.32)]),
 }
 
 def _foot(v):
-    """Body (green) and claw (dark) elements in 32-unit grid coords, plus the hotspot."""
-    palm, toes, ang, rm, link = FEET[v]
-    P = [_xf(p, ang, rm) for p in palm]
-    T = [([_xf(p, ang, rm) for p in pads], _xf(tip, ang, 1), bend) for pads, tip, bend in toes]
-    circ = P + [p for pads, _, _ in T for p in pads]
-    xs = [x - r for x, y, r in circ] + [t[0] for _, t, _ in T]; xe = [x + r for x, y, r in circ] + [t[0] for _, t, _ in T]
-    ys = [y - r for x, y, r in circ] + [t[1] for _, t, _ in T]; ye = [y + r for x, y, r in circ] + [t[1] for _, t, _ in T]
-    k = 30.5 / max(max(xe) - min(xs), max(ye) - min(ys)); ox, oy = min(xs), min(ys)
-    g = lambda x, y: ((x - ox) * k + 0.75, (y - oy) * k + 0.75)
-    body, claws = [], []
-    for x, y, r in P:
-        cx, cy = g(x, y); body.append(("circle", f'cx="{cx:.2f}" cy="{cy:.2f}" r="{r * k:.2f}"'))
-    for pads, tip, bend in T:
-        pts = [(P[0][0], P[0][1], pads[0][2])] + pads
-        for (x1, y1, r1), (x2, y2, r2) in zip(pts, pts[1:]):
-            (a1, b1), (a2, b2) = g(x1, y1), g(x2, y2)
-            n = math.hypot(a2 - a1, b2 - b1); w = 2 * min(r1, r2) * k * link; an = math.degrees(math.atan2(b2 - b1, a2 - a1))
-            body.append(("rect", f'x="{a1:.2f}" y="{b1 - w / 2:.2f}" width="{n:.2f}" height="{w:.2f}" rx="{w / 2:.2f}" transform="rotate({an:.1f} {a1:.2f} {b1:.2f})"'))
-        for x, y, r in pads:
-            cx, cy = g(x, y); body.append(("circle", f'cx="{cx:.2f}" cy="{cy:.2f}" r="{r * k:.2f}"'))
-        x, y, r = pads[-1]; dx, dy = tip[0] - x, tip[1] - y; n = math.hypot(dx, dy)
-        claws.append(("path", claw_path(g(x + dx / n * r * 0.25, y + dy / n * r * 0.25), g(*tip), r * k * 1.55, bend)))
-    return body, claws, g(*T[0][1])
+    """Body (green) and claw elements in 32-unit grid coords, plus the hotspot (front-left claw tip)."""
+    palm, toes = FEET[v]
+    circles, hulls, claws, tips = [(0, 0, palm)], [], [], []
+    for ang, (ln, rb, rt, cl, cw, bend) in zip(TOE_ANGLES, toes):
+        ux, uy = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+        b = (ux * rb * 0.4, uy * rb * 0.4, rb); e = (ux * ln, uy * ln, rt)
+        hulls.append((b, e)); circles.append(e)
+        circles.append((b[0] + (e[0] - b[0]) / 2, b[1] + (e[1] - b[1]) / 2, (rb + rt) / 2 * 1.08))   # one soft knuckle
+        tip = (ux * (ln + rt + cl), uy * (ln + rt + cl))
+        claws.append(((ux * (ln + rt * 0.2), uy * (ln + rt * 0.2)), tip, rt * cw, bend)); tips.append(tip)
+    xs = [x - r for x, y, r in circles] + [t[0] for t in tips]; xe = [x + r for x, y, r in circles] + [t[0] for t in tips]
+    ys = [y - r for x, y, r in circles] + [t[1] for t in tips]; ye = [y + r for x, y, r in circles] + [t[1] for t in tips]
+    k = 30 / max(max(xe) - min(xs), max(ye) - min(ys)); ox, oy = min(xs), min(ys)
+    g = lambda x, y: ((x - ox) * k + 1, (y - oy) * k + 1)
+    gc = lambda c: g(c[0], c[1]) + (c[2] * k,)
+    body = [("path", hull(gc(b), gc(e))) for b, e in hulls]
+    body += [("circle", 'cx="%.2f" cy="%.2f" r="%.2f"' % gc(c)) for c in circles]
+    cl = [("path", claw_path(g(*B), g(*T), w * k, bend)) for B, T, w, bend in claws]
+    return body, cl, g(*tips[0])
 
 SHAPES, HOT = {}, {}
 for _v in FEET:
     _b, _c, HOT[_v] = _foot(_v)
-    SHAPES[_v] = [("claw",) + e for e in _c] + [("body",) + e for e in _b]     # claws first: they grow out from under the pads
+    SHAPES[_v] = [("claw",) + e for e in _c] + [("body",) + e for e in _b]     # claws first: they grow out from under the toes
 # the person's own pointer, for the GNOME and hand-back scenes
 SHAPES["sysarrow"] = [("body", "path", "M2 2 L2 24.5 L7.4 19.6 L10.8 27.4 L14.4 25.8 L11 18.2 L18.2 18.2 Z")]; HOT["sysarrow"] = (2, 2)
 VARIANTS = [
-    ("foot", "A · Owl foot", "Traced from your photo: four padded toes in an X, dark hooked claws. The front claw is the longest and its tip is the click point.", True),
-    ("chunky", "B · Chunky talon", "The same foot drawn like the cartoon: fatter toes, bigger, deeper hooks. Reads better at 24 px, less like a real owl.", False),
+    ("plump", "A · Plump foot", "Cartoon owl foot like the logo: plump rounded toes, soft hooked claws in dark ink. The front claw is the longest; its tip is the click point.", True),
+    ("bean", "B · Bean toes", "Even rounder and cuter: shorter bean toes, small ivory claws (the logo tile's ivory). Friendliest, but the claws read less at 24 px.", False),
 ]
-REC = "foot"
+REC = "plump"
 MONO = dict(fill=WHITE, claw=EDGE, edge=EDGE, halo=WHITE)       # shape only: no colour at all
 
 def _el(kind, geo, attrs):
     return f'<path d="{geo}" {attrs}/>' if kind == "path" else f'<{kind} {geo} {attrs}/>'
 
-def glyph(v, S, fill=G, claw=CLAW, edge=EDGE, halo=WHITE):
-    """The pointer's SVG in grid units: 0.75 px dark edge, 1 px white halo, then the fills (works on any background)."""
+CLAWS = {"plump": "#2B333C", "bean": "#F7F4EA"}
+
+def glyph(v, S, fill=G, claw=None, edge=EDGE, halo=WHITE):
+    """The pointer's SVG in grid units: a bold 1.25 px dark outline and a 0.9 px white halo outside it (reads on any background)."""
     u = 34 / S
-    sh = SHAPES[v]
-    g = "".join(_el(k, geo, f'fill="{edge}" stroke="{edge}" stroke-width="{3.5 * u:.2f}" stroke-linejoin="round"') for _, k, geo in sh)
-    g += "".join(_el(k, geo, f'fill="{halo}" stroke="{halo}" stroke-width="{2 * u:.2f}" stroke-linejoin="round"') for _, k, geo in sh)
+    sh = SHAPES[v]; claw = claw or CLAWS.get(v, CLAW)
+    g = "".join(_el(k, geo, f'fill="{halo}" stroke="{halo}" stroke-width="{2 * 2.15 * u:.2f}" stroke-linejoin="round"') for _, k, geo in sh)
+    g += "".join(_el(k, geo, f'fill="{edge}" stroke="{edge}" stroke-width="{2 * 1.25 * u:.2f}" stroke-linejoin="round"') for _, k, geo in sh)
     g += "".join(_el(k, geo, f'fill="{fill if r == "body" else claw}"') for r, k, geo in sh)
     return g
 
@@ -261,9 +252,9 @@ if __name__ == "__main__":
     heads = "".join(f'<div style="grid-column:span 2;font-size:12px;font-weight:600;text-align:center">{h}</div>' for h in
                     ("As drawn", "Protanopia", "Deuteranopia", "Tritanopia", "Greyscale", "Shape only (high contrast)"))
     body = f'''{FILTERS}<div class="gk" data-theme="light" style="width:1280px;box-sizing:border-box;padding:24px;background:{L["bg"]};color:{L["text"]};display:flex;flex-direction:column;gap:20px">
-<div><h1 style="font-size:22px;font-weight:600">Pointer while giskard drives: an owl foot (round 2, for review, pick one)</h1>
+<div><h1 style="font-size:22px;font-weight:600">Pointer while giskard drives: a cute owl foot (round 3, for review, pick one)</h1>
 {p("While giskard has the mouse, the pointer becomes an owl foot, so you can tell at a glance who is in control. The moment you move the mouse, giskard pauses and your own pointer is back at once (no fade). "
-   "Round 2 is traced from your reference photos of a real owl foot: four padded toes in an X (two forward, two back), each ending in a dark, hooked claw. Toes in the brand green #468C4E, claws dark, a 1 px white halo and a 0.75 px dark edge, so it reads on light, dark and busy desktops. The front claw is the longest; its tip is always the click point. "
+   "Round 3: a cute cartoon owl foot, drawn like the logo. The anatomy comes from your photos (four toes in an X, two forward, two back, hooked claws), the style from the logo: filled brand green #468C4E, plump rounded toes, soft curved claws, a bold dark outline with a thin white halo so it reads on light, dark and busy desktops. The front claw is the longest; its tip is always the click point. "
    "Real sizes 24, 32 and 48 px (1 CSS px = 1 logical px).")}</div>
 <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:20px">{vcards}</div>
 {card("light", h2("Colour-blind safe: the shape carries it, colour is a bonus") + p("Each variant through colour-blindness simulations (Machado 2009) and greyscale, on light and dark. The foot shape, dark claws and white halo stay distinct in every one. With a high contrast theme on, giskard uses the shape-only version (white and black, like the system pointer).") +
