@@ -64,7 +64,7 @@ def col(title, a, b):
 
 
 body = f'''<div class="gk" data-theme="light" style="width:1280px;box-sizing:border-box;padding:24px;background:{L["bg"]};color:{L["text"]};display:flex;flex-direction:column;gap:22px">
-<div><h1 style="font-size:22px;font-weight:600">Tray menu: click (or right-click) the owl. The one way to quit giskard (new, for review)</h1>
+<div><h1 style="font-size:22px;font-weight:600">Tray menu: click (or right-click) the owl. The one way to quit giskard</h1>
 <p style="margin:6px 0 0;font-size:14px;color:{L["text_2"]};max-width:1060px;line-height:1.45">Three items, nothing else. <b>Open panel</b> slides the edge panel out.
 <b>Stop everything</b> shows only while something runs (same as Ctrl+Alt+End). <b>Quit giskard</b> stops the service and closes the owl and the edge tab; giskard starts again at your next login
 (turn that off in Settings or with <span class="mono">giskard autostart off</span>). If a script is running, Quit stops it first. The menu itself is drawn by the system (GNOME top bar, Windows notification area),
