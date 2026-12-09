@@ -2,6 +2,13 @@
   "v": 3,
   "attachments": {},
   "boards": {
+    "Cursor.dc.html": {
+      "h": 2320,
+      "title": "Pointer while giskard drives: owl talon, 3 variants (for review)",
+      "w": 1280,
+      "x": 7004,
+      "y": 1920
+    },
     "EdgePanel.dc.html": {
       "h": 1080,
       "title": "Edge panel on a real 1920 x 1080 desktop: tab, open panel, drag to snap",
@@ -213,6 +220,7 @@
     "EdgePanel.dc.html",
     "TrayMenu.dc.html",
     "PanelModern.dc.html",
+    "Cursor.dc.html",
     "FirstRun.dc.html",
     "Scripts.dc.html",
     "Recorder.dc.html",
