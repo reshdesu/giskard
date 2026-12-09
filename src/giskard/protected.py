@@ -23,7 +23,6 @@ focus, and "while the game runs at all" is the safer rule anyway. Works offline 
 from __future__ import annotations
 
 import os
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -79,9 +78,7 @@ def dev_override(root: Path | None = None) -> bool:
 def processes() -> list[str]:
     """Lower-case 'name cmdline' of every running process this user can see."""
     if sys.platform == "win32":
-        r = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True, text=True,
-                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        return [ln.split('","')[0].strip('"').lower() for ln in r.stdout.splitlines() if ln]
+        return _windows_processes()
     out = []
     for d in Path("/proc").iterdir():
         if not d.name.isdigit():
@@ -92,6 +89,39 @@ def processes() -> list[str]:
         except OSError:
             continue
         out.append(f"{comm} {cmd}".lower())
+    return out
+
+
+def _windows_processes() -> list[str]:
+    """Program names from a process snapshot (no process is ever opened), plus "steamapps\\common"
+    when Steam reports a running game (HKCU\\Software\\Valve\\Steam RunningAppID, set by Steam)."""
+    import ctypes
+    from ctypes import wintypes
+
+    class Entry(ctypes.Structure):
+        _fields_ = [("dwSize", wintypes.DWORD), ("cntUsage", wintypes.DWORD), ("th32ProcessID", wintypes.DWORD),
+                    ("th32DefaultHeapID", ctypes.c_void_p), ("th32ModuleID", wintypes.DWORD),
+                    ("cntThreads", wintypes.DWORD), ("th32ParentProcessID", wintypes.DWORD),
+                    ("pcPriClassBase", ctypes.c_long), ("dwFlags", wintypes.DWORD), ("szExeFile", ctypes.c_wchar * 260)]
+    k32 = ctypes.WinDLL("kernel32")
+    k32.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+    snap = k32.CreateToolhelp32Snapshot(0x2, 0)          # TH32CS_SNAPPROCESS
+    out = []
+    e = Entry(); e.dwSize = ctypes.sizeof(Entry)
+    try:
+        ok = k32.Process32FirstW(snap, ctypes.byref(e))
+        while ok:
+            out.append(e.szExeFile.lower())
+            ok = k32.Process32NextW(snap, ctypes.byref(e))
+    finally:
+        k32.CloseHandle(snap)
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as k:
+            if winreg.QueryValueEx(k, "RunningAppID")[0]:
+                out.append("steamapps\\common (steam reports a running game)")
+    except OSError:
+        pass
     return out
 
 

@@ -257,6 +257,7 @@ def test_stop_cancels_a_running_agent_job(service):
     from giskard.service import Client
     with Client() as c:
         job = c.call("submit", kind="agent", params={"op": "type", "text": "x" * 4000, "agent": "A"})
+        c.call("wait", id=job["id"], timeout=10)      # finished before Stop (slow CI runners)
     # typing on the fake backend is instant, so hold the screen with a slow job first
     with Client() as c:
         slow = c.call("submit", kind="screen-sleep", params={"seconds": 5})

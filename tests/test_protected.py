@@ -75,3 +75,30 @@ def test_override_is_never_set_in_ci_or_repo():
             if p.is_file() and p.suffix in (".yml", ".yaml", ".iss", ".nsi", ".service", ".desktop", ".toml")
             and OVERRIDE in p.read_text(errors="ignore")]
     assert not hits
+
+
+STEAM_CLIENT = [  # the Steam client and its helpers, Linux and Windows: allowed
+    "steam /home/me/.local/share/steam/ubuntu12_32/steam -srt-logger-opened",
+    "steamwebhelper /home/me/.local/share/steam/ubuntu12_64/steamwebhelper -lang=en",
+    "c:\\program files (x86)\\steam\\steam.exe",
+    "c:\\program files (x86)\\steam\\bin\\cef\\cef.win7x64\\steamwebhelper.exe",
+]
+
+
+@pytest.mark.parametrize("game", [
+    "reaper /home/me/.local/share/steam/ubuntu12_32/reaper steamlaunch appid=730 -- /home/me/.local/share/steam/steamapps/common/game/game.sh",
+    "c:\\program files (x86)\\steam\\steamapps\\common\\some game\\game.exe",
+    "c:\\program files (x86)\\easyanticheat\\easyanticheat.exe",
+])
+def test_steam_client_allowed_until_a_game_starts(tmp_path, game):
+    assert guard(tmp_path, STEAM_CLIENT).running() is None
+    assert guard(tmp_path, STEAM_CLIENT + [game]).running() is not None
+
+
+def test_process_list_works_here():
+    import sys
+    from giskard.protected import processes
+    procs = processes()
+    assert any("python" in p for p in procs), procs[:5]
+    if sys.platform == "win32":
+        assert all("\\" not in p or "steam" in p for p in procs)   # names only: nothing is opened
