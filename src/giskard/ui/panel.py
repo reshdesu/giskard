@@ -4,13 +4,15 @@ leaves. Header (owl, name, status in words), Record (the one filled button), the
 script runs, the scripts list with + and Run, a real empty state, and "Stop everything" with its
 keys at the bottom in every state. Every block carries its board's data-ui name as objectName.
 
-Recording state (rec-status, captured steps) is not built yet: it needs the recorder to report
-steps to the service first.
+While `giskard record` runs the panel is the Recorder: Recording with its time, Pause (Resume
+while paused), Stop and save, and the captured steps with Undo last step. The recorder reports
+steps through the service (record_link); the panel sends the presses back the same way.
 
 Built with Qt widgets and a style sheet from design/tokens.json. Kept to what the board shows."""
 
 from __future__ import annotations
 
+import html
 import os
 import subprocess
 import sys
@@ -37,6 +39,8 @@ I_PLUS = _ico('<path d="M8 3v10M3 8h10"/>')
 I_PLAY = ('<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.8v8.4c0 .5.5.8.9.5'
           'l6.5-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg>')
 I_CHECK = _ico('<path d="m3.5 8.5 3 3 6-7"/>', 14, 1.8)
+I_UNDO = _ico('<path d="M5.5 4 2.5 7l3 3"/><path d="M2.5 7H10a3.5 3.5 0 0 1 0 7H8"/>', 14)
+I_PAUSE = _ico('<path d="M5.5 3.5v9M10.5 3.5v9"/>', 14, 2)
 I_WARN = _ico('<path d="M8 2.2 14.2 13H1.8z"/><path d="M8 6.5v3"/><path d="M8 11.2v.1"/>', 14)
 
 
@@ -130,6 +134,13 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
     #_fill {{ background:{c['accent']}; border-radius:2px; }}
     #stop {{ height:36px; border:none; border-radius:6px; background:{c['surface']}; color:{c['error_text']};
              font-size:14px; font-weight:600; }}
+    #rec-status {{ background:{c['error_soft']}; border-radius:10px; }}
+    #_rec-pause {{ height:36px; border:none; border-radius:6px; background:{c['surface']}; color:{c['text']};
+                   font-size:13px; font-weight:600; }}
+    #_rec-stop {{ height:36px; border:none; border-radius:6px; background:{c['recording']}; color:#FFFFFF;
+                  font-size:13px; font-weight:600; }}
+    #_cap-row {{ border-radius:6px; }}
+    #_cap-row[last="true"] {{ background:{c['surface_2']}; }}
     #script-row {{ border-radius:8px; }}
     #script-row:hover {{ background:{c['surface_2']}; }}
     #panel-stop-key {{ border-top:1px solid {c['border']}; }}
@@ -228,6 +239,48 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
             self.run.setVisible(False)
             v.addWidget(self.run)
 
+            # recording: the panel is the Recorder
+            self.recc = QFrame(); self.recc.setObjectName("rec-status")
+            rc = QVBoxLayout(self.recc); rc.setContentsMargins(12, 12, 12, 12); rc.setSpacing(10)
+            top = QHBoxLayout(); top.setSpacing(8)
+            self.rec_dot = QLabel(); self.rec_dot.setFixedSize(10, 10)
+            top.addWidget(self.rec_dot)
+            self.rec_word = label("Recording", "font-size:14px;font-weight:600")
+            top.addWidget(self.rec_word, 1)
+            self.rec_time = label("00:00", f"font-family:'JetBrains Mono',monospace;font-size:12px;color:{c['text_2']}")
+            top.addWidget(self.rec_time)
+            rc.addLayout(top)
+            btns = QHBoxLayout(); btns.setSpacing(8)
+            self.pause = QPushButton("Pause"); self.pause.setObjectName("_rec-pause")
+            self.pause.setIcon(svg_icon(I_PAUSE, c["text"], 14, 14)); self.pause.setCursor(Qt.PointingHandCursor)
+            self.pause.clicked.connect(lambda: call("recording_cmd", cmd="resume" if self._paused else "pause"))
+            btns.addWidget(self.pause, 10)
+            save = QPushButton("■  Stop and save"); save.setObjectName("_rec-stop"); save.setCursor(Qt.PointingHandCursor)
+            save.clicked.connect(lambda: call("recording_cmd", cmd="stop"))
+            btns.addWidget(save, 14)
+            rc.addLayout(btns)
+            self.recc.setVisible(False)
+            v.addWidget(self.recc)
+            self._paused = False
+
+            self.caps = QWidget()
+            cv = QVBoxLayout(self.caps); cv.setContentsMargins(0, 0, 0, 0); cv.setSpacing(2)
+            ch = QHBoxLayout(); ch.setContentsMargins(8, 0, 2, 0); ch.setSpacing(6)
+            ch.addWidget(label("Captured steps", "font-size:13px;font-weight:600"))
+            self.cap_count = label("", f"font-size:13px;font-weight:500;color:{c['text_2']}")
+            ch.addWidget(self.cap_count); ch.addStretch(1)
+            undo = icon_button(I_UNDO, "Undo last step", c["text_2"], size=14)
+            undo.clicked.connect(lambda: call("recording_cmd", cmd="undo"))
+            ch.addWidget(undo)
+            cv.addLayout(ch)
+            self.cap_list = QWidget(); self.cap_list.setObjectName("captured-steps")
+            self.cap_rows = QVBoxLayout(self.cap_list); self.cap_rows.setContentsMargins(0, 0, 0, 0)
+            self.cap_rows.setSpacing(2)
+            cv.addWidget(self.cap_list)
+            self.caps.setVisible(False)
+            v.addWidget(self.caps)
+            self._caps_shown = None
+
             # Record: the one filled button
             act = QWidget(); act.setObjectName("actions")
             a = QVBoxLayout(act); a.setContentsMargins(0, 0, 0, 0)
@@ -243,6 +296,7 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
             self.rec.clicked.connect(self.record)
             a.addWidget(self.rec)
             v.addWidget(act)
+            self.act = act
 
             # scripts: heading with count and +, rows
             self.list = QWidget()
@@ -334,6 +388,10 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
 
         # -- content ----------------------------------------------------------------------------
         def update_status(self, status: dict | None, jobs: list[dict], scripts: list[dict]):
+            rec = (status or {}).get("recording")
+            self._show_recording(rec)
+            if rec:
+                return
             running = next((j for j in jobs if j["state"] in ("running", "paused")), None)
             self.run.setVisible(running is not None)
             self.rec.setEnabled(running is None)
@@ -365,6 +423,63 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
             if key != self._shown:
                 self._shown = key
                 self._fill(rows)
+
+        def _show_recording(self, rec: dict | None):
+            on = rec is not None
+            was = self.recc.isVisible()
+            self.recc.setVisible(on); self.caps.setVisible(on)
+            if on:
+                self.run.setVisible(False); self.act.setVisible(False)
+                self.list.setVisible(False); self.empty.setVisible(False); self.hint.setVisible(False)
+                self._paused = bool(rec.get("paused"))
+                name = rec.get("name") or "new script"
+                self.status_word.setText(f"Paused · {name}" if self._paused else f"Recording · {name}")
+                self.status_word.setStyleSheet(f"font-size:12px;color:{c['error_text']}")
+                self.rec_word.setText("Paused" if self._paused else "Recording")
+                self.pause.setText("Resume" if self._paused else "Pause")
+                self.pause.setIcon(svg_icon(I_PLAY if self._paused else I_PAUSE, c["text"], 14, 14))
+                s = int(time.time() - rec.get("since", time.time()))
+                self.rec_time.setText(f"{s // 60:02d}:{s % 60:02d}")
+                blink = self._paused or int(time.time() * 2) % 3 != 2      # steady while paused
+                self.rec_dot.setStyleSheet(f"border-radius:5px;background:{c['recording'] if blink else c['error_soft']}")
+                key = (tuple((x["verb"], x["text"], x["crop"]) for x in rec.get("steps") or []), rec.get("count", 0))
+                if key != self._caps_shown:
+                    self._caps_shown = key
+                    self._fill_caps(rec.get("steps") or [], rec.get("count", 0))
+                self.adjustSize()
+            elif was:
+                self._shown = None              # back to the scripts: refill and resize
+                self.act.setVisible(True)
+                self.adjustSize()
+
+        def _fill_caps(self, steps: list[dict], count: int):
+            while self.cap_rows.count():
+                w = self.cap_rows.takeAt(0).widget()
+                if w:
+                    w.deleteLater()
+            shown = steps[-8:]                                  # the panel stays short; the newest at the bottom
+            first = count - len(shown) + 1
+            for i, st in enumerate(shown):
+                row = QFrame(); row.setObjectName("_cap-row"); row.setAttribute(Qt.WA_StyledBackground)
+                row.setProperty("last", "true" if i == len(shown) - 1 else "false")
+                row.setFixedHeight(40)
+                h = QHBoxLayout(row); h.setContentsMargins(8, 0, 8, 0); h.setSpacing(10)
+                n = label(str(first + i), f"font-size:12px;color:{c['text_2']}"); n.setFixedWidth(16)
+                n.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+                h.addWidget(n)
+                thumb = QLabel(); thumb.setFixedSize(36, 24); thumb.setAlignment(Qt.AlignCenter)
+                thumb.setStyleSheet(f"background:{c['surface_2']};border:1px solid {c['border']};border-radius:4px")
+                if st.get("crop"):
+                    pm = QPixmap(st["crop"])
+                    if not pm.isNull():
+                        thumb.setPixmap(pm.scaled(34, 22, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+                h.addWidget(thumb)
+                t = label(f"<b>{html.escape(st['verb'])}</b> {html.escape(st['text'])}", "font-size:13px")
+                t.setTextFormat(Qt.RichText); t.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+                h.addWidget(t, 1)
+                self.cap_rows.addWidget(row)
+            self.cap_count.setText(str(count))
+            self.cap_list.setVisible(bool(shown))
 
         def _fill(self, rows):
             while self.rows.count():

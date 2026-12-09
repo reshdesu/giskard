@@ -136,12 +136,12 @@ def cmd_play(args) -> int:
     return 0
 
 
-def _tell_service_recording(on: bool) -> None:
-    """Show Recording in the tray and edge tab; fine if the service isn't running."""
+def _tell_service_recording(on: bool, name: str | None = None) -> None:
+    """Show Recording in the tray, edge tab and panel; fine if the service isn't running."""
     try:
         from .service.client import Client
         with Client(timeout=0.5) as c:
-            c.call("recording", on=on, pid=os.getpid())
+            c.call("recording", on=on, pid=os.getpid(), name=name)
     except Exception:  # noqa: BLE001
         pass
 
@@ -165,7 +165,7 @@ def cmd_record(args) -> int:
         else:
             from .record import LinuxRecorder
             rec = LinuxRecorder(bot.backend, out_dir, stop_combo=args.stop)
-        _tell_service_recording(True)
+        _tell_service_recording(True, path.stem)
         try:
             script = rec.run()
         finally:
@@ -459,7 +459,7 @@ def main(argv: list[str] | None = None) -> int:
 
     s = sub.add_parser("record", help="record clicks and keys into a YAML script")
     s.add_argument("out", help="script path (.yaml) or folder")
-    s.add_argument("--stop", default="ctrl+alt+q", help="key combo that stops recording")
+    s.add_argument("--stop", default="ctrl+alt+end", help="key combo that stops recording")
     s.set_defaults(fn=cmd_record)
 
     s = sub.add_parser("bench", help="measure capture, match and input speed on the live desktop")

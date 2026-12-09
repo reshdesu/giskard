@@ -68,11 +68,14 @@ _VK_NAMES = {v: k for k, v in K.VK.items()} | {0x10: "shift", 0x11: "ctrl", 0x12
 class WindowsRecorder:
     """Record until ``stop_combo`` is pressed or :meth:`stop` is called."""
 
-    def __init__(self, backend, out_dir: str | Path, stop_combo: str = "ctrl+alt+q",
+    def __init__(self, backend, out_dir: str | Path, stop_combo: str = "ctrl+alt+end",
                  crop_size: int = 64, include_injected: bool = False, frame_every: float = 0.1,
-                 log=print):
+                 log=print, link=None):
+        from .record_link import RecordLink
+
         self.backend = backend
         self.builder = StepBuilder(Path(out_dir), crop_size=crop_size)
+        self.link = link if link is not None else RecordLink(self.builder)
         self.stop_keys = set(K.parse_combo(stop_combo))
         self.include_injected = include_injected
         self.frame_every = frame_every
@@ -160,7 +163,14 @@ class WindowsRecorder:
         last_click = (0.0, None)
         try:
             while True:
-                ev = self.events.get()
+                try:
+                    ev = self.events.get(timeout=0.5)
+                except queue.Empty:
+                    ev = ("tick",)
+                if self.link.poll(force=ev[0] == "tick"):
+                    break
+                if ev[0] == "tick":
+                    continue
                 if ev[0] == "stop":
                     break
                 if ev[0] == "error":
@@ -174,7 +184,7 @@ class WindowsRecorder:
                             and abs(prev.y - p.y) < 4 and self.builder.steps
                             and self.builder.steps[-1].action == "click"):
                         self.builder.steps[-1].action = "double_click"
-                    else:
+                    elif not self.builder.paused:
                         step = self.builder.click(self._frame_before(t), p, button)
                         self.log(f"  {step.action} {step.value} at {p.rounded()}")
                     last_click = (t, p)

@@ -193,6 +193,13 @@ it, and writes a step. On replay each click step finds its crop on screen (so th
 have moved) and clicks at the same offset. Typing is collected into `type` steps. The YAML is
 meant to be edited: change thresholds, add `wait`, delete noise.
 
+The edge panel is the Recorder (record_link.py). While `giskard record` runs it sends the steps
+captured so far to the service every half second (`recording_sync`: verb, a short text, the crop
+path for clicks; typed text only as dots and "(hidden)"), and gets back what the panel asked
+for: Pause (captures nothing, keeps watching; the button reads Resume), Undo last step (deletes
+its crop too), Stop and save. Ctrl+Alt+End, the recorder's own stop keys, and Stop everything also
+stop and save. Without the service, recording works as before and stops with the keys.
+
 Pointer position on Wayland: clients can't read the global pointer position, and no portal lets
 an app observe input. The plan (from the stack review) is read-only evdev for button and key
 events plus the pointer position from the ScreenCast stream's cursor metadata, cropping from the

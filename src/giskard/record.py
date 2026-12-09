@@ -41,12 +41,15 @@ class StepBuilder:
     _typed: list[str] = field(default_factory=list)
     _held: set[str] = field(default_factory=set)
     _n: int = 0
+    paused: bool = False             # from the panel: keep watching, capture nothing
 
     def __post_init__(self) -> None:
         self.out_dir = Path(self.out_dir)
 
     # -- events ------------------------------------------------------------------------
-    def click(self, frame: Frame, p: Point, button: str = "left", clicks: int = 1) -> Step:
+    def click(self, frame: Frame, p: Point, button: str = "left", clicks: int = 1) -> Step | None:
+        if self.paused:
+            return None
         self._flush_typing()
         self._n += 1
         tpl, unique = self._unique_crop(frame, p)
@@ -70,7 +73,7 @@ class StepBuilder:
         if name in MODIFIERS:
             (self._held.add if down else self._held.discard)(name)
             return
-        if not down:
+        if not down or self.paused:
             return
         mods = [m for m in ("ctrl", "rightctrl", "alt", "rightalt", "super", "rightsuper") if m in self._held]
         if not mods:
@@ -84,15 +87,28 @@ class StepBuilder:
 
     def text(self, chars: str) -> None:
         """Characters typed without a key name (e.g. Windows VK_PACKET from an IME or SendInput)."""
+        if self.paused:
+            return
         self._typed.append(chars)
 
     def scroll(self, dy: int, at: Point | None = None) -> None:
+        if self.paused:
+            return
         self._flush_typing()
         if self.steps and self.steps[-1].action == "scroll" and at is None:
             self.steps[-1].value += dy
             return
         opts = {"at": [round(at.x), round(at.y)]} if at is not None else {}
         self.steps.append(Step("scroll", dy, opts))
+
+    def undo(self) -> None:
+        """Drop the last step (the panel's Undo last step); its crop file goes too."""
+        self._flush_typing()
+        if not self.steps:
+            return
+        s = self.steps.pop()
+        if s.action in ("click", "double_click", "right_click"):
+            (self.out_dir / s.value).unlink(missing_ok=True)
 
     def finish(self, name: str | None = None) -> Script:
         self._flush_typing()
@@ -136,15 +152,18 @@ def _key_to_char(name: str, shift: bool) -> str | None:
 # -- live recording (Linux) --------------------------------------------------------------
 
 class LinuxRecorder:
-    """Record real input. Stop with ``stop_combo`` (default ctrl+alt+q) or Ctrl+C."""
+    """Record real input. Stop with ``stop_combo`` (default ctrl+alt+end), the panel or Ctrl+C."""
 
-    def __init__(self, backend, out_dir: str | Path, stop_combo: str = "ctrl+alt+q",
-                 speed: float = 1.0, crop_size: int = 64, log=print):
+    def __init__(self, backend, out_dir: str | Path, stop_combo: str = "ctrl+alt+end",
+                 speed: float = 1.0, crop_size: int = 64, log=print, link=None):
         import evdev
+
+        from .record_link import RecordLink
 
         self.evdev = evdev
         self.backend = backend
         self.builder = StepBuilder(Path(out_dir), crop_size=crop_size)
+        self.link = link if link is not None else RecordLink(self.builder)
         self.stop = set(K.parse_combo(stop_combo))
         self.speed = speed
         self.log = log
@@ -182,6 +201,8 @@ class LinuxRecorder:
             devices = {d.fd: d for d in self.mice + self.keyboards}
             while True:
                 r, _, _ = select.select(list(devices), [], [], 0.5)
+                if self.link.poll(force=not r):
+                    return self._finish()
                 for fd in r:
                     dev = devices[fd]
                     for ev in dev.read():
@@ -233,6 +254,8 @@ class LinuxRecorder:
 
     def _record_click(self, button: str, pos: Point, last_click):
         """A press at ``pos``: a new click step, or turn the last click into a double click."""
+        if self.builder.paused:
+            return last_click
         frame = self.backend.grab()
         now = time.monotonic()
         t0, prev = last_click

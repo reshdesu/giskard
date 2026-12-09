@@ -66,7 +66,7 @@ class Service:
             "job": lambda id: self.queue.get(int(id)).info(),
             "wait": lambda id, timeout=None: self.queue.wait(int(id), timeout).info(),
             "cancel": lambda id: self.queue.cancel(int(id)).info(),
-            "stop_all": self.queue.stop_all,
+            "stop_all": self.stop_all,
             "shutdown": self.shutdown,
         }
         self._register_builtin_kinds()
@@ -86,8 +86,11 @@ class Service:
         self._methods["hotkeys"] = self.hotkeys_info
         # what the tray and edge tab show: a recording in another process, the portal's yes/no
         self.recording: dict | None = None        # {"since", "pid"} while `giskard record` runs
+        self._rec_cmds: list[str] = []            # panel asks (pause, resume, undo, stop) for the recorder
         self.asking_permission = False            # opening the screen (portal dialog may be up)
         self._methods["recording"] = self.set_recording
+        self._methods["recording_sync"] = self.recording_sync
+        self._methods["recording_cmd"] = self.recording_cmd
 
     # -- jobs ---------------------------------------------------------------------------------
     def bot(self):
@@ -190,17 +193,43 @@ class Service:
                 "shortcuts": [] if self.shortcut is None else self.shortcut.info(),
                 "errors": self.hotkey_errors}
 
+    def stop_all(self) -> int:
+        """Cancel every job; a recording stops and saves."""
+        if self.recording is not None:
+            self._rec_cmds.append("stop")
+        return self.queue.stop_all()
+
     def stop_pressed(self) -> int:
         """The person pressed the stop shortcut: cancel every job and hold agent input."""
-        n = self.queue.stop_all()
+        n = self.stop_all()
         self.agents_held = time.time()
         self.stops.append({"at": self.agents_held, "cancelled": n})
         return n
 
-    def set_recording(self, on: bool, pid: int | None = None) -> dict | None:
+    def set_recording(self, on: bool, pid: int | None = None, name: str | None = None) -> dict | None:
         """`giskard record` says when it starts and stops, so the tray and tab show Recording."""
-        self.recording = {"since": time.time(), "pid": pid} if on else None
+        self.recording = {"since": time.time(), "pid": pid, "name": name, "steps": [], "count": 0,
+                          "paused": False} if on else None
+        self._rec_cmds: list[str] = []
         return self.recording
+
+    REC_SHOWN = 50                                # the panel lists the last steps only
+
+    def recording_sync(self, steps: list[dict], paused: bool = False) -> list[str]:
+        """The recorder sends what it captured; gets back what the panel asked for since."""
+        r = self.recording
+        if r is None:
+            return []
+        r.update(steps=steps[-self.REC_SHOWN:], count=len(steps), paused=paused)
+        cmds, self._rec_cmds = self._rec_cmds, []
+        return cmds
+
+    def recording_cmd(self, cmd: str) -> bool:
+        """From the panel: pause, resume, undo or stop (Stop and save)."""
+        if cmd not in ("pause", "resume", "undo", "stop") or self.recording is None:
+            return False
+        self._rec_cmds.append(cmd)
+        return True
 
     def submit(self, kind: str, params: dict | None = None, desktop: str = "local") -> dict:
         if (params or {}).get("agent") and self.agents_held is not None:
