@@ -22,6 +22,7 @@ OWL_CUTS = "".join(f'<circle cx="{x}" cy="{y}" r="{EYE_R}" fill="black"/>' for x
     f'<path d="{BEAK}" fill="black"/>'
 REC_FRAME = "M1 3.2 V1 H3.2 M7.8 1 H10 V3.2 M10 7.8 V10 H7.8 M3.2 10 H1 V7.8"
 INTO = {"left": "right", "right": "left"}        # hidden: the chevron points into the screen
+BACK = {"left": "left", "right": "right"}        # open: it points back at the edge (click to close)
 
 TOKENS = Path(__file__).resolve().parents[3] / "design" / "tokens.json"
 ASSETS = Path(__file__).resolve().parents[3] / "assets"
@@ -68,12 +69,12 @@ def _owl_body(fill: str, mid: str, size: int = 128) -> str:
             f'{OWL_CUTS}</mask><rect width="{size}" height="128" fill="{fill}" mask="url(#{mid})"/>')
 
 
-def tab_parts(state: str, c: dict, edge: str = "left", hover: bool = False) -> list:
+def tab_parts(state: str, c: dict, edge: str = "left", hover: bool = False, open_: bool = False) -> list:
     """The status symbol (upper slot) and the chevron (lower slot, never moves) on the 16x46 tab,
     as (svg, (x, y, w, h)) pairs. ``state`` is an owl state (ui.state.STATES)."""
     ink = c["text"] if hover else c["text_2"]
     # chevron: 8x10, centred, shifted 6 px down into the lower slot
-    chev = _doc(4, 24, 8, 10, "0 0 8 10", f'<path d="{ARROWS[INTO[edge]]}" fill="none" stroke="{ink}" '
+    chev = _doc(4, 24, 8, 10, "0 0 8 10", f'<path d="{ARROWS[(BACK if open_ else INTO)[edge]]}" fill="none" stroke="{ink}" '
                 'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>')
     if state == "error":    # amber owl with a tilted "!" by its right ear
         w = c["warning_text"]

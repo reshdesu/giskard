@@ -43,7 +43,7 @@ def inventory(app, ui) -> list[str]:
     for w in app.allWidgets():
         if w.isWindow() and not w.objectName():
             names.add(f"unnamed window {type(w).__name__}")
-        if w.objectName():
+        if w.objectName() and not w.objectName().startswith("_"):   # "_x": styling inside a named region
             names.add(w.objectName())
         if w.toolTip():
             names.add(f"{w.objectName() or type(w).__name__}-tooltip")
@@ -53,7 +53,7 @@ def inventory(app, ui) -> list[str]:
     if ui.tray.contextMenu() is not None:
         names.add("tray-menu")
     names |= {f"edge-tab-state-{s}" for s in TAB_BOARD_STATE.values()}
-    names.add("edge-tab-state-hover")
+    names |= {"edge-tab-state-hover", "edge-tab-state-open", "edge-tab-state-open-running"}
     return sorted(names)
 
 
@@ -70,12 +70,17 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
     from . import drawing
     from .state import owl_state
 
-    app = QApplication(sys.argv)
+    app = QApplication.instance() or QApplication(sys.argv)
     app.setApplicationName("giskard")
     app.setDesktopFileName("io.github.reshdesu.giskard")
     app.setQuitOnLastWindowClosed(False)
     c = drawing.colours(theme)
     still = _reduced_motion()
+
+    def edge_screen():
+        # an outer edge, never the seam between two monitors: leftmost (or rightmost) screen
+        pick = min if edge == "left" else max
+        return pick(QGuiApplication.screens(), key=lambda s: s.geometry().left())
 
     class Tab(QWidget):
         def __init__(self):
@@ -87,25 +92,26 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
             self.setFixedSize(drawing.W, drawing.H)
             self.setAccessibleName("giskard")
             self.setObjectName("edge-tab")
-            self.state, self.hover, self.t0 = "idle", False, time.monotonic()
+            self.state, self.hover, self.open, self.t0 = "idle", False, False, time.monotonic()
             self.parts = []
             self._load()
             self.anim = QTimer(self, interval=FRAME_MS, timeout=self.update)
             self.place()
 
-        def place(self):
-            # an outer edge, never the seam between two monitors: leftmost (or rightmost) screen
-            screens = QGuiApplication.screens()
-            pick = min if edge == "left" else max
-            geo = pick(screens, key=lambda s: s.geometry().left()).geometry()
-            # the panel (600 px tall) sits 110 px from the top; the tab rides at its middle
+        def place(self, panel_x=None):
+            # the panel (600 px tall) sits 110 px from the top; the tab rides at its middle, on
+            # the panel's free side, so it moves with the panel as it slides
+            geo = edge_screen().geometry()
             y = geo.top() + 110 + (600 - drawing.H) // 2
-            x = geo.left() if edge == "left" else geo.right() - drawing.W + 1
+            if panel_x is None:
+                x = geo.left() if edge == "left" else geo.right() - drawing.W + 1
+            else:
+                x = panel_x + 320 if edge == "left" else panel_x - drawing.W
             self.move(x, y)
 
         def _load(self):
             self.parts = [(QSvgRenderer(QByteArray(svg.encode())), QRectF(*rect))
-                          for svg, rect in drawing.tab_parts(self.state, c, edge, self.hover)]
+                          for svg, rect in drawing.tab_parts(self.state, c, edge, self.hover, self.open)]
 
         def set_state(self, state: str):
             if state != self.state:
@@ -168,14 +174,42 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
             for svg, rect in self.parts:
                 svg.render(p, rect)
 
+        def set_open(self, open_: bool):
+            self.open = open_
+            self._load(); self.update()
+
         def enterEvent(self, _):
             self.hover = True
             ui.seen = time.time()
+            ui.pointer(True)
             self._load(); self.update()
 
         def leaveEvent(self, _):
             self.hover = False
+            ui.pointer(False)
             self._load(); self.update()
+
+        def mousePressEvent(self, _):
+            ui.toggle()
+
+    class Strip(QWidget):
+        """The invisible 3 px strip along the edge, the panel's length: touching it opens the panel."""
+        def __init__(self):
+            flags = Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
+            flags |= Qt.X11BypassWindowManagerHint if sys.platform.startswith("linux") else Qt.Tool
+            super().__init__(None, flags)
+            self.setAttribute(Qt.WA_TranslucentBackground)
+            self.setAttribute(Qt.WA_ShowWithoutActivating)
+            self.setObjectName("_edge-strip")   # invisible: SPEC "Edge panel"
+            geo = edge_screen().geometry()
+            self.setGeometry(geo.left() if edge == "left" else geo.right() - 2, geo.top() + 110, 3, 600)
+
+        def paintEvent(self, _):
+            p = QPainter(self)
+            p.fillRect(self.rect(), QColor(0, 0, 0, 1))   # alpha 1: invisible but takes the pointer
+
+        def enterEvent(self, _):
+            ui.open_panel()
 
     class UI:
         def __init__(self, poll=True):
@@ -183,17 +217,61 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
             self.client = None
             self.status = None
             self.tab = Tab()
+            from ..mcp import scripts_dir
+            from .panel import build_panel
+            self.scripts_dir = scripts_dir()
+            self.panel = build_panel(c, edge, "Ctrl+Alt+End", self.safe_call, self.scripts_dir)
+            self.panel.anim.valueChanged.connect(lambda pos: self.tab.place(pos.x()))
+            self.panel.hovered.connect(self.pointer)
+            self.strip = Strip()
+            self.closer = QTimer(singleShot=True, interval=350, timeout=self.close_panel)
+            self.jobs, self.scripts, self.slow = [], [], 0
             self.tray = QSystemTrayIcon()
             self.tray.setObjectName("tray-icons")   # icon only: the tray menu waits for its mockup
             self.tray.activated.connect(lambda *_: setattr(self, "seen", time.time()))
             self.state = None
             self.apply("offline")
             self.tray.show()
+            self.strip.show()
             self.tab.show()
             self.timer = QTimer(interval=POLL_MS, timeout=self.poll)
             if poll:
                 self.timer.start()
                 self.poll()
+
+        # -- panel ------------------------------------------------------------------------------
+        def open_panel(self):
+            self.closer.stop()
+            if not self.panel.is_open:
+                self.seen = time.time()
+                self.panel.slide(True, edge_screen(), still)
+                self.tab.set_open(True)
+                if still:
+                    self.tab.place(self.panel.x())
+                self.tab.raise_()
+
+        def close_panel(self):
+            if self.panel.is_open:
+                self.panel.slide(False, edge_screen(), still)
+                self.tab.set_open(False)
+                if still:
+                    self.tab.place()
+
+        def toggle(self):
+            self.close_panel() if self.panel.is_open else self.open_panel()
+
+        def pointer(self, inside: bool):
+            """Over the panel or tab: stay open; left both: close after 350 ms."""
+            if inside:
+                self.closer.stop()
+            elif self.panel.is_open:
+                self.closer.start()
+
+        def safe_call(self, method, **kw):
+            try:
+                return self.call(method, **kw)
+            except Exception:  # noqa: BLE001
+                return None
 
         def call(self, method, **kw):
             if self.client is None:
@@ -206,6 +284,12 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
             except (ServiceNotRunning, OSError, EOFError, Exception):  # noqa: BLE001
                 self.client, self.status = None, None
             self.apply(owl_state(self.status, self.seen))
+            self.slow += 1
+            if self.panel.is_open or self.slow % 4 == 0:    # jobs and scripts: 1 s, or every poll while open
+                from ..mcp import list_scripts
+                self.jobs = (self.safe_call("jobs") or []) if self.status else []
+                self.scripts = list_scripts(self.scripts_dir)["scripts"]
+                self.panel.update_status(self.status, self.jobs, self.scripts)
 
         def apply(self, state):
             self.tab.set_state(state)

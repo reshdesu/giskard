@@ -30,12 +30,12 @@ def panel_body(wide=False):
 <span style="font-size:15px;font-weight:600">timesheet-sign-in</span>
 <span class="num" style="font-size:13px;color:{{t.text2}}">Step 3 of 7 · Click “Sign in”</span>
 <div style="height:4px;border-radius:2px;background:{{t.border}}"><div style="width:43%;height:4px;border-radius:2px;background:{{t.accent}}"></div></div>
-<button type="button" data-ui="stop" style="height:36px;border-radius:4px;border:1.5px solid {{t.error}};background:{{t.surface}};color:{{t.text}};font:inherit;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px"><span style="width:10px;height:10px;border-radius:2px;background:{{t.error}}"></span>Stop<span class="mono" style="font-size:12px;color:{{t.text2}};font-weight:500">Ctrl+Alt+Q</span></button>
+<button type="button" data-ui="stop" style="height:36px;border-radius:4px;border:1.5px solid {{t.error}};background:{{t.surface}};color:{{t.text}};font:inherit;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px"><span style="width:10px;height:10px;border-radius:2px;background:{{t.error}}"></span>Stop<span class="mono" style="font-size:12px;color:{{t.text2}};font-weight:500">Ctrl+Alt+End</span></button>
 </div></sc-if>
 <sc-if value="{{notRunning}}" hint-placeholder-val="{{ true }}">
 <div data-ui="idle-status" style="border-radius:8px;background:{{t.surface2}};border:1px solid {{t.border}};padding:12px;display:flex;align-items:center;gap:10px">
 <span style="width:20px;height:20px;border-radius:50%;background:{{t.success}};color:{{t.surface}};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">✓</span>
-<div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:500">Ready</span><span style="font-size:12px;color:{{t.text2}}">Stop anything with <span class="mono">Ctrl+Alt+Q</span></span></div></div></sc-if>'''
+<div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:500">Ready</span><span style="font-size:12px;color:{{t.text2}}">Stop anything with <span class="mono">Ctrl+Alt+End</span></span></div></div></sc-if>'''
     actions = '''<div data-ui="actions" style="display:flex;gap:8px">
 <button type="button" style="flex:1;height:40px;border-radius:4px;border:none;background:{{t.accent}};color:{{t.onAccent}};font:inherit;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:{{t.onAccent}}"></span>Record</button>
 <button type="button" style="flex:1;height:40px;border-radius:4px;border:1px solid {{t.borderStrong}};background:{{t.surface}};color:{{t.text}};font:inherit;font-weight:500;font-size:14px">New script</button></div>'''
@@ -55,7 +55,7 @@ TPL.update(ink="{{bangInk}}", edgeBorder="{{tabBorder}}", shadow="{{tabShadow}}"
 
 def tab_html(states, edge):
     """The shared edge tab drawing (same as the EdgeTab board), one copy per state."""
-    return "".join(f'<sc-if value="{{{{tab_{st.replace('-', '_')}}}}}" hint-placeholder-val="{{{{ false }}}}">{ES.tab(TPL, st, edge)}</sc-if>'
+    return "".join(f'<sc-if value="{{{{tab_{st.replace('-', '_')}}}}}" hint-placeholder-val="{{{{ false }}}}"><div data-ui="edge-tab-state-{st}" style="display:contents">{ES.tab(TPL, st, edge)}</div></sc-if>'
                    for st in states)
 
 DESK = '''position:relative;width:1280px;height:800px;overflow:hidden;background:radial-gradient(1200px 700px at 70% 20%, #2B3A5C 0%, #141B2E 55%, #0B0F19 100%)'''
