@@ -38,6 +38,10 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
   rows with a Rejected row. Every window board has all four themes (Theme tweak, `data-theme`).
   No-extras check (`tests/test_no_extras.py`) removed an unmocked tab tooltip and tray menu, and
   found 3 tab states with no mockup: Paused, Needs your OK, Offline, now on the EdgeTab board for review.
+- **Panel rebuilt 2026-12-09 to the PanelModern board** (first run, ready, running; content height,
+  12 px corners, Stop everything keys at the bottom). Next: the recording state in the panel (the
+  panel is the Recorder): the recorder reports captured steps to the service (new RPC), the panel
+  shows them with Pause, Stop and save, Undo last step. Then the replay test on odin.
 - **Built 2026-12-09:** edge tab shows the selected owl icon in every state (assets/tab/, from
   `export_tray.py`); tray menu with Open panel / Stop everything / Quit giskard; Inter and JetBrains
   Mono bundled. Next: Recorder window from the Recorder board, then the replay test on odin.

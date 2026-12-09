@@ -241,7 +241,7 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
             from ..mcp import scripts_dir
             from .panel import build_panel
             self.scripts_dir = scripts_dir()
-            self.panel = build_panel(c, edge, "Ctrl+Alt+End", self.safe_call, self.scripts_dir)
+            self.panel = build_panel(c, edge, "Ctrl+Alt+End", self.safe_call, self.scripts_dir, theme)
             self.panel.anim.valueChanged.connect(lambda pos: self.tab.place(pos.x()))
             self.panel.hovered.connect(self.pointer)
             self.strip = Strip()
