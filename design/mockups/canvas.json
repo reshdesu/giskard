@@ -4,38 +4,43 @@
   "boards": {
     "Cursor.dc.html": {
       "h": 2280,
-      "title": "Pointer while giskard drives: little owl foot (A selected Dec 10)",
+      "title": "Pointer while giskard drives: little owl foot (option A selected Dec 10)",
       "w": 1280,
       "x": 7004,
-      "y": 1920
+      "y": 2200,
+      "page": "approved"
     },
     "EdgePanel.dc.html": {
       "h": 1080,
       "title": "Edge panel on a real 1920 x 1080 desktop: tab, open panel, drag to snap",
       "w": 1920,
       "x": 1360,
-      "y": 1920
+      "y": 2200,
+      "page": "approved"
     },
     "EdgePanelOld.dc.html": {
       "h": 800,
       "title": "Rejected: first edge panel look (boxed, full height)",
       "w": 1280,
       "x": 6800,
-      "y": 11260
+      "y": 300,
+      "page": "rejected"
     },
     "EdgeTab.dc.html": {
       "h": 6110,
       "title": "Edge tab (20 x 58, chosen Dec 9): every state up close",
       "w": 1280,
       "x": 0,
-      "y": 1920
+      "y": 2200,
+      "page": "approved"
     },
     "EyeSize.dc.html": {
       "h": 880,
       "title": "Rejected: bigger owl eyes (1.5x, 2x); kept the current size",
       "w": 1280,
       "x": 4080,
-      "y": 11260
+      "y": 300,
+      "page": "rejected"
     },
     "Failure.dc.html": {
       "expand": "fill",
@@ -43,7 +48,8 @@
       "title": "Failed step: what it expected, what it saw, fixes",
       "w": 1280,
       "x": 4080,
-      "y": 10040
+      "y": 300,
+      "page": "older"
     },
     "FirstRun.dc.html": {
       "expand": "fill",
@@ -51,28 +57,32 @@
       "title": "First run and permissions",
       "w": 1280,
       "x": 0,
-      "y": 10040
+      "y": 300,
+      "page": "older"
     },
     "IconFinal.dc.html": {
       "h": 800,
       "title": "Rejected: app icon, Perch and Horned face",
       "w": 1280,
       "x": 0,
-      "y": 11260
+      "y": 300,
+      "page": "rejected"
     },
     "IconGlyph.dc.html": {
       "h": 800,
       "title": "Rejected: app icon, chunky glyph style",
       "w": 1280,
       "x": 2720,
-      "y": 11260
+      "y": 300,
+      "page": "rejected"
     },
     "IconUI.dc.html": {
       "h": 800,
       "title": "Rejected: app icon, clean line style",
       "w": 1280,
       "x": 1360,
-      "y": 11260
+      "y": 300,
+      "page": "rejected"
     },
     "Labeler.dc.html": {
       "expand": "fill",
@@ -80,35 +90,40 @@
       "title": "Target editor, opened from a step",
       "w": 1280,
       "x": 5440,
-      "y": 10040
+      "y": 300,
+      "page": "older"
     },
     "Main.dc.html": {
       "h": 800,
       "title": "Brand: owl logo, app icon, tray icons",
       "w": 1280,
       "x": 2720,
-      "y": 0
+      "y": 300,
+      "page": "approved"
     },
     "OwlStates.dc.html": {
       "h": 1300,
       "title": "Owl states (selected): one icon family, corner badge at every size",
       "w": 1280,
       "x": 4080,
-      "y": 0
+      "y": 300,
+      "page": "approved"
     },
     "OwlStatesPlacement.dc.html": {
       "h": 1420,
       "title": "Rejected: speech bubble at 48 px and up (chose a corner badge at every size)",
       "w": 1280,
       "x": 5440,
-      "y": 11260
+      "y": 300,
+      "page": "rejected"
     },
     "PanelModern.dc.html": {
       "h": 1620,
       "title": "Edge panel (selected Dec 9): first run, ready, running, recording, paused; Record = viewfinder icon; failed start",
       "w": 2204,
       "x": 4720,
-      "y": 1920
+      "y": 2200,
+      "page": "approved"
     },
     "Recorder.dc.html": {
       "expand": "fill",
@@ -116,14 +131,16 @@
       "title": "Recording: the edge panel is the Recorder; tray menu, notification",
       "w": 1280,
       "x": 2720,
-      "y": 10040
+      "y": 300,
+      "page": "older"
     },
     "RecorderOld.dc.html": {
       "h": 800,
       "title": "Rejected: separate captured-steps window while recording",
       "w": 1280,
       "x": 8160,
-      "y": 11260
+      "y": 300,
+      "page": "rejected"
     },
     "Scripts.dc.html": {
       "expand": "fill",
@@ -131,56 +148,88 @@
       "title": "Scripts window",
       "w": 1280,
       "x": 1360,
-      "y": 10040
+      "y": 300,
+      "page": "older"
     },
     "Theme.dc.html": {
       "h": 1300,
       "title": "Theme: colours, contrast, colour-blind previews (signed off)",
       "w": 1280,
       "x": 0,
-      "y": 0
+      "y": 300,
+      "page": "approved"
     },
     "TrayMenu.dc.html": {
       "h": 620,
       "title": "Tray menu: Open panel, Stop everything, Quit giskard (approved)",
       "w": 1280,
       "x": 3360,
-      "y": 1920
+      "y": 2200,
+      "page": "approved"
     },
     "Type.dc.html": {
       "h": 1100,
       "title": "Type: Inter and JetBrains Mono at real sizes (signed off)",
       "w": 1280,
       "x": 1360,
-      "y": 0
+      "y": 300,
+      "page": "approved"
     },
     "EdgeTabSmall.dc.html": {
       "h": 1600,
       "title": "Rejected: 16 x 46 edge tab (chose 20 x 58)",
       "w": 1280,
       "x": 9520,
-      "y": 11260
+      "y": 300,
+      "page": "rejected"
     },
     "CursorOld.dc.html": {
       "h": 2320,
       "title": "Rejected: first talon pointers (did not look like real owl talons)",
       "w": 1280,
       "x": 10880,
-      "y": 11260
+      "y": 300,
+      "page": "rejected"
     },
     "CursorRound2.dc.html": {
       "h": 2280,
       "title": "Rejected: owl foot traced from photos, round 2 (wanted cartoon and cute)",
       "w": 1280,
       "x": 12240,
-      "y": 11260
+      "y": 300,
+      "page": "rejected"
     },
     "CursorRound3.dc.html": {
       "h": 2280,
       "title": "Rejected: cartoon X foot, round 3 (four-toe anatomy can't look cute)",
       "w": 1280,
       "x": 13600,
-      "y": 11260
+      "y": 300,
+      "page": "rejected"
+    },
+    "Desktops.dc.html": {
+      "x": 0,
+      "y": 8910,
+      "w": 1360,
+      "h": 2080,
+      "title": "Private desktops: dashboard",
+      "page": "approved"
+    },
+    "DesktopFocus.dc.html": {
+      "x": 1440,
+      "y": 8910,
+      "w": 1360,
+      "h": 2080,
+      "title": "Private desktops: one desktop open, take over",
+      "page": "approved"
+    },
+    "DesktopsSetup.dc.html": {
+      "x": 2880,
+      "y": 8910,
+      "w": 1360,
+      "h": 2900,
+      "title": "Private desktops: setup, missing mutter, Windows, empty, error",
+      "page": "approved"
     }
   },
   "createdOnFiles": {
@@ -189,54 +238,79 @@
   },
   "designSystems": [],
   "launch": {
-    "view": "canvas"
+    "view": "canvas",
+    "page": "review"
   },
   "noteOrder": [
-    "row-brand",
-    "row-screen",
-    "row-windows",
-    "row-rejected",
-    "legend"
+    "row-approved-0",
+    "row-approved-1",
+    "row-older-0",
+    "row-rejected-0",
+    "legend",
+    "row-approved-2",
+    "review-empty"
   ],
   "notes": {
-    "legend": {
-      "fill": "blue",
-      "text": "Rows: theme, type and brand first, then what's always on screen, then the windows. Rejected logo directions sit in the last row. Colours come from design/tokens.json; data-ui tags mark the regions the fidelity score compares.",
-      "w": 420,
-      "x": -560,
-      "y": 0
-    },
-    "row-brand": {
+    "row-approved-0": {
       "kind": "title1",
       "maxW": 5360,
       "text": "Theme, type and brand",
       "w": 240,
       "x": 0,
-      "y": -300
+      "y": 0,
+      "page": "approved"
     },
-    "row-rejected": {
-      "kind": "title1",
-      "maxW": 14880,
-      "text": "Rejected",
-      "w": 240,
-      "x": 0,
-      "y": 10960
-    },
-    "row-screen": {
+    "row-approved-1": {
       "kind": "title1",
       "maxW": 8284,
       "text": "Always on screen",
       "w": 240,
       "x": 0,
-      "y": 1620
+      "y": 1900,
+      "page": "approved"
     },
-    "row-windows": {
+    "row-older-0": {
       "kind": "title1",
       "maxW": 6720,
-      "text": "Windows",
+      "text": "Windows from the first mockups, before the modern panel style",
       "w": 240,
       "x": 0,
-      "y": 9740
+      "y": 0,
+      "page": "older"
+    },
+    "row-rejected-0": {
+      "kind": "title1",
+      "maxW": 14880,
+      "text": "Rejected",
+      "w": 240,
+      "x": 0,
+      "y": 0,
+      "page": "rejected"
+    },
+    "legend": {
+      "fill": "blue",
+      "w": 420,
+      "x": -560,
+      "y": 0,
+      "page": "review",
+      "text": "Pages, top left: Needs your review (new boards land here), Signed off, Older screens (to redo), Rejected. Once you approve a board it moves to Signed off."
+    },
+    "row-approved-2": {
+      "kind": "title1",
+      "maxW": 4240,
+      "text": "Private desktops (approved Dec 10)",
+      "w": 240,
+      "x": 0,
+      "y": 8610,
+      "page": "approved"
+    },
+    "review-empty": {
+      "fill": "green",
+      "w": 420,
+      "x": 0,
+      "y": 0,
+      "page": "review",
+      "text": "Nothing waiting for review. New boards land on this page."
     }
   },
   "order": [
@@ -264,8 +338,28 @@
     "EdgeTabSmall.dc.html",
     "CursorOld.dc.html",
     "CursorRound2.dc.html",
-    "CursorRound3.dc.html"
+    "CursorRound3.dc.html",
+    "Desktops.dc.html",
+    "DesktopFocus.dc.html",
+    "DesktopsSetup.dc.html"
   ],
-  "pages": [],
+  "pages": [
+    {
+      "id": "review",
+      "name": "Needs your review"
+    },
+    {
+      "id": "approved",
+      "name": "Signed off"
+    },
+    {
+      "id": "older",
+      "name": "Older screens (to redo)"
+    },
+    {
+      "id": "rejected",
+      "name": "Rejected"
+    }
+  ],
   "title": "Giskard mockups"
 }
