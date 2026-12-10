@@ -45,6 +45,7 @@ class StepBuilder:
     clock: object = time.monotonic   # replay keeps the recorded pace: each step stores its delay
     _t_prev: float | None = None     # when the previous step happened
     _t_typed: list = field(default_factory=list)
+    crop_dir: str = "crops"          # per recording (crops/<name>), so a new recording never overwrites another's
 
     def __post_init__(self) -> None:
         self.out_dir = Path(self.out_dir)
@@ -56,7 +57,7 @@ class StepBuilder:
         self._flush_typing()
         self._n += 1
         tpl, unique = self._unique_crop(frame, p)
-        rel = Path("crops") / f"{self._n:03d}.png"
+        rel = Path(self.crop_dir) / f"{self._n:03d}.png"
         tpl.save(self.out_dir / rel)
         action = {1: "click", 2: "double_click"}.get(clicks, "click") if button == "left" else (
             "right_click" if button == "right" else "click")
@@ -175,14 +176,14 @@ class LinuxRecorder:
     """Record real input. Stop with ``stop_combo`` (default ctrl+alt+end), the panel or Ctrl+C."""
 
     def __init__(self, backend, out_dir: str | Path, stop_combo: str = "ctrl+alt+end",
-                 speed: float = 1.0, crop_size: int = 64, log=print, link=None):
+                 speed: float = 1.0, crop_size: int = 64, log=print, link=None, crop_dir: str = "crops"):
         import evdev
 
         from .record_link import RecordLink
 
         self.evdev = evdev
         self.backend = backend
-        self.builder = StepBuilder(Path(out_dir), crop_size=crop_size)
+        self.builder = StepBuilder(Path(out_dir), crop_size=crop_size, crop_dir=crop_dir)
         self.link = link if link is not None else RecordLink(self.builder)
         self.stop = set(K.parse_combo(stop_combo))
         self.speed = speed

@@ -65,3 +65,11 @@ def test_replay_waits_the_recorded_pauses():
         Script(steps, {}).run(bot)
         took = time.monotonic() - t0
     assert 0.65 <= took < 1.5, took                   # 0.7 s of recorded pauses, not as fast as possible
+
+
+def test_each_recording_keeps_its_own_crops(tmp_path):
+    a = StepBuilder(tmp_path, crop_dir="crops/first")
+    b = StepBuilder(tmp_path, crop_dir="crops/second")
+    a.click(_frame(), Point(50, 50)); b.click(_frame(), Point(150, 80))
+    assert a.steps[0].value == "crops/first/001.png" and b.steps[0].value == "crops/second/001.png"
+    assert (tmp_path / a.steps[0].value).exists() and (tmp_path / b.steps[0].value).exists()

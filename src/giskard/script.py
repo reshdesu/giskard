@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
+import time
 import yaml
 
 from .actions import Bot
@@ -110,13 +111,17 @@ class Script:
     def run(self, bot: Bot, log: Callable[[str], None] = lambda s: None,
             check: Callable[[], None] = lambda: None) -> None:
         """Run every step. ``check`` is called before each step; it raises to stop the run."""
+        t_prev = None
         for i, step in enumerate(self.steps):
             check()
             opts = {**self.defaults, **step.options}
             optional = opts.pop("optional", False)
-            delay = float(opts.pop("delay", 0) or 0)     # the recorded pause before this step
-            if delay > 0:
-                bot.sleep(delay)
+            delay = float(opts.pop("delay", 0) or 0)     # recorded time since the previous step began
+            if delay > 0:                                 # finding the target counts toward it
+                left = delay - (time.monotonic() - t_prev) if t_prev is not None else delay
+                if left > 0:
+                    bot.sleep(left)
+            t_prev = time.monotonic()
             label = f"{i + 1}/{len(self.steps)} {step.action}: {step.value}"
             log(label)
             try:

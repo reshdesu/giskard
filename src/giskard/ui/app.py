@@ -307,7 +307,7 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
             self.closer.stop()
             self.opener.stop()
             if not self.panel.is_open:
-                self.seen = time.time()
+                self.seen = self.opened_at = time.time()
                 self.panel.slide(True, edge_screen(), still)
                 self.tab.set_open(True)
                 if still:
@@ -324,6 +324,8 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
 
         def toggle(self):
             self.opener.stop()
+            if self.panel.is_open and time.time() - getattr(self, "opened_at", 0) < 0.6:
+                return        # hover just opened it and the click came right after: keep it open
             self.close_panel() if self.panel.is_open else self.open_panel()
 
         def pointer(self, inside: bool):
