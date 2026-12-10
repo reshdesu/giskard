@@ -252,6 +252,7 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
             self.closer = QTimer(singleShot=True, interval=350, timeout=self.close_panel)
             self.opener = QTimer(singleShot=True, interval=150, timeout=self.open_panel)   # hover dwell
             self.jobs, self.scripts, self.slow = [], [], 0
+            self.was_running = False
             self.tray = QSystemTrayIcon()
             self.tray.setObjectName("tray-icons")
             # the tray menu (TrayMenu board, approved 2026-12-09): state line, Open panel,
@@ -330,12 +331,15 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
             Left them all: close after 350 ms."""
             if inside:
                 self.closer.stop()
-                if not self.panel.is_open:
+                if not self.panel.is_open and not self.script_running():   # while a script runs: click the tab
                     self.opener.start()
             else:
                 self.opener.stop()
                 if self.panel.is_open:
                     self.closer.start()
+
+        def script_running(self) -> bool:
+            return bool(self.status and (self.status.get("running") or self.status.get("queued")))
 
         def safe_call(self, method, **kw):
             try:
@@ -354,6 +358,10 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
             except (ServiceNotRunning, OSError, EOFError, Exception):  # noqa: BLE001
                 self.client, self.status = None, None
             self.apply(owl_state(self.status, self.seen))
+            running = self.script_running()
+            if running and not self.was_running and self.panel.is_open:
+                self.close_panel()        # a script starts: get the panel off the screen it reads, wherever the pointer is
+            self.was_running = running
             if self.status and self.status.get("recording"):     # clicks on the tab or panel aren't steps
                 ws = [w for w in (self.tab, self.panel, getattr(self, "strip", None)) if w is not None and w.isVisible()]
                 self.safe_call("panel_rects", rects=[[w.x(), w.y(), w.width(), w.height()] for w in ws])
