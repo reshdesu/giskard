@@ -196,7 +196,7 @@ FAIL_RULES = [
     ("Nothing hidden", "The best match and the threshold are shown as numbers, and where giskard looked is marked on the picture."),
     ("Same page on Windows", "Only the window frame changes; the lower copy shows a private desktop failure."),
 ]
-KICK = "For review 2026-12-10 · window shell as approved on the Desktops boards · real size: 1 board px = 1 screen px"
+KICK = "Approved 2026-12-10 · window shell as approved on the Desktops boards · real size: 1 board px = 1 screen px"
 
 
 def build_scripts():
@@ -204,7 +204,7 @@ def build_scripts():
          ("GNOME 50 · one script", "theme", "a", GD.window("gnome", "timesheet-sign-in", script_body("gnome"), "scripts", "")),
          ("Windows 11 · all scripts", "themeB", "b", GD.window("windows", "Scripts", scripts_body("windows"), "scripts", "")),
          ("Windows 11 · one script", "themeB", "b", GD.window("windows", "timesheet-sign-in", script_body("windows"), "scripts", ""))]
-    return page("Scripts page", GD.board("Scripts page (for review)", KICK,
+    return page("Scripts page", GD.board("Scripts page (approved)", KICK,
                 "Your scripts in the giskard window: run one here or on a private desktop, and read what each one does.",
                 SCRIPTS_RULES, s), GD.CSS, GD.props(1360, 3900), GD.LOGIC)
 
@@ -213,7 +213,7 @@ def build_failure():
     s = [("GNOME 50 · a script on your screen", "theme", "a", GD.window("gnome", "timesheet-sign-in", failure_body("gnome"), "scripts", "")),
          ("Windows 11 · a script on a private desktop", "themeB", "b",
           GD.window("windows", "Desktop 4", failure_body("windows", True), "desktops", "6"))]
-    return page("Failure page", GD.board("Failure page (for review)", KICK,
+    return page("Failure page", GD.board("Failure page (approved)", KICK,
                 "What See why opens: the step that failed, what giskard looked for and what it saw, why, and a fix.",
                 FAIL_RULES, s), GD.CSS, GD.props(1360, 2100), GD.LOGIC)
 

@@ -110,3 +110,4 @@ Short log of decisions and why. Newest last. Details live in [SPEC.md](SPEC.md).
 | 2026-12-10 | Stop on a desktop (and Stop everything) ends the script and closes the desktop | No extra "stopped" state the boards don't show; frees the memory at once |
 | 2026-12-10 | Desktop previews are JPEGs from the service (tiles 480 x 270 at 2 fps, open desktop at full rate) | One path for Linux and Windows; measured 1.9 ms per tile and 50 fps for the open view |
 | 2026-12-10 | Stylesheet font weights set the variable font's `wght` axis (app-wide filter) | Qt registered the bundled Inter as Regular only, so 600 drew regular text; matches the boards now |
+| 2026-12-10 | Scripts page and Failure page boards approved ("looks good"); Scripts nav opens the page, See why opens the Failure page | Fills the two gaps in the giskard window; built next to match the boards |

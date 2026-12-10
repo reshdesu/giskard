@@ -233,19 +233,19 @@
     },
     "ScriptsPage.dc.html": {
       "x": 0,
-      "y": 300,
+      "y": 12410,
       "w": 1360,
       "h": 3900,
-      "title": "Scripts page in the giskard window (for review)",
-      "page": "review"
+      "title": "Scripts page in the giskard window (approved Dec 10)",
+      "page": "approved"
     },
     "FailurePage.dc.html": {
       "x": 1440,
-      "y": 300,
+      "y": 12410,
       "w": 1360,
       "h": 2100,
-      "title": "Failure page: what See why opens (for review)",
-      "page": "review"
+      "title": "Failure page: what See why opens (approved Dec 10)",
+      "page": "approved"
     }
   },
   "createdOnFiles": {
@@ -264,7 +264,8 @@
     "row-rejected-0",
     "legend",
     "row-approved-2",
-    "row-review-0"
+    "row-approved-3",
+    "review-empty"
   ],
   "notes": {
     "row-approved-0": {
@@ -320,14 +321,22 @@
       "y": 8610,
       "page": "approved"
     },
-    "row-review-0": {
+    "row-approved-3": {
       "kind": "title1",
       "maxW": 2800,
-      "text": "The giskard window: Scripts and Failure pages (Dec 10)",
+      "text": "The giskard window: Scripts and Failure pages (approved Dec 10)",
       "w": 240,
       "x": 0,
+      "y": 12110,
+      "page": "approved"
+    },
+    "review-empty": {
+      "fill": "green",
+      "w": 420,
+      "x": 0,
       "y": 0,
-      "page": "review"
+      "page": "review",
+      "text": "Nothing waiting for review. New boards land on this page."
     }
   },
   "order": [
