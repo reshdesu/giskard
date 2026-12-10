@@ -150,6 +150,7 @@ def cmd_record(args) -> int:
     out = Path(args.out)
     out_dir = out.parent if out.suffix in (".yaml", ".yml") else out
     path = out if out.suffix in (".yaml", ".yml") else out / "flow.yaml"
+    crops = f"crops/{path.stem}" if out.suffix in (".yaml", ".yml") else "crops"   # own folder per recording
     from .actions import Bot
     from .protected import Guard, ProtectedAppRunning
     try:
@@ -161,10 +162,10 @@ def cmd_record(args) -> int:
     with Bot.connect(args.backend, backend_options=opts, debug_dir=args.debug_dir) as bot:
         if sys.platform == "win32":
             from .record_windows import WindowsRecorder
-            rec = WindowsRecorder(bot.backend, out_dir, stop_combo=args.stop)
+            rec = WindowsRecorder(bot.backend, out_dir, stop_combo=args.stop, crop_dir=crops)
         else:
             from .record import LinuxRecorder
-            rec = LinuxRecorder(bot.backend, out_dir, stop_combo=args.stop)
+            rec = LinuxRecorder(bot.backend, out_dir, stop_combo=args.stop, crop_dir=crops)
         _tell_service_recording(True, path.stem)
         try:
             script = rec.run()
@@ -480,7 +481,7 @@ def main(argv: list[str] | None = None) -> int:
 
     s = sub.add_parser("ui", help="tray owl and edge tab that show what giskard is doing")
     s.add_argument("--theme", default="dark", choices=["dark", "light", "dark-hc", "light-hc"])
-    s.add_argument("--edge", default="left", choices=["left", "right"])
+    s.add_argument("--edge", default=None, choices=["left", "right"], help="default: where the tab was last dragged")
     s.set_defaults(fn=cmd_ui)
 
     s = sub.add_parser("service-stop", help="stop the running giskard service")

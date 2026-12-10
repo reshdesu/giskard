@@ -81,7 +81,7 @@ def hint_seen_path() -> Path:
 
 def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, theme: str = "dark",
                 open_window=None):
-    from PySide6.QtCore import QByteArray, QEasingCurve, QPoint, QPropertyAnimation, QSize, Qt, Signal
+    from PySide6.QtCore import QByteArray, QEasingCurve, QPoint, QPropertyAnimation, QSize, Qt, QTimer, Signal
     from PySide6.QtGui import QIcon, QPainter, QPixmap
     from PySide6.QtSvg import QSvgRenderer
     from PySide6.QtSvgWidgets import QSvgWidget
@@ -382,20 +382,27 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
             self.anim = QPropertyAnimation(self, b"pos", self)
             self.anim.setDuration(SLIDE_MS)
             self.anim.setEasingCurve(QEasingCurve.OutCubic)
+            self.anim.finished.connect(lambda: self.centre())
             self.is_open = False
 
-        def fit(self):
-            """320 px wide always; only as tall as what it shows (the board)."""
+        def fit(self, again: bool = True):
+            """320 px wide always; only as tall as what it shows (the board). Measured again once
+            the event loop has laid out widgets that were just shown (their size isn't known yet)."""
+            if again:
+                QTimer.singleShot(0, lambda: self.fit(False))
             lay = self.layout()
             lay.activate()
             h = lay.totalHeightForWidth(W) if lay.hasHeightForWidth() else lay.totalSizeHint().height()
-            if h == self.height() and self.minimumHeight() == h:
-                return
-            self.setFixedHeight(h)
+            if h != self.height() or self.minimumHeight() != h:
+                self.setFixedHeight(h)
+                self.centre()
+
+        def centre(self):
+            """Stay centred on the tab as the height changes (after a slide, if one is running)."""
             scr = getattr(self, "_screen", None)
             if scr is not None and self.isVisible() and self.anim.state() != QPropertyAnimation.Running:
-                g = scr.geometry()                     # stay centred on the tab as the height changes
-                self.move(self.x(), g.top() + BAND_TOP + BAND_H // 2 - h // 2)
+                g = scr.geometry()
+                self.move(self.x(), g.top() + BAND_TOP + BAND_H // 2 - self.height() // 2)
 
         # -- slide ------------------------------------------------------------------------------
         def geometry_for(self, open_: bool, screen):

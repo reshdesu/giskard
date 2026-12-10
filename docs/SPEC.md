@@ -330,7 +330,7 @@ tab, so it is easy to hit. The rest of the edge does nothing: sidebars, scrollba
 resizing live there too (changed 2026-12-08 from a whole-edge trigger, after accidental opens). The tab rides on the panel's free side, so it can
 always be grabbed. Dragging it moves the panel to any outer edge (left, right, top, bottom) of
 any monitor; it snaps to the nearest real edge (never the seam between two monitors) and
-remembers the spot. Left is the default. Sizes and contents come from the mockups (EdgePanel
+remembers the spot. Left is the default. Built so far (2026-12-10): left and right edges, remembered in `edge` in the config folder; top and bottom come next. Sizes and contents come from the mockups (EdgePanel
 board): 320 x 600 px on a side edge, 560 x 320 px at the top or bottom.
 
 The tab (20 x 58 px with a 15 px owl, chosen 2026-12-09: the 16 x 46 design shown 1.25x; drawn once in `design/mockups/edgetab_spec.py`)

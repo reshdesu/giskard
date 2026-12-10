@@ -70,11 +70,11 @@ class WindowsRecorder:
 
     def __init__(self, backend, out_dir: str | Path, stop_combo: str = "ctrl+alt+end",
                  crop_size: int = 64, include_injected: bool = False, frame_every: float = 0.1,
-                 log=print, link=None):
+                 log=print, link=None, crop_dir: str = "crops"):
         from .record_link import RecordLink
 
         self.backend = backend
-        self.builder = StepBuilder(Path(out_dir), crop_size=crop_size)
+        self.builder = StepBuilder(Path(out_dir), crop_size=crop_size, crop_dir=crop_dir)
         self.link = link if link is not None else RecordLink(self.builder)
         self.stop_keys = set(K.parse_combo(stop_combo))
         self.include_injected = include_injected

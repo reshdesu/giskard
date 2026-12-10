@@ -88,13 +88,13 @@ def edge_block(edge):
 
 DRAG = '''<sc-if value="{{isDragging}}" hint-placeholder-val="{{ false }}">
 <div aria-hidden="true" style="position:absolute;inset:28px 0 0 0;z-index:3;pointer-events:none">
-<div style="position:absolute;left:0;top:40px;bottom:40px;width:6px;border-radius:0 4px 4px 0;background:{{t.indicator}};opacity:.9"></div>
+<div data-ui="edge-drag-target" style="position:absolute;left:0;top:40px;bottom:40px;width:6px;border-radius:0 4px 4px 0;background:{{t.indicator}};opacity:.9"></div>
 <div style="position:absolute;right:0;top:40px;bottom:40px;width:6px;border-radius:4px 0 0 4px;background:{{t.indicator}};opacity:.35"></div>
 <div style="position:absolute;bottom:0;left:40px;right:40px;height:6px;border-radius:4px 4px 0 0;background:{{t.indicator}};opacity:.35"></div>
 <div style="position:absolute;top:0;left:40px;right:40px;height:6px;border-radius:0 0 4px 4px;background:{{t.indicator}};opacity:.35"></div>
-<div style="position:absolute;left:150px;top:520px;display:flex;align-items:center;gap:12px">
+<div data-ui="edge-drag" style="position:absolute;left:150px;top:520px;display:flex;align-items:center;gap:12px">
 <div style="width:20px;height:58px;border-radius:5px;background:{{t.surface2}};border:1px solid {{t.borderStrong}};box-shadow:0 6px 18px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center"><svg width="8" height="10" viewBox="0 0 8 10"><path d="M2.5 1.5 L6 5 L2.5 8.5" fill="none" stroke="{{t.text2}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-<span class="gk" style="font-size:13px;color:#fff;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:8px">Release to snap to the left edge</span></div>
+<span data-ui="edge-drag-hint" class="gk" style="font-size:13px;color:#fff;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:8px">Release to snap to the left edge</span></div>
 </div></sc-if>'''
 
 body = f'''<div class="gk" data-ui="edge-desktop" data-theme="{{{{themeName}}}}" style="{DESK}">{TOPBAR}{APP}
