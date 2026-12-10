@@ -10,6 +10,7 @@ VMDIR=${VMDIR:-$HOME/vms/$NAME}
 ISO_URL='https://go.microsoft.com/fwlink/?LinkId=2382600&clcid=0x409&culture=en-us&country=us'
 ISO=$VMDIR/win11-enterprise-eval.iso
 MEM=${MEM:-8192}; CPUS=${CPUS:-6}; DISK_GB=${DISK_GB:-64}; SSH_PORT=${SSH_PORT:-22822}
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}   # same libvirt as virt-manager
 V="virsh -c qemu:///session"
 mkdir -p "$VMDIR"; chmod 700 "$VMDIR"
 
@@ -43,8 +44,8 @@ virt-install --connect qemu:///session --name $NAME \
   --noautoconsole --wait 0
 # virt-install stops the VM at the installer's first reboot; restart it until setup is done
 ( for i in $(seq 1 120); do sleep 30; $V domstate $NAME 2>/dev/null | grep -q "shut off" && $V start $NAME >/dev/null 2>&1; \
-    SSHPASS=$PW timeout 15 sshpass -e ssh -p $SSH_PORT -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR giskard@127.0.0.1 "type C:\\giskard-setup-done.txt" >/dev/null 2>&1 && { echo "VM ready: ssh -p $SSH_PORT giskard@127.0.0.1"; break; }; done ) >> "$VMDIR/build.log" 2>&1 &
+    SSHPASS=$PW timeout 15 sshpass -e ssh -p $SSH_PORT -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR giskard@127.0.0.1 "type C:\\giskard-setup-done.txt" >/dev/null 2>&1 && { echo "Windows ready, finishing setup"; "$HERE/finish-vm.sh"; echo "VM ready: ssh -p $SSH_PORT giskard@127.0.0.1"; break; }; done ) >> "$VMDIR/build.log" 2>&1 &
 # UEFI asks "Press any key to boot from CD": press Enter for the first 20 s
 for i in $(seq 1 20); do $V send-key $NAME KEY_ENTER >/dev/null 2>&1 || true; sleep 1; done
-echo "Installing in the background (~20 min, then two automatic reboots). Watch with: virt-manager -c qemu:///session --show-domain-console $NAME"
+echo "Installing in the background (~40 min: Windows, reboots, then giskard + tests; log: $VMDIR/build.log). Watch with: virt-manager -c qemu:///session --show-domain-console $NAME"
 echo "When done: ssh -p $SSH_PORT giskard@127.0.0.1   (password in $VMDIR/password)"

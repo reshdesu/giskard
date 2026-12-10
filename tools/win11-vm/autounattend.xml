@@ -64,6 +64,9 @@
           <CommandLine>cscript //nologo C:\Windows\System32\slmgr.vbs /ato</CommandLine>
           <Description>Activate the 90-day evaluation (needs internet once)</Description></SynchronousCommand>
         <SynchronousCommand wcm:action="add"><Order>4</Order>
+          <CommandLine>cmd /c powercfg /change monitor-timeout-ac 0 &amp; powercfg /change standby-timeout-ac 0 &amp; powercfg /change hibernate-timeout-ac 0</CommandLine>
+          <Description>Never turn the screen off or sleep (a black console looks hung)</Description></SynchronousCommand>
+        <SynchronousCommand wcm:action="add"><Order>5</Order>
           <CommandLine>cmd /c echo done &gt; C:\giskard-setup-done.txt &amp;&amp; shutdown /r /t 10</CommandLine>
           <Description>Reboot to finish turning on features</Description></SynchronousCommand>
       </FirstLogonCommands>
