@@ -44,9 +44,16 @@ class FakeService:
 @pytest.fixture(scope="module")
 def qapp():
     pytest.importorskip("PySide6")
-    os.environ["QT_QPA_PLATFORM"] = "offscreen"
     from PySide6.QtWidgets import QApplication
-    app = QApplication.instance() or QApplication([])
+    old = os.environ.get("QT_QPA_PLATFORM")
+    os.environ["QT_QPA_PLATFORM"] = "offscreen"       # only while Qt starts: later tests' child processes need a real screen
+    try:
+        app = QApplication.instance() or QApplication([])
+    finally:
+        if old is None:
+            os.environ.pop("QT_QPA_PLATFORM", None)
+        else:
+            os.environ["QT_QPA_PLATFORM"] = old
     from PySide6.QtGui import QFont, QFontDatabase
     for f in sorted((ROOT / "src/giskard/ui/fonts").glob("*.ttf")):
         QFontDatabase.addApplicationFont(str(f))
