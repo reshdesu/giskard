@@ -481,7 +481,7 @@ def main(argv: list[str] | None = None) -> int:
 
     s = sub.add_parser("ui", help="tray owl and edge tab that show what giskard is doing")
     s.add_argument("--theme", default="dark", choices=["dark", "light", "dark-hc", "light-hc"])
-    s.add_argument("--edge", default="left", choices=["left", "right"])
+    s.add_argument("--edge", default=None, choices=["left", "right"], help="default: where the tab was last dragged")
     s.set_defaults(fn=cmd_ui)
 
     s = sub.add_parser("service-stop", help="stop the running giskard service")
