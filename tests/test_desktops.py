@@ -189,7 +189,9 @@ def test_real_private_desktop_types_into_an_app(tmp_path):
     from giskard.backends.mutter import MutterDesktop
     d = MutterDesktop("test", (1280, 720), log_dir=tmp_path)
     try:
-        assert d.timings["first_frame_s"] < 5
+        # odin and a warm container: ~0.4 s. A cold CI runner (first mutter start, software
+        # rendering) took 6.4 s, so the gate is the backend's own start timeout; the time is reported.
+        assert d.timings["first_frame_s"] < 10
         d.launch("gnome-calculator")
         time.sleep(4)
         before = d.grab().image.copy()
@@ -203,7 +205,8 @@ def test_real_private_desktop_types_into_an_app(tmp_path):
             time.sleep(1 / 60)
         fps = (d.frames - f0) / (time.perf_counter() - t)
         import warnings
-        warnings.warn(f"TIMING private desktop: start {d.timings['first_frame_s']*1000:.0f} ms to first frame, "
+        warnings.warn(f"TIMING private desktop: compositor up {d.timings['compositor_s']*1000:.0f} ms, "
+                      f"{d.timings['first_frame_s']*1000:.0f} ms to first frame, "
                       f"{fps:.0f} fps while the pointer moves, {d.memory_mb():.0f} MB")
         assert fps > 15
         home = d.home
