@@ -99,10 +99,13 @@ class Runs:
         return self.root / f"{_key(path)}.json"
 
     def _write(self, rec: dict) -> None:
+        """Atomic: a temp file of this thread's own, then a rename (two desktops may run one script)."""
         self.root.mkdir(parents=True, exist_ok=True)
-        tmp = self._file(rec["script"]).with_suffix(".tmp")
+        dest = self._file(rec["script"])
+        tmp = dest.with_name(f"{dest.stem}-{os.getpid()}-{threading.get_ident()}.tmp")
         tmp.write_text(json.dumps(rec))
-        os.replace(tmp, self._file(rec["script"]))
+        with self._lock:
+            os.replace(tmp, dest)
 
     def last(self, path) -> dict | None:
         try:

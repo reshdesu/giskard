@@ -196,6 +196,13 @@ class Desktops:
         self._play(d, script)
 
     def _play(self, d: Desktop, script, start: int = 0) -> None:
+        try:
+            self._play_script(d, script, start)
+        except Exception as e:  # noqa: BLE001  (never leave a desktop "running" after its thread died)
+            if not d.stop.is_set():
+                d.state, d.finished, d.error = "error", time.time(), str(e) or type(e).__name__
+
+    def _play_script(self, d: Desktop, script, start: int = 0) -> None:
         d.state = "running"
         from .actions import Bot
         bot = (self.bot_factory or (lambda b: Bot(b, debug_dir=self.debug_dir, sleep=self._sleeper(d))))(d.backend)

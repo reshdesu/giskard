@@ -164,3 +164,41 @@ def test_desktop_failure_is_recorded_and_runs_again_here(tmp_path, clock):
             break
         time.sleep(0.01)
     assert ds._get(d["id"]).state == "done" and runs.last(path)["state"] == "done"
+
+
+def test_two_desktops_on_one_script_both_finish(tmp_path):
+    """Live check on odin, 2026-12-10: both desktops wrote one .tmp file; the second thread died
+    and its desktop stayed "running" forever."""
+    import numpy as np
+    from giskard.desktops import Desktops
+    path = tmp_path / "s.yaml"
+    path.write_text("giskard: 1\nsteps:\n" + "  - press: a\n" * 30)
+    runs = Runs(tmp_path / "runs")
+    ds = Desktops(lambda label, size: FakeBackend([np.zeros((72, 128, 3), np.uint8)]), config=tmp_path / "d.json",
+                  avail=lambda on: {"on": True, "ready": True, "reason": None}, runs=runs)
+    ids = [ds.new(str(path), (128, 72))["id"] for _ in range(4)]
+    for _ in range(300):
+        if all(ds._get(i).state in ("done", "error") for i in ids):
+            break
+        time.sleep(0.01)
+    assert [ds._get(i).state for i in ids] == ["done"] * 4
+    assert not list((tmp_path / "runs").glob("*.tmp"))
+
+
+def test_a_crash_in_a_desktop_run_shows_as_an_error(tmp_path):
+    import numpy as np
+    from giskard.desktops import Desktops
+
+    class Broken(Runs):
+        def begin(self, *a, **k):
+            raise OSError("disk full")
+    path = tmp_path / "s.yaml"
+    path.write_text("giskard: 1\nsteps:\n  - press: a\n")
+    ds = Desktops(lambda label, size: FakeBackend([np.zeros((72, 128, 3), np.uint8)]), config=tmp_path / "d.json",
+                  avail=lambda on: {"on": True, "ready": True, "reason": None}, runs=Broken(tmp_path / "runs"))
+    i = ds.new(str(path), (128, 72))["id"]
+    for _ in range(200):
+        if ds._get(i).state == "error":
+            break
+        time.sleep(0.01)
+    assert ds._get(i).state == "error" and ds._get(i).error == "disk full"
