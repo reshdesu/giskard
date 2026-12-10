@@ -3,6 +3,7 @@
 ```yaml
 giskard: 1
 defaults: {threshold: 0.88, timeout: 10}
+screen: [1920, 1080]            # the desktop size it was recorded at
 steps:
   - click: crops/001.png        # a picture: find it, click its anchor
   - click: [640, 400]           # a point in desktop pixels
@@ -34,7 +35,7 @@ import yaml
 
 from .actions import Bot
 from .geometry import Point
-from .vision import NotFound
+from .vision import DEFAULT_THRESHOLD, NotFound
 
 VERSION = 1
 ACTIONS = ("click", "double_click", "right_click", "move", "wait", "wait_gone", "close_popup",
@@ -70,6 +71,7 @@ class Script:
     defaults: dict = field(default_factory=dict)
     base: Path = Path(".")
     name: str | None = None
+    screen: list | None = None        # [w, h] it was recorded at
 
     @classmethod
     def load(cls, path: str | Path) -> "Script":
@@ -84,12 +86,14 @@ class Script:
         if d.get("giskard", VERSION) > VERSION:
             raise ScriptError(f"script format {d['giskard']} is newer than this giskard ({VERSION})")
         steps = [Step.from_dict(s, i) for i, s in enumerate(d.get("steps") or [])]
-        return cls(steps, d.get("defaults") or {}, base, d.get("name", name))
+        return cls(steps, d.get("defaults") or {}, base, d.get("name", name), d.get("screen"))
 
     def dump(self) -> str:
         d: dict = {"giskard": VERSION}
         if self.name:
             d["name"] = self.name
+        if self.screen:
+            d["screen"] = list(self.screen)
         if self.defaults:
             d["defaults"] = self.defaults
         d["steps"] = [s.to_dict() for s in self.steps]
@@ -111,11 +115,13 @@ class Script:
 
     def run(self, bot: Bot, log: Callable[[str], None] = lambda s: None,
             check: Callable[[], None] = lambda: None,
-            on_step: Callable[[int, "Step"], None] = lambda i, s: None) -> None:
-        """Run every step. ``check`` is called before each step; it raises to stop the run.
-        ``on_step(index, step)`` is told which step is about to run (the dashboard shows it)."""
+            on_step: Callable[[int, "Step"], None] = lambda i, s: None, start: int = 0) -> None:
+        """Run every step from ``start`` (0-based). ``check`` is called before each step; it raises to
+        stop the run. ``on_step(index, step)`` is told which step is about to run (the dashboard shows it)."""
         t_prev = None
         for i, step in enumerate(self.steps):
+            if i < start:
+                continue
             check()
             on_step(i, step)
             opts = {**self.defaults, **step.options}
@@ -134,7 +140,10 @@ class Script:
                 if optional:
                     log(f"  skipped ({e})")
                     continue
-                raise NotFound(f"step {label}", e.best, e.debug_path) from e
+                err = NotFound(f"step {label}", e.best, e.debug_path, frame=e.frame, where=e.where,
+                               threshold=float(opts.get("threshold", DEFAULT_THRESHOLD)), target=e.target, step=i)
+                err.waited = float(opts.get("timeout", 10.0))
+                raise err from e
 
     def _run_step(self, bot: Bot, step: Step, opts: dict) -> None:
         a, v = step.action, step.value

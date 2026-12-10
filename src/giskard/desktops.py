@@ -132,8 +132,9 @@ class Desktops:
 
     def __init__(self, opener: Callable = default_opener, *, config: Path = CONFIG,
                  bot_factory: Callable | None = None, avail: Callable[[bool], dict] = availability,
-                 debug_dir: str | None = None):
+                 debug_dir: str | None = None, runs=None):
         self.opener = opener
+        self.runs = runs                  # giskard.runs.Runs: last run per script (Failure page)
         self.config = config
         self.avail = avail
         self.debug_dir = debug_dir
@@ -192,21 +193,45 @@ class Desktops:
             return
         if d.stop.is_set():
             return
+        self._play(d, script)
+
+    def _play(self, d: Desktop, script, start: int = 0) -> None:
         d.state = "running"
         from .actions import Bot
         bot = (self.bot_factory or (lambda b: Bot(b, debug_dir=self.debug_dir, sleep=self._sleeper(d))))(d.backend)
+        rec = self.runs.begin(d.script, len(script.steps), d.label) if self.runs else None
 
         def on_step(i, step):
             d.step, d.doing = i + 1, describe(step)
+            if rec is not None:
+                self.runs.step(rec, i, step)
 
         try:
-            script.run(bot, check=lambda: self._gate(d), on_step=on_step)
+            script.run(bot, check=lambda: self._gate(d), on_step=on_step, start=start)
+            if rec is not None:
+                self.runs.end(rec, "done")
             d.state, d.finished, d.doing = "done", time.time(), ""
         except Stopped:
-            pass
+            if rec is not None:
+                self.runs.end(rec, "idle")
         except Exception as e:  # noqa: BLE001
             if not d.stop.is_set():
+                if rec is not None:
+                    self.runs.fail(rec, e, script)       # before the state: the page reads it on "error"
                 d.state, d.finished, d.error = "error", time.time(), _why(e)
+
+    def rerun(self, id, start: int = 0) -> dict:
+        """Run again from a step on the same desktop (Failure page: Run again from step N here)."""
+        d = self._get(id)
+        if d.backend is None or d.failed_start or d.state not in ("error", "done"):
+            raise RuntimeError(f"{d.label} can't run again now")
+        from .script import Script
+        s = Script.load(d.script)
+        d.steps, d.step, d.error, d.finished, d.started = len(s.steps), start, "", None, time.time()
+        d.go.set()
+        d.thread = threading.Thread(target=self._play, args=(d, s, start), name=f"desktop-{d.id}", daemon=True)
+        d.thread.start()
+        return d.info()
 
     def _gate(self, d: Desktop) -> None:
         """Before each step: stop if asked; wait while paused or taken over."""

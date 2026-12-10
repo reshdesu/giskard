@@ -252,7 +252,7 @@ class Bot:
             path = self.debug_dir / f"notfound-{datetime.now():%Y%m%d-%H%M%S-%f}.png"
             path.parent.mkdir(parents=True, exist_ok=True)
             cv2.imwrite(str(path), img)
-        return NotFound(what, score, path)
+        return NotFound(what, score, path, frame=frame, where=where, target=target)
 
 
 def _describe(target) -> str:

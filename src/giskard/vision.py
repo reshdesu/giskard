@@ -85,8 +85,11 @@ class Match:
 
 
 class NotFound(LookupError):
-    def __init__(self, what: str, best: float | None = None, debug_path: Path | None = None):
+    def __init__(self, what: str, best: float | None = None, debug_path: Path | None = None, *,
+                 frame=None, where=None, threshold: float | None = None, target=None, step: int | None = None):
         self.what, self.best, self.debug_path = what, best, debug_path
+        # for the Failure page: what was on screen, where the best guess was, the bar it missed
+        self.frame, self.where, self.threshold, self.target, self.step = frame, where, threshold, target, step
         msg = f"{what} not found"
         if best is not None:
             msg += f" (best score {best:.3f})"
