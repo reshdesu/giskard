@@ -142,9 +142,24 @@ def main():
         step("2 user session after connect s", round(time.perf_counter() - t, 2) if ok else None)
         if not ok:
             return
-        py = VENV / "Scripts" / "python.exe"
-        agent_cmd = f'cmd /c start "" /b "{py}" "{REPO / "spikes" / "windows-sandbox" / "agent.py"}" > C:\\gk-out\\agent.log 2>&1'
-        step("3 agent exec exit", exec_(sid, agent_cmd))
+        # The host's Python (mapped at the same path) with the repo and the venv's packages on the path:
+        # no venv launcher inside the Sandbox. First a foreground check, then the helper detached.
+        env = (f'set "PYTHONPATH={REPO / "src"};{VENV / "Lib" / "site-packages"}"\n'
+               f'set "PATH={PY};{PY / "Scripts"};%PATH%"\n')
+        py = PY / "python.exe"
+        (OUT / "diag.cmd").write_text(
+            "@echo off\necho marker> C:\\gk-out\\marker.txt\n" + env
+            + f'"{py}" -c "import sys; print(sys.version)" > C:\\gk-out\\py.txt 2>&1\n'
+            + f'"{py}" -c "import numpy, cv2; print(numpy.__version__, cv2.__version__)" > C:\\gk-out\\cv2.txt 2>&1\n'
+            + f'"{py}" -c "import giskard.backends.windows as w; print(w.WindowsBackend().monitors())" > C:\\gk-out\\backend.txt 2>&1\n')
+        step("3a diag exec exit", exec_(sid, r"cmd /c C:\gk-out\diag.cmd", timeout=120))
+        for name in ("marker", "py", "cv2", "backend"):
+            p = OUT / f"{name}.txt"
+            step(f"3a {name}", p.read_text(errors="replace").strip()[-400:] if p.exists() else "(missing)")
+        (OUT / "agent.cmd").write_text("@echo off\n" + env + f'"{py}" "{REPO / "spikes" / "windows-sandbox" / "agent.py"}"'
+                                       + " > C:\\gk-out\\agent.log 2>&1\n")
+        step("3 agent exec exit", exec_(sid, 'powershell -NoProfile -c "Start-Process cmd -ArgumentList '
+                                             "'/c C:\\gk-out\\agent.cmd' -WindowStyle Hidden\""))
         r = wsb("ip", "--id", sid)
         ip = r.stdout.strip().split()[-1] if r.returncode == 0 and r.stdout.strip() else ""
         step("3 sandbox ip", ip)
