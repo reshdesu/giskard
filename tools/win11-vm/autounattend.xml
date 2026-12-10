@@ -61,12 +61,15 @@
           <CommandLine>powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-WindowsCapability -Online -Name OpenSSH.Server* | Add-WindowsCapability -Online; Set-Service sshd -StartupType Automatic; Start-Service sshd; New-NetFirewallRule -Name sshd -DisplayName sshd -Protocol TCP -LocalPort 22 -Action Allow -ErrorAction SilentlyContinue"</CommandLine>
           <Description>OpenSSH server so odin can run tests in the VM</Description></SynchronousCommand>
         <SynchronousCommand wcm:action="add"><Order>3</Order>
+          <CommandLine>schtasks /create /tn giskard-sshd /sc onstart /ru SYSTEM /rl highest /f /tr "powershell -NoProfile -Command Set-Service sshd -StartupType Automatic; Start-Service sshd"</CommandLine>
+          <Description>sshd only exists after the reboot that finishes the OpenSSH install: start it at every boot</Description></SynchronousCommand>
+        <SynchronousCommand wcm:action="add"><Order>4</Order>
           <CommandLine>cscript //nologo C:\Windows\System32\slmgr.vbs /ato</CommandLine>
           <Description>Activate the 90-day evaluation (needs internet once)</Description></SynchronousCommand>
-        <SynchronousCommand wcm:action="add"><Order>4</Order>
+        <SynchronousCommand wcm:action="add"><Order>5</Order>
           <CommandLine>cmd /c powercfg /change monitor-timeout-ac 0 &amp; powercfg /change standby-timeout-ac 0 &amp; powercfg /change hibernate-timeout-ac 0</CommandLine>
           <Description>Never turn the screen off or sleep (a black console looks hung)</Description></SynchronousCommand>
-        <SynchronousCommand wcm:action="add"><Order>5</Order>
+        <SynchronousCommand wcm:action="add"><Order>6</Order>
           <CommandLine>cmd /c echo done &gt; C:\giskard-setup-done.txt &amp;&amp; shutdown /r /t 10</CommandLine>
           <Description>Reboot to finish turning on features</Description></SynchronousCommand>
       </FirstLogonCommands>
