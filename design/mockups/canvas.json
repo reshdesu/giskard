@@ -181,6 +181,27 @@
       "w": 1280,
       "x": 13600,
       "y": 11260
+    },
+    "Desktops.dc.html": {
+      "x": 0,
+      "y": 13240,
+      "w": 1360,
+      "h": 2080,
+      "title": "Private desktops: dashboard (for review)"
+    },
+    "DesktopFocus.dc.html": {
+      "x": 1440,
+      "y": 13240,
+      "w": 1360,
+      "h": 2080,
+      "title": "Private desktops: one desktop open, take over (for review)"
+    },
+    "DesktopsSetup.dc.html": {
+      "x": 2880,
+      "y": 13240,
+      "w": 1360,
+      "h": 2900,
+      "title": "Private desktops: setup, missing mutter, Windows, empty, error (for review)"
     }
   },
   "createdOnFiles": {
@@ -196,7 +217,8 @@
     "row-screen",
     "row-windows",
     "row-rejected",
-    "legend"
+    "legend",
+    "row-desktops"
   ],
   "notes": {
     "legend": {
@@ -237,6 +259,14 @@
       "w": 240,
       "x": 0,
       "y": 9740
+    },
+    "row-desktops": {
+      "kind": "title1",
+      "maxW": 4240,
+      "text": "Private desktops (for review)",
+      "w": 240,
+      "x": 0,
+      "y": 12960
     }
   },
   "order": [
@@ -264,7 +294,10 @@
     "EdgeTabSmall.dc.html",
     "CursorOld.dc.html",
     "CursorRound2.dc.html",
-    "CursorRound3.dc.html"
+    "CursorRound3.dc.html",
+    "Desktops.dc.html",
+    "DesktopFocus.dc.html",
+    "DesktopsSetup.dc.html"
   ],
   "pages": [],
   "title": "Giskard mockups"
