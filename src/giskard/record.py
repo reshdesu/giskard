@@ -42,6 +42,9 @@ class StepBuilder:
     _held: set[str] = field(default_factory=set)
     _n: int = 0
     paused: bool = False             # from the panel: keep watching, capture nothing
+    clock: object = time.monotonic   # replay keeps the recorded pace: each step stores its delay
+    _t_prev: float | None = None     # when the previous step happened
+    _t_typed: list = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self.out_dir = Path(self.out_dir)
@@ -65,7 +68,7 @@ class StepBuilder:
             opts["region"] = [round(v) for v in (p.x - self.max_crop, p.y - self.max_crop,
                                                  2 * self.max_crop, 2 * self.max_crop)]
         step = Step(action, rel.as_posix(), opts)
-        self.steps.append(step)
+        self._append(step, self.clock())
         return step
 
     def key(self, name: str, down: bool) -> None:
@@ -80,16 +83,18 @@ class StepBuilder:
             ch = _key_to_char(name, shift=bool(self._held & _SHIFT_KEYS))
             if ch is not None:
                 self._typed.append(ch)
+                self._t_typed.append(self.clock())
                 return
         self._flush_typing()
         names = [m.replace("right", "") for m in mods] + (["shift"] if self._held & _SHIFT_KEYS else []) + [name]
-        self.steps.append(Step("press", "+".join(dict.fromkeys(names))))
+        self._append(Step("press", "+".join(dict.fromkeys(names))), self.clock())
 
     def text(self, chars: str) -> None:
         """Characters typed without a key name (e.g. Windows VK_PACKET from an IME or SendInput)."""
         if self.paused:
             return
         self._typed.append(chars)
+        self._t_typed.append(self.clock())
 
     def scroll(self, dy: int, at: Point | None = None) -> None:
         if self.paused:
@@ -99,7 +104,7 @@ class StepBuilder:
             self.steps[-1].value += dy
             return
         opts = {"at": [round(at.x), round(at.y)]} if at is not None else {}
-        self.steps.append(Step("scroll", dy, opts))
+        self._append(Step("scroll", dy, opts), self.clock())
 
     def undo(self) -> None:
         """Drop the last step (the panel's Undo last step); its crop file goes too."""
@@ -115,10 +120,25 @@ class StepBuilder:
         return Script(list(self.steps), {"timeout": 10}, self.out_dir, name)
 
     # -- helpers -----------------------------------------------------------------------
+    def _append(self, step: Step, t: float, last: float | None = None) -> None:
+        """Add a step with the pause before it (``delay``), so replay goes at the recorded pace."""
+        if self._t_prev is not None and t - self._t_prev >= 0.05:
+            step.options["delay"] = round(t - self._t_prev, 2)
+        self._t_prev = t if last is None else last
+        self.steps.append(step)
+
+    def resume(self) -> None:
+        """After a pause: the time spent paused is not a pause to replay."""
+        self.paused, self._t_prev = False, None
+
     def _flush_typing(self) -> None:
         if self._typed:
-            self.steps.append(Step("type", "".join(self._typed)))
-            self._typed = []
+            ts = self._t_typed or [self.clock()]
+            step = Step("type", "".join(self._typed))
+            if len(ts) > 1 and ts[-1] > ts[0]:             # typing speed: the average gap between keys
+                step.options["interval"] = round((ts[-1] - ts[0]) / (len(ts) - 1), 3)
+            self._append(step, ts[0], ts[-1])
+            self._typed, self._t_typed = [], []
 
     def _unique_crop(self, frame: Frame, p: Point) -> tuple[Template, bool]:
         size = self.crop_size

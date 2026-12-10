@@ -61,7 +61,7 @@ class RecordLink:
             if c == "pause":
                 b.paused = True
             elif c == "resume":
-                b.paused = False
+                b.resume()
             elif c == "undo":
                 b.undo()
             elif c == "stop":

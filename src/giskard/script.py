@@ -114,6 +114,9 @@ class Script:
             check()
             opts = {**self.defaults, **step.options}
             optional = opts.pop("optional", False)
+            delay = float(opts.pop("delay", 0) or 0)     # the recorded pause before this step
+            if delay > 0:
+                bot.sleep(delay)
             label = f"{i + 1}/{len(self.steps)} {step.action}: {step.value}"
             log(label)
             try:
