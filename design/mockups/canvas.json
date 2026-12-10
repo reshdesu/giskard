@@ -230,6 +230,22 @@
       "h": 2900,
       "title": "Private desktops: setup, missing mutter, Windows, empty, error",
       "page": "approved"
+    },
+    "ScriptsPage.dc.html": {
+      "x": 0,
+      "y": 300,
+      "w": 1360,
+      "h": 3900,
+      "title": "Scripts page in the giskard window (for review)",
+      "page": "review"
+    },
+    "FailurePage.dc.html": {
+      "x": 1440,
+      "y": 300,
+      "w": 1360,
+      "h": 2100,
+      "title": "Failure page: what See why opens (for review)",
+      "page": "review"
     }
   },
   "createdOnFiles": {
@@ -248,7 +264,7 @@
     "row-rejected-0",
     "legend",
     "row-approved-2",
-    "review-empty"
+    "row-review-0"
   ],
   "notes": {
     "row-approved-0": {
@@ -304,13 +320,14 @@
       "y": 8610,
       "page": "approved"
     },
-    "review-empty": {
-      "fill": "green",
-      "w": 420,
+    "row-review-0": {
+      "kind": "title1",
+      "maxW": 2800,
+      "text": "The giskard window: Scripts and Failure pages (Dec 10)",
+      "w": 240,
       "x": 0,
       "y": 0,
-      "page": "review",
-      "text": "Nothing waiting for review. New boards land on this page."
+      "page": "review"
     }
   },
   "order": [
@@ -341,7 +358,9 @@
     "CursorRound3.dc.html",
     "Desktops.dc.html",
     "DesktopFocus.dc.html",
-    "DesktopsSetup.dc.html"
+    "DesktopsSetup.dc.html",
+    "ScriptsPage.dc.html",
+    "FailurePage.dc.html"
   ],
   "pages": [
     {
