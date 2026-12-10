@@ -38,6 +38,12 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
   rows with a Rejected row. Every window board has all four themes (Theme tweak, `data-theme`).
   No-extras check (`tests/test_no_extras.py`) removed an unmocked tab tooltip and tray menu, and
   found 3 tab states with no mockup: Paused, Needs your OK, Offline, now on the EdgeTab board for review.
+- **Wound down 2026-12-09 (usage limit).** Live on odin and verified: new panel, recording in the
+  panel (live steps, Pause/Resume, Undo, Stop and save; clicks on giskard itself ignored), Record
+  start retries silent GNOME streams and shows why if it still fails, 20 x 58 tab joined to the
+  open panel as one shape, REC viewfinder icon. giskard service + UI left running on odin.
+  Next: the person tries Record themselves; fidelity check for the new Record icon and the failed
+  start line; Windows CI run of the recorder link on the VM.
 - **Panel rebuilt 2026-12-09 to the PanelModern board** (first run, ready, running; content height,
   12 px corners, Stop everything keys at the bottom), and the recording state (the panel is the
   Recorder: captured steps with crops, Pause/Resume, Stop and save, Undo last step, via
