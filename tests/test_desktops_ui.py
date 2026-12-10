@@ -87,6 +87,7 @@ def test_every_state_is_on_a_board(qapp, theme):
     svc = FakeService()
     w = build_window(theme, "Ctrl+Alt+End", svc, lambda: [{"name": "timesheet-sign-in", "path": "/s/t.yaml"}])
     w.show()
+    w.show_desktops()
     seen = set()
     allowed = board_names()
 

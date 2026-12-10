@@ -500,17 +500,22 @@ def build(theme: str = "dark", edge: str | None = None, poll: bool = True):
                     self.closer.start()
 
         def open_window(self):
-            """The giskard window (Desktops page; the Scripts page comes later)."""
+            """The giskard window: Desktops while any are open, else Scripts."""
             if self.window is None:
                 from ..mcp import list_scripts
                 from .window import build_window
                 self.window = build_window(theme, "Ctrl+Alt+End", self.call,
                                            lambda: list_scripts(self.scripts_dir)["scripts"],
-                                           lambda: Client(timeout=1.0))
+                                           lambda: Client(timeout=1.0), record=self.record_from_window)
             self.close_panel()
             self.window.show()
             self.window.raise_()
             self.window.activateWindow()
+
+        def record_from_window(self):
+            """Record on the window's Scripts page: the panel is the Recorder, so it opens with it."""
+            self.panel.record()
+            self.open_panel()
 
         def script_running(self) -> bool:
             return bool(self.status and (self.status.get("running") or self.status.get("queued")))

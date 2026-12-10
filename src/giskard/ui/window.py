@@ -53,6 +53,24 @@ I_MEM = _ico('<rect x="3" y="3" width="10" height="10" rx="1.5"/><path d="M6 1.5
              'M1.5 10h1.5M13 6h1.5M13 10h1.5"/>', 12)
 I_MONITOR = _ico('<rect x="1.5" y="2.5" width="13" height="8.5" rx="1"/><path d="M5.5 14h5M8 11v3"/>', 14)
 I_X = _ico("<path d='m5 5 6 6M11 5l-6 6'/>", 12, 1.8)
+# Scripts and Failure pages (gen_window_pages.py)
+I_TEXT = _ico('<path d="M4 2.5h5.5L12 5v8.5H4z"/><path d="M9.5 2.5V5H12"/><path d="M6 8h4M6 10.5h4"/>')
+I_NEXT = _ico('<path d="m6 3.5 4.5 4.5L6 12.5"/>', 16, 1.8)
+I_CLOCK = _ico('<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/>', 12)
+I_PICK = _ico('<path d="M3 3h4M3 3v4M13 3H9M13 3v4M3 13h4M3 13V9M13 13H9M13 13V9"/>', 14)
+I_TEXTFIND = _ico('<path d="M3 4V3h7v1M6.5 3v8"/><circle cx="11" cy="11" r="2.2"/><path d="m12.6 12.6 1.6 1.6"/>', 14)
+I_LOOSE = _ico('<path d="M2.5 8h11"/><circle cx="6" cy="8" r="1.8" fill="currentColor"/><path d="M2.5 12h11"/>'
+               '<circle cx="10" cy="12" r="1.8" fill="currentColor"/><path d="M2.5 4h11"/><circle cx="8" cy="4" r="1.8" fill="currentColor"/>', 14)
+I_SKIP = _ico('<path d="M3 8h7"/><path d="m8 5 3 3-3 3"/><path d="M13 3.5v9"/>', 14)
+I_WARN = _ico('<path d="M8 2.2 14.2 13H1.8z"/><path d="M8 6.5v3"/><path d="M8 11.2v.1"/>', 14)
+
+
+def rec_svg(ink: str, dot: str) -> str:
+    """Record: viewfinder corners around a red dot (PanelModern board)."""
+    from .drawing import REC_FRAME
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 11 11"><path '
+            f'd="{REC_FRAME}" fill="none" stroke="{ink}" stroke-width="1.2" stroke-linecap="round" '
+            f'stroke-linejoin="round"/><circle cx="5.5" cy="5.5" r="2.4" fill="{dot}"/></svg>')
 
 WORD = {"starting": "Running", "running": "Running", "paused": "Paused", "done": "Done", "error": "Needs a look"}
 OWL_KEY = {"starting": "running", "running": "running", "paused": "paused", "done": "done", "error": "error"}
@@ -90,11 +108,13 @@ def memory_words(mb: float) -> str:
     return f"about {mb / 1024:.1f} GB" if mb >= 1000 else f"about {round(mb)} MB"
 
 
-def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_client=None):
+def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_client=None, record=None):
     """``call(method, **kw)`` talks to the service; ``scripts()`` lists scripts (name, path);
-    ``frames_client()`` makes a separate service client for the preview thread."""
+    ``frames_client()`` makes a separate service client for the preview thread; ``record()`` starts
+    a recording (the edge panel is the Recorder)."""
     from PySide6.QtCore import QByteArray, QObject, QPoint, QRect, QRectF, QSize, Qt, QTimer, Signal
-    from PySide6.QtGui import QColor, QGuiApplication, QIcon, QImage, QPainter, QPainterPath, QPen, QPixmap
+    from PySide6.QtGui import (QColor, QGuiApplication, QIcon, QImage, QKeySequence, QPainter, QPainterPath, QPen,
+                               QPixmap)
     from PySide6.QtSvg import QSvgRenderer
     from PySide6.QtSvgWidgets import QSvgWidget
     from PySide6.QtWidgets import (QComboBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea,
@@ -147,7 +167,7 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
         return b
 
     def button(text: str, svg: str = "", kind: str = "plain", name: str = "_btn") -> QPushButton:
-        b = QPushButton(text)
+        b = QPushButton(("  " if svg and text else "") + text)          # Qt's icon gap is 4 px; the boards' is 8
         b.setObjectName(name)
         b.setProperty("kind", kind)
         ink = {"primary": c["on_accent"], "plain": c["text"], "danger": c["error_text"], "quiet": c["accent"]}[kind]
@@ -166,6 +186,11 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             if w is not None:
                 w.hide(); w.deleteLater()
 
+    def icon_label(svg: str, colour: str, size: int) -> QLabel:
+        lab = QLabel(); lab.setObjectName("_i")
+        lab.setPixmap(svg_icon(svg, colour, size, size).pixmap(size, size)); lab.setFixedSize(size, size)
+        return lab
+
     def kbd(key: str) -> QLabel:
         k = label(key, f"font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;color:{c['text_2']};"
                        f"background:{c['surface_2']};border:1px solid {c['border']};border-bottom-width:2px;"
@@ -174,6 +199,40 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
         k.setFixedWidth(k.fontMetrics().horizontalAdvance(key) + 12)
         k.setAlignment(Qt.AlignCenter)
         return k
+
+    class StatusLine(QWidget):
+        """"<b>Word</b> · detail · See why ›" under a name: real widgets, so the 600 weight is real
+        (Qt rich text can't set the variable font's weight)."""
+        def __init__(self, on_see=None, indent: int = 0):
+            super().__init__()
+            self.setObjectName("_status")
+            h = QHBoxLayout(self); h.setContentsMargins(indent, 0, 0, 0); h.setSpacing(0)
+            self.word = label("", "font-size:12px;font-weight:600")
+            self.detail = label("", f"font-size:12px;color:{c['text_2']}"); self.detail.setMinimumWidth(1)
+            self.see = QPushButton("See why ›"); self.see.setObjectName("_see"); self.see.setCursor(Qt.PointingHandCursor)
+            self.see.setFlat(True)
+            if on_see is not None:
+                self.see.clicked.connect(on_see)
+            self.dot = label(" · ", f"font-size:12px;color:{c['text_2']}")
+            for w in (self.word, self.detail, self.dot, self.see):
+                h.addWidget(w)
+            h.addStretch(1)
+            self._t = ""
+
+        def set(self, word: str, colour: str, detail: str, see: bool = False):
+            t = (word, colour, detail, see)
+            if t == self._t:
+                return
+            self._t = t
+            self.word.setVisible(bool(word))
+            self.word.setText(word)
+            self.word.setStyleSheet(f"font-size:12px;font-weight:600;color:{colour}")
+            self.detail.setText((" · " if word else "") + detail)
+            self.dot.setVisible(see); self.see.setVisible(see)
+
+        def text(self) -> str:
+            word, _, detail, see = self._t or ("", "", "", False)
+            return (f"{word} · " if word else "") + detail + (" · See why ›" if see else "")
 
     qss = f"""
     QWidget {{ color:{c['text']}; font-size:14px; }}
@@ -200,6 +259,13 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
     QComboBox {{ height:36px; border-radius:6px; border:1px solid {c['border_strong']}; background:{c['surface']};
                  color:{c['text']}; font-size:14px; padding:0 10px; }}
     #install-command {{ background:{c['surface_2']}; border-radius:6px; }}
+    #_see {{ border:none; background:transparent; padding:0; color:{c['warning_text']}; font-size:12px; font-weight:600; }}
+    #failure-banner {{ background:{c['warning_soft']}; border-radius:10px; }}
+    #script-row {{ border-radius:8px; background:transparent; }}
+    #script-row[sel="true"] {{ background:{c['surface_2']}; }}
+    #step-row[failed="true"] {{ background:{c['warning_soft']}; border-radius:8px; }}
+    #_fix, #fix-primary {{ text-align:left; border:1px solid {c['border']}; border-radius:8px; background:{c['surface']}; }}
+    #_fix[outlined="true"], #fix-primary[outlined="true"] {{ border:2px solid {c['accent']}; }}
     #_noshot {{ background:{c['surface_2']}; border-radius:10px; color:{c['text_2']}; font-size:12px; }}
     """
 
@@ -406,8 +472,7 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             row.addLayout(self.btns)
             words = QVBoxLayout(); words.setSpacing(2); words.setContentsMargins(0, 0, 0, 0)
             words.addLayout(row)
-            self.sub = label("", f"font-size:12px;color:{c['text_2']};padding-left:26px")
-            self.sub.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+            self.sub = StatusLine(lambda: page.window.open_failure(self.d["script"], "grid", self.d["label"]), 26)
             words.addWidget(self.sub)
             v.addLayout(words)
             self.key = None
@@ -438,7 +503,7 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
                     self.btns.addWidget(b)
             word, detail = tile_text(d)
             col = {"running": c["success_text"], "error": c["warning_text"]}.get(okey, c["text"])
-            self.sub.setText(f'<b style="color:{col};font-weight:600">{word}</b> · {detail}')
+            self.sub.set(word, col, detail, d["state"] == "error" and not d.get("failed_start"))
             self.screen.pct = (d["step"] / d["steps"]) if d["steps"] else 0
             if d["state"] == "done":
                 self.screen.pct = 1.0
@@ -780,6 +845,12 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             else:
                 super().keyPressEvent(e)
 
+    from types import SimpleNamespace
+    from . import script_pages
+    ScriptsList, ScriptView, FailureView = script_pages.make(SimpleNamespace(
+        c=c, gnome=gnome, label=label, button=button, icon_button=icon_button, owl_state=owl_state, kbd=kbd,
+        clear=clear, svg_icon=svg_icon, icon_label=icon_label, StatusLine=StatusLine))
+
     # ------------------------------------------------------------------ the window
     class Window(QWidget):
         def __init__(self):
@@ -795,6 +866,12 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             self.st: dict = {"desktops": [], "on": False, "ready": False, "reason": "off"}
             self.focused: int | None = None
             self.view = "grid"            # grid | focus | error
+            self.section = "desktops"     # desktops | scripts
+            self.sview = "list"           # list | script | failure (Scripts section)
+            self.lst: dict = {"scripts": [], "folder": ""}
+            self.script_path = ""         # the open script (or the failed one)
+            self.fail_back, self.fail_here = "list", None
+            self.detail: dict | None = None
             self.taken = False
             root = QHBoxLayout(self); root.setContentsMargins(1, 1, 1, 1) if gnome else root.setContentsMargins(0, 0, 0, 0)
             root.setSpacing(0)
@@ -812,7 +889,7 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             self.nav_scripts.clicked.connect(self.open_scripts)
             self.nav_desktops = self.nav_item(I_DESKTOPS, "Desktops")
             self.nav_desktops.setProperty("on", True)
-            self.nav_desktops.clicked.connect(self.show_grid)
+            self.nav_desktops.clicked.connect(self.show_desktops)
             self.nav_count = label("", f"font-size:12px;color:{c['text_2']}")
             nl = QHBoxLayout(self.nav_desktops); nl.setContentsMargins(0, 0, 10, 0); nl.addStretch(1); nl.addWidget(self.nav_count)
             nv.addWidget(self.nav_scripts); nv.addWidget(self.nav_desktops)
@@ -846,7 +923,9 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             self.stack = QStackedWidget()
             self.grid = GridPage(self); self.focus = FocusPage(self); self.state_page = StatePage(self)
             self.error_page = ErrorPage(self)
-            for p in (self.grid, self.focus, self.state_page, self.error_page):
+            self.scripts_page, self.script_view, self.failure = ScriptsList(self), ScriptView(self), FailureView(self)
+            for p in (self.grid, self.focus, self.state_page, self.error_page, self.scripts_page, self.script_view,
+                      self.failure):
                 self.stack.addWidget(p)
             mv.addWidget(self.stack, 1)
             root.addWidget(main, 1)
@@ -856,7 +935,7 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             self.timer = QTimer(self, interval=500, timeout=self.refresh)
 
         def nav_item(self, svg: str, text: str) -> QPushButton:
-            b = QPushButton(text); b.setObjectName("_nav"); b.setFixedHeight(36)
+            b = QPushButton("  " + text); b.setObjectName("_nav"); b.setFixedHeight(36)
             b.setIcon(svg_icon(svg, c["text_2"], 16, 16)); b.setIconSize(QSize(16, 16))
             b.setCursor(Qt.PointingHandCursor)
             return b
@@ -872,6 +951,14 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
 
         # -- data -------------------------------------------------------------------------
         def showEvent(self, e):
+            if not self.timer.isActive():
+                # the panel's open button lands on Desktops while any are open, else on Scripts
+                try:
+                    self.st = call("desktops") or self.st
+                except Exception:  # noqa: BLE001
+                    pass
+                self.section = "desktops" if self.st.get("desktops") else "scripts"
+                self.sview = "list"
             self.refresh()
             self.timer.start()
             super().showEvent(e)
@@ -888,12 +975,26 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
                 st = None
             if st:
                 self.st = st
+            if self.section == "scripts":
+                try:
+                    self.lst = call("scripts_list") or self.lst
+                except Exception:  # noqa: BLE001
+                    pass
             self.apply()
+
+        def set_section(self, section: str):
+            for b, on in ((self.nav_scripts, section == "scripts"), (self.nav_desktops, section == "desktops")):
+                if b.property("on") != on:
+                    b.setProperty("on", on)
+                    b.style().unpolish(b); b.style().polish(b)
 
         def apply(self):
             st = self.st
             ds = st.get("desktops", [])
             self.nav_count.setText(str(len(ds)) if ds else "")
+            if self.section == "scripts":
+                return self.apply_scripts()
+            self.set_section("desktops")
             byid = {d["id"]: d for d in ds}
             if not st.get("ready") and not ds:
                 self.view, self.focused = "grid", None
@@ -980,6 +1081,7 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             self.apply()
 
         def show_grid(self):
+            self.section = "desktops"
             if self.taken:
                 self.focus.view.set_active(False)
             self.view, self.focused = "grid", None
@@ -1005,10 +1107,154 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
                 QGuiApplication.clipboard().setText(f"{d['label']} ({d['name']}, {d['size'][0]}x{d['size'][1]}) "
                                                     f"didn't start: {d['error']}")
 
+        # -- Scripts section ----------------------------------------------------------------
+        def apply_scripts(self):
+            self.set_section("desktops" if self.sview == "failure" and self.fail_back == "grid" else "scripts")
+            self.frames.want = {}
+            desks = bool(self.st.get("ready"))
+            row = next((s for s in self.lst.get("scripts", []) if s["path"] == self.script_path), None)
+            if self.sview == "failure" and self.failure.f:
+                self.stack.setCurrentWidget(self.failure)
+                return
+            if self.sview == "script" and self.script_path:
+                last = (row or {}).get("last") or {}
+                stamp = [(row or {}).get("modified"), last.get("state"), last.get("finished")]
+                if self.detail is None or self.detail.get("stamp") != stamp:
+                    try:
+                        self.detail = {**call("script_detail", path=self.script_path), "stamp": stamp}
+                    except Exception:  # noqa: BLE001  (gone, or not a script any more)
+                        self.detail = None
+                if self.detail:
+                    self.script_view.update_info(self.detail, row, desks)
+                    self.stack.setCurrentWidget(self.script_view)
+                    self.title.setText(self.detail["name"])
+                    return
+            self.sview = "list"
+            self.scripts_page.update_info(self.lst, desks)
+            self.stack.setCurrentWidget(self.scripts_page)
+            self.title.setText("Scripts")
+
         def open_scripts(self):
+            self.show_scripts()
+
+        def show_scripts(self):
+            self.section, self.sview = "scripts", "list"
+            self.refresh()
+
+        def show_desktops(self):
+            self.section, self.sview = "desktops", "list"
+            self.show_grid()
+
+        def open_script(self, path: str):
+            self.section, self.sview, self.script_path, self.detail = "scripts", "script", path, None
+            self.refresh()
+
+        def open_failure(self, path: str, back: str = "list", here: str | None = None):
+            """See why: the Failure page. ``back`` is where Back returns (list, script or grid);
+            ``here`` names the private desktop it failed on, while that desktop is open."""
+            try:
+                f = call("script_failure", path=path)
+            except Exception:  # noqa: BLE001
+                f = None
+            if not f:
+                return
+            here = here or f.get("where") or None
+            self.fail_here = here if here in {d["label"] for d in self.st.get("desktops", [])} else None
+            self.script_path, self.fail_back = path, back
+            self.section, self.sview = "scripts", "failure"
+            self.failure.update_info(f, self.fail_here)
+            self.title.setText(self.fail_here or f["name"])
+            self.apply()
+            self.failure.setFocus()
+
+        def failure_back(self):
+            back = self.fail_back
+            self.failure.f = {}
+            if back == "grid":
+                self.show_desktops()
+            elif back == "script":
+                self.open_script(self.script_path)
+            else:
+                self.show_scripts()
+
+        def apply_fix(self, kind: str):
+            f = self.failure.f
+            if kind == f.get("applied"):
+                return
+            try:
+                f = call("script_fix", path=self.script_path, kind=kind)
+            except Exception:  # noqa: BLE001
+                return
+            if f:
+                self.failure.update_info(f, self.fail_here)
+
+        def undo_fix(self):
+            try:
+                if call("script_undo", path=self.script_path):
+                    f = call("script_failure", path=self.script_path)
+                    if f:
+                        self.failure.update_info(f, self.fail_here)
+            except Exception:  # noqa: BLE001
+                pass
+
+        def run_again(self):
+            n = self.failure.f.get("step", 1) - 1
+            d = next((d for d in self.st.get("desktops", []) if d["label"] == self.fail_here), None)
+            try:
+                if d is not None:
+                    call("desktop_rerun", id=d["id"], start=n)
+                else:
+                    call("submit", kind="play", params={"path": self.script_path, "start": n})
+            except Exception:  # noqa: BLE001
+                pass
+            self.failure_back()
+
+        def run_script(self, path: str):
+            try:
+                call("submit", kind="play", params={"path": path})
+            except Exception:  # noqa: BLE001
+                pass
+            self.refresh()
+
+        def stop_script(self, path: str):
+            """Stop one script: its job on this screen, or the private desktop it runs on."""
+            row = next((s for s in self.lst.get("scripts", []) if s["path"] == path), None) or {}
+            where = (row.get("last") or {}).get("where")
+            try:
+                d = next((d for d in self.st.get("desktops", []) if d["label"] == where), None) if where else None
+                if d is not None:
+                    call("desktop_close", id=d["id"])
+                else:
+                    for j in call("jobs") or []:
+                        if j.get("kind") == "play" and (j.get("params") or {}).get("path") == path and \
+                                j.get("state") in ("queued", "running", "paused"):
+                            call("cancel", id=j["id"])
+            except Exception:  # noqa: BLE001
+                pass
+            self.refresh()
+
+        def run_on_desktop(self, path: str):
+            """A new private desktop at the size the script was recorded at (if giskard offers it)."""
+            size = (self.detail or {}).get("screen") if (self.detail or {}).get("path") == path else None
+            sizes = [tuple(s) for s in self.st.get("sizes", [[1920, 1080]])]
+            self.start_new(path, tuple(size) if size and tuple(size) in sizes else sizes[0])
+
+        def edit_script(self, path: str):
             from .panel import _open_path
-            from ..mcp import scripts_dir
-            _open_path(scripts_dir())
+            _open_path(Path(path))
+
+        def new_script(self):
+            try:
+                path = call("script_new")
+            except Exception:  # noqa: BLE001
+                return
+            self.edit_script(path)
+            self.open_script(path)
+
+        def record(self):
+            if record is not None:
+                self.hide()            # the panel is the Recorder; the window would be in the way
+                record()
 
         def open_features(self):
             import subprocess
@@ -1017,6 +1263,10 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
         def keyPressEvent(self, e):
             if e.key() == Qt.Key_Escape and self.dialog.isVisible():
                 self.dialog.hide()
+            elif e.matches(QKeySequence.Undo) and self.stack.currentWidget() is self.failure:
+                self.undo_fix()
+            elif e.key() == Qt.Key_Escape and self.section == "scripts" and self.sview in ("script", "failure"):
+                self.failure_back() if self.sview == "failure" else self.show_scripts()
             elif e.key() == Qt.Key_Escape and self.view in ("focus", "error") and not self.focus.view.active:
                 self.show_grid()
             else:
