@@ -165,3 +165,26 @@ def test_tab_shows_desktop_states():
     from giskard.ui.state import owl_state
     assert owl_state({"desktops": {"open": 1, "running": 1}}) == "running"
     assert owl_state({"desktops": {"open": 2, "running": 1, "error": 1}}) == "error"
+
+
+def test_window_frame_follows_the_os(qapp):
+    """GNOME: own header bar with a centred title. Windows: native title bar, page title in the content."""
+    import sys
+    from giskard.ui.window import build_window
+    from PySide6.QtWidgets import QWidget
+    w = build_window("light", "Ctrl+Alt+End", FakeService(), lambda: [])
+    has_headerbar = w.findChild(QWidget, "headerbar") is not None
+    assert has_headerbar == (sys.platform != "win32")
+    assert w.title.text() == "Desktops"
+    w.deleteLater()
+
+
+def test_availability_says_why_on_this_system():
+    import sys
+    from giskard.desktops import availability
+    a = availability(True)
+    if sys.platform == "win32":                 # windows-latest is a Server edition without Sandbox
+        assert a["reason"] in ("sandbox-off", "windows-home", None)
+    elif sys.platform.startswith("linux"):
+        assert a["reason"] in ("mutter-missing", None)
+    assert availability(False)["ready"] is False
