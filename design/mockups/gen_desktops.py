@@ -325,7 +325,7 @@ def p_new():
     return dlg
 
 def p_panel():
-    """Proposed: one row in the edge panel, under the run card, only while desktops are open."""
+    """Chosen 2026-12-10: one row in the edge panel, under the run card, only while desktops are open."""
     row = (f'<a href="Desktops.dc.html" data-ui="panel-desktops-row" style="display:flex;align-items:center;gap:10px;height:48px;padding:0 10px;border-radius:8px;background:$surface2;color:$text;text-decoration:none">'
            f'<span style="color:$text2;display:flex">{I_DESKTOPS}</span><div style="flex:1;display:flex;flex-direction:column;line-height:1.3">'
            f'<span style="font-size:14px;font-weight:500">Desktops</span><span style="font-size:12px;color:$text2">3 running · 1 needs your OK</span></div>'
@@ -396,7 +396,7 @@ SETUP_RULES = [
     ("Windows Pro and Home", "Pro: turn on Windows Sandbox once. Home: no Sandbox, so giskard offers its own monitor instead."),
     ("Failures teach", "A desktop that doesn't start says why, says nothing ran, and offers Try again and Copy details."),
     ("Small dialog", "New desktop asks only for the script and the screen size, with the memory cost up front."),
-    ("Panel row (proposed)", "One row in the edge panel while desktops are open. A change to the approved panel, so it waits for your OK."),
+    ("Panel row (chosen 2026-12-10)", "One Desktops row in the edge panel, only while desktops are open, with the most urgent owl state."),
 ]
 
 def build_grid():
@@ -420,7 +420,7 @@ def setup_section(os_):
                  pane("No desktops open", "On, nothing running.", p_empty(), h=400),
                  pane("New desktop", "Opened by New desktop; Enter starts, Esc cancels.", p_new(), h=400),
                  pane("A desktop didn't start", "The tile and the reason, shown when the tile is opened.", p_error(), h=400),
-                 pane("Panel row (proposed)", "Edge panel, under the run card, only while desktops are open.", p_panel(), h=400)]
+                 pane("Panel row (chosen 2026-12-10)", "Edge panel, under the run card, only while desktops are open.", p_panel(), h=400)]
     else:
         panes = [pane("Windows Sandbox off", "Windows Pro, Enterprise or Education.", p_sandbox(), h=400),
                  pane("Windows Home", "No Sandbox. Shown once; the page then lists giskard's monitor.", p_home(), h=400),
