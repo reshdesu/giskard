@@ -6,9 +6,9 @@ $repo = if ($env:GISKARD_REPO) { $env:GISKARD_REPO } else { 'https://github.com/
 $branch = if ($env:GISKARD_BRANCH) { $env:GISKARD_BRANCH } else { 'main' }
 $dir = "$env:USERPROFILE\giskard"
 foreach ($id in 'Python.Python.3.12', 'Git.Git') {
-  winget list --id $id -e --accept-source-agreements | Out-Null
+  winget list --id $id -e --source winget --accept-source-agreements | Out-Null
   if ($LASTEXITCODE -ne 0) {
-    winget install --id $id -e --silent --accept-source-agreements --accept-package-agreements
+    winget install --id $id -e --source winget --silent --accept-source-agreements --accept-package-agreements
     if ($LASTEXITCODE -ne 0) { throw "winget install $id failed ($LASTEXITCODE)" }
   }
 }

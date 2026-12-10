@@ -44,7 +44,7 @@ virt-install --connect qemu:///session --name $NAME \
   --noautoconsole --wait 0
 # virt-install stops the VM at the installer's first reboot; restart it until setup is done
 ( for i in $(seq 1 120); do sleep 30; $V domstate $NAME 2>/dev/null | grep -q "shut off" && $V start $NAME >/dev/null 2>&1; \
-    SSHPASS=$PW timeout 15 sshpass -e ssh -p $SSH_PORT -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR giskard@127.0.0.1 "type C:\\giskard-setup-done.txt" >/dev/null 2>&1 && { echo "Windows ready, finishing setup"; "$HERE/finish-vm.sh"; echo "VM ready: ssh -p $SSH_PORT giskard@127.0.0.1"; break; }; done ) >> "$VMDIR/build.log" 2>&1 &
+    SSHPASS=$PW timeout 15 sshpass -e ssh -p $SSH_PORT -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR giskard@127.0.0.1 "type C:\\giskard-setup-done.txt" >/dev/null 2>&1 && { echo "Windows ready, finishing setup"; if "$HERE/finish-vm.sh"; then echo "VM ready: ssh -p $SSH_PORT giskard@127.0.0.1"; else echo "BUILD FAILED in finish-vm.sh (see above)"; fi; break; }; done ) >> "$VMDIR/build.log" 2>&1 &
 # UEFI asks "Press any key to boot from CD": press Enter for the first 20 s
 for i in $(seq 1 20); do $V send-key $NAME KEY_ENTER >/dev/null 2>&1 || true; sleep 1; done
 echo "Installing in the background (~40 min: Windows, reboots, then giskard + tests; log: $VMDIR/build.log). Watch with: virt-manager -c qemu:///session --show-domain-console $NAME"

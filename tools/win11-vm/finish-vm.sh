@@ -23,6 +23,8 @@ desktop() {  # desktop "<cmd line>" <marker file> <timeout s>
   for _ in $(seq 1 $(( $3 / 10 ))); do sleep 10; $S "if exist C:\\$2 echo yes" 2>/dev/null | grep -q yes && return 0; done
   echo "timed out: $1"; return 1
 }
+$V domstate $NAME | grep -q "shut off" && $V start $NAME >/dev/null
+FAIL=0
 for _ in $(seq 1 60); do $S "echo up" >/dev/null 2>&1 && break; sleep 10; done
 for f in dev-setup.ps1 sandbox-smoke.ps1; do put "$HERE/$f"; done
 echo "== 1/4 Windows Sandbox app update"
@@ -33,12 +35,14 @@ printf '%s\n' '$p = "$env:LOCALAPPDATA\Microsoft\WindowsApps\wsb.exe"' \
   'if (Test-Path $p) { "wsb ok" } else { "wsb missing" }' > /tmp/giskard-sbx-update.ps1
 put /tmp/giskard-sbx-update.ps1
 desktop "powershell -NoProfile -ExecutionPolicy Bypass -File C:\\giskard-sbx-update.ps1 > C:\\giskard-sbx-update.txt 2>&1" giskard-sbx-update.done 900
-$S "type C:\\giskard-sbx-update.txt"
+$S "type C:\\giskard-sbx-update.txt" | tee /dev/stderr | grep -q "wsb ok" || FAIL=1
 echo "== 2/4 Python, Git, giskard, tests"
-$S "powershell -NoProfile -ExecutionPolicy Bypass -File C:\\dev-setup.ps1" | tail -5
+$S "powershell -NoProfile -ExecutionPolicy Bypass -File C:\\dev-setup.ps1" > /tmp/giskard-dev-setup.log 2>&1 || FAIL=1
+tail -5 /tmp/giskard-dev-setup.log
 echo "== 3/4 Windows Sandbox smoke test"
 desktop "powershell -NoProfile -ExecutionPolicy Bypass -File C:\\sandbox-smoke.ps1 > C:\\giskard-sandbox.txt 2>&1" giskard-sandbox.done 300
-$S "type C:\\giskard-sandbox.txt"
+$S "type C:\\giskard-sandbox.txt" | tee /dev/stderr | grep -q "smoke test OK" || FAIL=1
+[ $FAIL = 0 ] || { echo "FAILED: a step above failed, no snapshot saved (VM left running to look at)"; exit 1; }
 echo "== 4/4 snapshot 'clean'"
 $S "shutdown /s /t 5" >/dev/null 2>&1
 for _ in $(seq 1 60); do $V domstate $NAME | grep -q "shut off" && break; sleep 5; done
