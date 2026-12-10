@@ -1,0 +1,5 @@
+#!/bin/bash
+# Run a command in the giskard-win11 VM over SSH:  vmssh 'powershell -c Get-Date'
+VMDIR=${VMDIR:-$HOME/vms/giskard-win11}; PORT=${SSH_PORT:-22822}
+SSHPASS=$(cat "$VMDIR/password") exec sshpass -e ssh -p $PORT -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+  -o LogLevel=ERROR -o ServerAliveInterval=30 giskard@127.0.0.1 "$@"
