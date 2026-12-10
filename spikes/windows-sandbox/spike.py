@@ -107,7 +107,8 @@ def changed(a, b) -> bool:
 
 
 def probe(agent, tag):
-    """Type into Notepad and see whether the picture changes and the text lands."""
+    """Type into the helper's own text box: does the picture change and does the text land?"""
+    step(f"{tag}: text box", agent(op="textbox"))
     before = agent.save(f"{tag}-before", w=960, h=540, q=80)
     agent(op="type", text=f" {tag} 42")
     time.sleep(1.0)
@@ -115,6 +116,7 @@ def probe(agent, tag):
     step(f"{tag}: grab ok", bool(before.get("ok") and after.get("ok")))
     step(f"{tag}: picture changed after typing", changed(before, after))
     step(f"{tag}: mean before/after", [before.get("mean"), after.get("mean"), before.get("error"), after.get("error")])
+    step(f"{tag}: text box now holds", agent(op="read").get("text"))
 
 
 def main():
@@ -184,10 +186,13 @@ def main():
             t = time.perf_counter(); g = agent(op="grab", w=960, h=540, q=80); ts.append(time.perf_counter() - t)
         step("4 grab 960x540 round trip ms (avg, max)", [round(sum(ts) / len(ts) * 1000, 1), round(max(ts) * 1000, 1)])
         step("4 grab inside ms", round(g.get("ms", 0), 1)); step("4 sandbox screen", g.get("size"))
-        agent(op="launch", cmd="notepad"); time.sleep(3)
         probe(agent, "4-shown")
         user32 = ctypes.windll.user32
         wins = sandbox_windows()
+        for h in wins:                                    # does the Sandbox screen follow its window's size?
+            user32.SetWindowPos(h, 0, 40, 40, 1296, 760, 0x0004)     # SWP_NOZORDER
+        time.sleep(4)
+        step("4 sandbox screen after resizing its window", agent(op="grab", w=320, h=180, q=50).get("size"))
         for h in wins:
             user32.ShowWindow(h, 6)                       # SW_MINIMIZE
         time.sleep(2)
@@ -208,6 +213,12 @@ def main():
             step("6 agent session after close", agent(op="session"))
         except OSError as e:
             step("6 agent after close", f"unreachable: {e}")
+            (OUT / "after.cmd").write_text("@echo off\nquery session > C:\\gk-out\\sessions.txt 2>&1\n"
+                                           'tasklist /fi "imagename eq python.exe" > C:\\gk-out\\tasks.txt 2>&1\n')
+            exec_(sid, r"cmd /c C:\gk-out\after.cmd", "System")
+            for n in ("sessions", "tasks"):
+                p = OUT / f"{n}.txt"
+                step(f"6 {n} after close", " | ".join(p.read_text(errors="replace").split("\n")) if p.exists() else "(missing)")
         mem = subprocess.run(["powershell", "-NoProfile", "-c",
                               "Get-Process | ? { $_.Name -match 'vmmem|Sandbox' } | % { '{0} {1}' -f $_.Name, [int]($_.WorkingSet64/1MB) }"],
                              capture_output=True, text=True).stdout
