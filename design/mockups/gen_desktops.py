@@ -1,4 +1,4 @@
-"""Private desktops dashboard boards (for review, 2026-12-10).
+"""Private desktops dashboard boards (approved 2026-12-10; person: use icons wherever possible).
 
 Writes Desktops.dc.html (the grid), DesktopFocus.dc.html (one desktop large, take over) and
 DesktopsSetup.dc.html (new desktop, turn on, missing mutter, Windows Sandbox / Home, empty, error).
@@ -56,6 +56,9 @@ I_DESKTOPS = ico('<rect x="1.5" y="2.5" width="5.5" height="4.5" rx="1"/><rect x
 I_HAND = ico('<path d="M5.5 8V3.8a1 1 0 0 1 2 0V7.5M7.5 7V2.8a1 1 0 0 1 2 0V7.5M9.5 7.2V3.8a1 1 0 0 1 2 0v5.4c0 2.6-1.8 4.6-4.3 4.6-1.6 0-2.6-.7-3.5-2L2.3 9.4a1 1 0 0 1 1.6-1.2L5.5 9.8"/>')
 I_COPY = ico('<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/>', 14)
 I_RETRY = ico('<path d="M13 8a5 5 0 1 1-1.5-3.5"/><path d="M13 2.5v3h-3"/>', 14)
+I_POWER = ico('<path d="M8 2v5.5"/><path d="M4.6 4.2a5 5 0 1 0 6.8 0"/>')
+I_EXT = ico('<path d="M9 3h4v4"/><path d="M13 3 7.5 8.5"/><path d="M11 9.5V13H3V5h3.5"/>')
+I_MEM = ico('<rect x="3" y="3" width="10" height="10" rx="1.5"/><path d="M6 1.5v1.5M10 1.5v1.5M6 13v1.5M10 13v1.5M1.5 6h1.5M1.5 10h1.5M13 6h1.5M13 10h1.5"/>', 12)
 I_MONITOR = ico('<rect x="1.5" y="2.5" width="13" height="8.5" rx="1"/><path d="M5.5 14h5M8 11v3"/>', 14)
 
 def kbd(keys):
@@ -164,7 +167,7 @@ def tile(t, focused=False):
          "done": [(I_CLOSE, f"Close {desk}")]}[acts]
     buttons = "".join(icon_btn(i, l, "color:$errorText;" if i == I_STOP else "") for i, l in a) + icon_btn(I_OPEN, f"Open {desk}")
     ring = "outline:2px solid $focus;outline-offset:2px;" if focused else ""
-    see = (f' · <a href="Failure.dc.html" style="color:$warningText;font-weight:600">See why</a>') if key == "error" else ""
+    see = (f' · <a href="Failure.dc.html" style="color:$warningText;font-weight:600;text-decoration:none">See why ›</a>') if key == "error" else ""
     wc = WORD_C.get(key, "$text")
     return (f'<li data-ui="desktop-tile" style="list-style:none;display:flex;flex-direction:column;gap:8px;min-width:0">'
             f'<button type="button" aria-label="Open {desk}: {name}, {word}" style="padding:0;border:0;background:#101317;border-radius:10px;overflow:hidden;display:block;{ring}">'
@@ -222,8 +225,9 @@ def window(os_, title, body, sel="desktops", count="6", h=800):
 def grid_body(os_):
     top = "16px" if os_ == "gnome" else "8px"
     head = (f'<div style="display:flex;align-items:center;gap:12px;padding:{top} 32px 20px">'
-            f'<div style="flex:1;display:flex;flex-direction:column;line-height:1.35"><span data-ui="desktops-summary" style="font-size:14px;font-weight:600">3 running · 1 needs your OK · 1 needs a look</span>'
-            f'<span class="num" style="font-size:12px;color:$text2">6 private desktops · about 1.6 GB of memory · your screen, mouse and keyboard stay yours</span></div>'
+            f'<div style="flex:1;display:flex;flex-direction:column;line-height:1.35"><span data-ui="desktops-summary" style="font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px">'
+            f'{owl_state("running")}3 running<span style="width:8px"></span>{owl_state("permission")}1 needs your OK<span style="width:8px"></span>{owl_state("error")}1 needs a look</span>'
+            f'<span class="num" style="font-size:12px;color:$text2;display:flex;align-items:center;gap:6px;margin-top:2px">{I_DESKTOPS.replace('width="16" height="16"','width="12" height="12"')}6 private desktops<span style="width:6px"></span>{I_MEM}about 1.6 GB</span></div>'
             + btn("New desktop", I_PLUS, "primary", ui="new-desktop") + '</div>')
     tiles = "".join(tile(t, focused=(i == 0)) for i, t in enumerate(TILES))
     grid = f'<ul data-ui="desktop-grid" aria-label="Private desktops" style="margin:0;padding:0 32px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px;row-gap:24px">{tiles}</ul>'
@@ -276,7 +280,7 @@ def code_line(cmd):
 def p_off():
     return centred(owl_brand(48, True), "Let giskard work out of sight",
                    "A private desktop is an invisible screen with its own mouse and keyboard. giskard runs a script there while you keep working on yours.",
-                   btn("Turn on private desktops", "", "primary", ui="turn-on"),
+                   btn("Turn on private desktops", I_POWER, "primary", ui="turn-on"),
                    '<span class="num" style="font-size:12px;color:$text2">Each open desktop uses about 265 MB of memory. Works offline.</span>')
 
 def p_mutter():
@@ -292,7 +296,7 @@ def p_empty():
 def p_sandbox():
     return centred(owl_state("idle", 48), "Turn on Windows Sandbox",
                    "On Windows, each private desktop is a Windows Sandbox. Tick Windows Sandbox in Windows Features, restart, then check again.",
-                   btn("Open Windows Features", "", "primary") + btn("Check again", I_RETRY, "plain"))
+                   btn("Open Windows Features", I_EXT, "primary") + btn("Check again", I_RETRY, "plain"))
 
 def p_home():
     return centred(owl_state("idle", 48), "Private desktops need Windows Pro",
@@ -372,7 +376,7 @@ def board(title, kicker, lede, rule_items, sections, w=1360):
             f'<h1 style="font-size:30px;font-weight:600;margin:0">{title}</h1><p style="margin:0;font-size:15px;color:{INK2}">{lede}</p></header>'
             f'{rules(rule_items)}{secs}</div>')
 
-KICK = "For review · 2026-12-10 · real size: 1 board px = 1 screen px"
+KICK = "Approved 2026-12-10 · use icons wherever possible · real size: 1 board px = 1 screen px"
 
 GRID_RULES = [
     ("Lives in the giskard window", "A Desktops page beside Scripts. The panel's open-window button and a Desktops row in the panel lead here."),
@@ -396,7 +400,7 @@ SETUP_RULES = [
     ("Windows Pro and Home", "Pro: turn on Windows Sandbox once. Home: no Sandbox, so giskard offers its own monitor instead."),
     ("Failures teach", "A desktop that doesn't start says why, says nothing ran, and offers Try again and Copy details."),
     ("Small dialog", "New desktop asks only for the script and the screen size, with the memory cost up front."),
-    ("Panel row (chosen 2026-12-10)", "One Desktops row in the edge panel, only while desktops are open, with the most urgent owl state."),
+    ("Panel row", "One Desktops row in the edge panel, only while desktops are open, with the most urgent owl state."),
 ]
 
 def build_grid():
@@ -420,7 +424,7 @@ def setup_section(os_):
                  pane("No desktops open", "On, nothing running.", p_empty(), h=400),
                  pane("New desktop", "Opened by New desktop; Enter starts, Esc cancels.", p_new(), h=400),
                  pane("A desktop didn't start", "The tile and the reason, shown when the tile is opened.", p_error(), h=400),
-                 pane("Panel row (chosen 2026-12-10)", "Edge panel, under the run card, only while desktops are open.", p_panel(), h=400)]
+                 pane("Panel row", "Edge panel, under the run card, only while desktops are open.", p_panel(), h=400)]
     else:
         panes = [pane("Windows Sandbox off", "Windows Pro, Enterprise or Education.", p_sandbox(), h=400),
                  pane("Windows Home", "No Sandbox. Shown once; the page then lists giskard's monitor.", p_home(), h=400),

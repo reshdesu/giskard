@@ -59,8 +59,9 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - **Next step (order approved 2026-12-08):** 1) high contrast: done, waiting on review; 2) edge panel
   (drag/snap left) and Recorder window from the boards; 3) replay test on odin with the person watching; 4) "agent is
   driving" mockup, then a live MCP test. Then the signed Windows installer, then screenshot-to-PowerPoint.
-- **Private desktops dashboard (2026-12-10, for review):** boards Desktops, DesktopFocus, DesktopsSetup
-  (`design/mockups/gen_desktops.py`). Waiting on the person: where it lives, panel row, take over. No app code yet.
+- **Private desktops dashboard (approved 2026-12-10):** boards Desktops, DesktopFocus, DesktopsSetup
+  (`design/mockups/gen_desktops.py`): Desktops page in the main window plus a panel row. Person: use icons
+  wherever possible. Not built yet; needs the private-desktop backend first.
 - **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with
   `python3 design/build_theme.py`, then the `gen_*.py` scripts, and publish the boards to the
   mockups artifact as files under `project/`.

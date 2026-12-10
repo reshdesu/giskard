@@ -209,27 +209,27 @@
     },
     "Desktops.dc.html": {
       "x": 0,
-      "y": 300,
+      "y": 8910,
       "w": 1360,
       "h": 2080,
-      "title": "Private desktops: dashboard (for review)",
-      "page": "review"
+      "title": "Private desktops: dashboard",
+      "page": "approved"
     },
     "DesktopFocus.dc.html": {
       "x": 1440,
-      "y": 300,
+      "y": 8910,
       "w": 1360,
       "h": 2080,
-      "title": "Private desktops: one desktop open, take over (for review)",
-      "page": "review"
+      "title": "Private desktops: one desktop open, take over",
+      "page": "approved"
     },
     "DesktopsSetup.dc.html": {
       "x": 2880,
-      "y": 300,
+      "y": 8910,
       "w": 1360,
       "h": 2900,
-      "title": "Private desktops: setup, missing mutter, Windows, empty, error (for review)",
-      "page": "review"
+      "title": "Private desktops: setup, missing mutter, Windows, empty, error",
+      "page": "approved"
     }
   },
   "createdOnFiles": {
@@ -242,23 +242,15 @@
     "page": "review"
   },
   "noteOrder": [
-    "row-review-0",
     "row-approved-0",
     "row-approved-1",
     "row-older-0",
     "row-rejected-0",
-    "legend"
+    "legend",
+    "row-approved-2",
+    "review-empty"
   ],
   "notes": {
-    "row-review-0": {
-      "kind": "title1",
-      "maxW": 4240,
-      "text": "Private desktops (new, for review)",
-      "w": 240,
-      "x": 0,
-      "y": 0,
-      "page": "review"
-    },
     "row-approved-0": {
       "kind": "title1",
       "maxW": 5360,
@@ -302,6 +294,23 @@
       "y": 0,
       "page": "review",
       "text": "Pages, top left: Needs your review (new boards land here), Signed off, Older screens (to redo), Rejected. Once you approve a board it moves to Signed off."
+    },
+    "row-approved-2": {
+      "kind": "title1",
+      "maxW": 4240,
+      "text": "Private desktops (approved Dec 10)",
+      "w": 240,
+      "x": 0,
+      "y": 8610,
+      "page": "approved"
+    },
+    "review-empty": {
+      "fill": "green",
+      "w": 420,
+      "x": 0,
+      "y": 0,
+      "page": "review",
+      "text": "Nothing waiting for review. New boards land on this page."
     }
   },
   "order": [
