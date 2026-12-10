@@ -16,6 +16,7 @@ steps:
   - scroll: 3                   # wheel clicks, positive is down
   - click_text: Save            # needs OCR
   - sleep: 0.5
+  - launch: gnome-calculator    # start an app (in a private desktop: inside it, with a throwaway home)
 ```
 
 Image paths are relative to the script file. Any step can carry ``region: [x, y, w, h]``,
@@ -36,7 +37,7 @@ from .vision import NotFound
 
 VERSION = 1
 ACTIONS = ("click", "double_click", "right_click", "move", "wait", "wait_gone", "close_popup",
-           "type", "press", "scroll", "sleep", "click_text")
+           "type", "press", "scroll", "sleep", "click_text", "launch")
 _IMAGE_ACTIONS = {"click", "double_click", "right_click", "move", "wait", "wait_gone", "close_popup"}
 
 
@@ -108,10 +109,13 @@ class Script:
         raise ScriptError(f"bad target {value!r}: give an image path or [x, y]")
 
     def run(self, bot: Bot, log: Callable[[str], None] = lambda s: None,
-            check: Callable[[], None] = lambda: None) -> None:
-        """Run every step. ``check`` is called before each step; it raises to stop the run."""
+            check: Callable[[], None] = lambda: None,
+            on_step: Callable[[int, "Step"], None] = lambda i, s: None) -> None:
+        """Run every step. ``check`` is called before each step; it raises to stop the run.
+        ``on_step(index, step)`` is told which step is about to run (the dashboard shows it)."""
         for i, step in enumerate(self.steps):
             check()
+            on_step(i, step)
             opts = {**self.defaults, **step.options}
             optional = opts.pop("optional", False)
             delay = float(opts.pop("delay", 0) or 0)     # the recorded pause before this step
@@ -154,5 +158,7 @@ class Script:
                        self._target(opts["at"]) if "at" in opts else None)
         elif a == "sleep":
             bot.sleep(float(v))
+        elif a == "launch":
+            bot.launch(v)
         elif a == "click_text":
             bot.click(text=str(v), timeout=timeout, **({"region": opts["region"]} if "region" in opts else {}))

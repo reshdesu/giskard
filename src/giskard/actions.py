@@ -222,6 +222,11 @@ class Bot:
         for n in reversed(names):
             self.backend.key(n, False)
 
+    def launch(self, command) -> int:
+        """Start an app; on a private desktop it opens inside that desktop."""
+        self._safe()
+        return self.backend.launch(command)
+
     def _safe(self) -> None:
         """Before any click, key or move: refuse while a protected app (a game) is running."""
         if self.guard is not None:

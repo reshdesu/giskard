@@ -47,7 +47,8 @@ class Service:
 
     def __init__(self, backend: str = "auto", *, debug_dir: str | None = None,
                  presence: Presence | None = None, schedules: bool = True,
-                 stop_shortcut: str | None = None, hotkeys: bool = False):
+                 stop_shortcut: str | None = None, hotkeys: bool = False,
+                 desktop_opener=None, desktops_config=None):
         self.backend_name = backend
         self.presence = presence if presence is not None else Presence(
             None if backend == "fake" else default_idle_source())
@@ -93,6 +94,18 @@ class Service:
         self._methods["recording_cmd"] = self.recording_cmd
         self._methods["panel_rects"] = self.set_panel_rects
         self.panel_rects: list[list[int]] = []    # the edge tab and panel on screen: clicks there aren't steps
+        # private desktops: invisible screens with their own mouse and keys (opt-in)
+        from ..desktops import Desktops
+        self.desktops = Desktops(debug_dir=debug_dir, **({"opener": desktop_opener} if desktop_opener else {}),
+                                 **({"config": desktops_config} if desktops_config else {}))
+        D = self.desktops
+        self._methods.update({
+            "desktops": D.status, "desktops_on": lambda on: D.set_on(bool(on)),
+            "desktop_new": lambda script, size=(1920, 1080): D.new(script, size),
+            "desktop_pause": D.pause, "desktop_resume": D.resume, "desktop_close": D.close,
+            "desktop_take_over": D.take_over, "desktop_give_back": D.give_back,
+            "desktop_frame": D.frame, "desktop_input": D.input,
+        })
 
     # -- jobs ---------------------------------------------------------------------------------
     def bot(self):
@@ -196,10 +209,10 @@ class Service:
                 "errors": self.hotkey_errors}
 
     def stop_all(self) -> int:
-        """Cancel every job; a recording stops and saves."""
+        """Cancel every job and close every private desktop; a recording stops and saves."""
         if self.recording is not None:
             self._rec_cmds.append("stop")
-        return self.queue.stop_all()
+        return self.queue.stop_all() + self.desktops.stop_all()
 
     def stop_pressed(self) -> int:
         """The person pressed the stop shortcut: cancel every job and hold agent input."""
@@ -260,7 +273,16 @@ class Service:
                 "stops": len(self.stops),
                 "recording": self._recording_alive(),
                 "asking_permission": self.asking_permission,
-                "last_finished": self._last_finished(jobs)}
+                "last_finished": self._last_finished(jobs),
+                "desktops": self._desktops_summary()}
+
+    def _desktops_summary(self) -> dict:
+        """For the edge panel row and the tab: how many desktops, by state."""
+        n: dict = {}
+        for d in self.desktops.status()["desktops"]:
+            key = "error" if d["state"] == "error" else d["state"]
+            n[key] = n.get(key, 0) + 1
+        return {"open": sum(n.values()), **n}
 
     def _recording_alive(self) -> dict | None:
         r = self.recording
@@ -339,6 +361,7 @@ class Service:
             self.shortcut.stop()
         self.scheduler.stop()
         self.queue.shutdown()
+        self.desktops.shutdown()
         # unblock accept() by connecting once
         threading.Thread(target=self._poke, daemon=True).start()
         return "bye"
