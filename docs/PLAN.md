@@ -62,8 +62,9 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - **Private desktops (2026-12-10, PR 8):** Linux backend (headless mutter), service manager, giskard
   window with the Desktops page, focus view with Take over, panel Desktops row; headless CI job runs a
   real desktop; end-to-end checked headless (service + mutter + window). Waiting: the person's pick for
-  Windows (Sandbox is one instance at a time), and a slot for the live check on odin. Gaps: the Scripts
-  page (nav opens the scripts folder for now) and "See why" on a tile (needs the Failure screen).
+  Windows (Sandbox is one instance at a time), and a slot for the live check on odin. Scripts page,
+  one-script view and Failure page (See why, fixes, Ctrl+Z, run again from the step) built to the
+  boards approved 2026-12-10 (SPEC "Scripts and Failure pages").
 - **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with
   `python3 design/build_theme.py`, then the `gen_*.py` scripts, and publish the boards to the
   mockups artifact as files under `project/`.

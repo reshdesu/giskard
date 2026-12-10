@@ -303,6 +303,28 @@ DesktopFocus, DesktopsSetup). Opt-in (`~/.config/giskard/desktops.json`), off by
 - **Windows:** Windows Sandbox runs only one instance at a time (Microsoft FAQ), and Home has no
   Sandbox; design question open with the person (2026-12-10).
 
+## Scripts and Failure pages (built 2026-12-10)
+
+The giskard window's other section (boards ScriptsPage, FailurePage). The panel's open button lands
+on Desktops while any are open, else on Scripts.
+
+- **Last runs:** `giskard/runs.py` keeps one JSON file per script under `<config>/runs` with its
+  last run (running, done, error, idle) and where it ran (this screen or "Desktop N"). The
+  service writes it from `play` jobs and private desktops; a record from a service that died reads
+  as idle.
+- **Failures:** a step that can't find its picture keeps the unmarked screen (`<key>-seen.png`),
+  the best match's box and score, the threshold and the wait. The page shows the picture it
+  wanted, what it saw with the best guess outlined, likely reasons and four fixes.
+- **Fixes** change the YAML and keep the old text for Ctrl+Z: use what's there now (retake the
+  picture at the box, saved as `<name>-new.png`), find it by its text (`click_text`, only with OCR
+  and a click step), be less exact (threshold down to at most 70%, never below 50%), make it optional.
+  Run again from step N skips the steps before it (`Script.run(start=)`); on a private desktop
+  that is still open it runs there (`desktop_rerun`).
+- **Words:** OCR (optional) names a picture by its text ("Connect"); without OCR it uses the file
+  name unless that is just a number. Recorded scripts store `screen: [w, h]`.
+- **Windows:** same code; runs live under `%APPDATA%\giskard\runs`, Edit as text uses the
+  default app (`os.startfile`). Covered by the offscreen UI tests on `windows-latest`.
+
 ## Both platforms, every feature
 
 Everything in this document ships on Ubuntu (GNOME Wayland) and Windows. How each feature is

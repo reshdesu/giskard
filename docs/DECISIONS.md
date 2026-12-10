@@ -111,3 +111,6 @@ Short log of decisions and why. Newest last. Details live in [SPEC.md](SPEC.md).
 | 2026-12-10 | Desktop previews are JPEGs from the service (tiles 480 x 270 at 2 fps, open desktop at full rate) | One path for Linux and Windows; measured 1.9 ms per tile and 50 fps for the open view |
 | 2026-12-10 | Stylesheet font weights set the variable font's `wght` axis (app-wide filter) | Qt registered the bundled Inter as Regular only, so 600 drew regular text; matches the boards now |
 | 2026-12-10 | Scripts page and Failure page boards approved ("looks good"); Scripts nav opens the page, See why opens the Failure page | Fills the two gaps in the giskard window; built next to match the boards |
+| 2026-12-10 | Last runs live in one small JSON per script (`<config>/runs`), written by the service | The Scripts list and Failure page need state that survives a restart; no database (KISS) |
+| 2026-12-10 | Failure fixes edit the YAML directly and keep the old text in memory for Ctrl+Z | Board says every fix changes the script and Ctrl+Z undoes it; the file stays the one source of truth |
+| 2026-12-10 | Rich-text bold replaced by real labels in status lines | Qt rich text can't set the variable font's weight, so "Running" drew regular; labels get the 600 weight |

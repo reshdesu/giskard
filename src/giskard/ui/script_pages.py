@@ -105,7 +105,10 @@ def make(k):
 
     def scroller(inner: QWidget) -> QScrollArea:
         s = QScrollArea(); s.setWidgetResizable(True); s.setFrameShape(QFrame.NoFrame)
-        s.setStyleSheet("background:transparent"); s.setObjectName("_scroll")
+        # only the area, its viewport and the holder: a bare "background:transparent" would reach every child
+        inner.setObjectName("_holder")
+        s.setStyleSheet("QScrollArea, #qt_scrollarea_viewport, #_holder { background:transparent; }")
+        s.setObjectName("_scroll")
         s.setWidget(inner)
         return s
 
@@ -181,7 +184,7 @@ def make(k):
             self.count = label("", f"font-size:13px;color:{c['text_2']}")
             head.addWidget(self.count, 1)
             new = button("New script", I_PLUS, "plain", "new-script"); new.clicked.connect(window.new_script)
-            rec = button("Record", "", "primary", "record")
+            rec = button("  Record", "", "primary", "record")
             rec.setIcon(k.svg_icon(rec_svg(c["on_accent"], c["recording"]), "", 16, 16)); rec.setIconSize(QSize(16, 16))
             rec.clicked.connect(window.record)
             head.addWidget(new); head.addWidget(rec)
@@ -240,7 +243,7 @@ def make(k):
         def __init__(self, i: int, st: dict, failed: bool):
             super().__init__()
             self.setObjectName("step-row")
-            self.setMinimumHeight(52)
+            self.setMinimumHeight(64)
             self.setProperty("failed", failed)
             h = QHBoxLayout(self); h.setContentsMargins(12, 6, 12, 6); h.setSpacing(12)
             n = label(str(i), f"font-size:12px;color:{c['text_2']}"); n.setFixedWidth(20); n.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
@@ -251,9 +254,11 @@ def make(k):
                 sp = QWidget(); sp.setFixedSize(64, 40); sp.setObjectName("_gap"); h.addWidget(sp)
             words = QVBoxLayout(); words.setSpacing(0)
             words.addStretch(1)
-            t = label(f'<b style="font-weight:600">{st["verb"]}</b> {st["what"]}', "font-size:14px")
-            t.setTextFormat(Qt.RichText); t.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-            words.addWidget(t)
+            line = QHBoxLayout(); line.setSpacing(0)
+            line.addWidget(label(st["verb"] + " ", "font-size:14px;font-weight:600"))
+            what = label(st["what"], "font-size:14px"); what.setMinimumWidth(1)
+            line.addWidget(what); line.addStretch(1)
+            words.addLayout(line)
             if st.get("sub"):
                 words.addWidget(label(st["sub"], f"font-family:'JetBrains Mono',monospace;font-size:12px;color:{c['text_2']}"))
             words.addStretch(1)
