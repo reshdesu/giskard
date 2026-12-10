@@ -1,5 +1,5 @@
 """Cursor board: the owl foot that shows while giskard drives the mouse (for review, 2026-12-09).
-Owl foot pointer variants (round 3: cartoon, cute like the logo) at 24/32/48 px, light and dark desktops, colour-blind previews, Windows (system
+Owl foot pointer variants (round 4: three chubby toes, cute like the logo) at 24/32/48 px, light and dark desktops, colour-blind previews, Windows (system
 cursor swap) vs GNOME Wayland (a claw badge that rides beside the person's own arrow), hover and
 click feedback, reduce motion. Mockup only: nothing is built yet."""
 import math, os, sys
@@ -9,12 +9,10 @@ from common import T, page
 L, D = T["themes"]["light"], T["themes"]["dark"]
 G = T["brand"]; CLAW = "#1E252D"; EDGE = "#10151B"; WHITE = "#FFFFFF"
 
-# ---------------------------------------------------------------- the owl foot, cartoon
-# Round 3 (person: "more cartoon", "our logo owl is cute so the talon can be cute"). Anatomy from the
-# traced photo (round 2, in Rejected): four toes in a zygodactyl X, two forward about 50 degrees apart,
-# two back, each ending in a hooked claw. Drawn like the logo: filled, plump, rounded, one soft knuckle
-# per toe, soft curved claws, a bold dark outline. The front-left claw is the longest; its tip clicks.
-TOE_ANGLES = [-125, -76, 8, 104]      # front-left (click), front-right, back-right, back-left
+# ---------------------------------------------------------------- the owl foot, cute
+# Round 4 (person: the real four-toe X can't look cute; approved a cartoon bird foot instead): three short,
+# round toes fanned forward like a little stamp, tiny claw tips, optionally a stubby back toe. Drawn like
+# the logo: chubby, filled brand green, bold dark outline. The middle toe points up-left; its claw tip clicks.
 
 def claw_path(B, T, w, bend):
     """Hooked claw from base centre B to tip T, base width w; bend bulges it sideways (fraction of length)."""
@@ -33,20 +31,20 @@ def hull(c1, c2):
     pts = [pt(x1, y1, r1, th + a), pt(x2, y2, r2, th + a), pt(x2, y2, r2, th - a), pt(x1, y1, r1, th - a)]
     return "M" + " L".join(f"{x:.2f} {y:.2f}" for x, y in pts) + "Z"
 
-FEET = {   # palm radius; per toe: (length, base radius, tip radius, claw length, claw width x tip radius, hook)
-    "plump": (64, [(198, 40, 31, 72, 1.5, -0.26), (150, 38, 29, 45, 1.45, 0.24), (132, 36, 28, 42, 1.45, 0.26), (138, 36, 28, 42, 1.45, -0.26)]),
-    "bean": (68, [(180, 46, 37, 63, 1.35, -0.32), (132, 44, 35, 36, 1.3, 0.30), (114, 42, 34, 36, 1.3, 0.32), (120, 42, 34, 36, 1.3, -0.32)]),
+FEET = {   # palm radius; per toe: (angle, length, base radius, tip radius, claw length, claw width x tip radius, hook). Toe 0 clicks.
+    "stamp": (30, [(-135, 92, 21, 18, 14, 1.0, 0.12), (-178, 74, 20, 17, 9, 0.95, 0.12), (-92, 74, 20, 17, 9, 0.95, -0.12),
+                   (45, 42, 16, 14, 7, 0.95, 0.12)]),
+    "three": (32, [(-135, 90, 23, 20, 14, 1.0, 0.12), (-178, 72, 22, 19, 9, 0.95, 0.12), (-92, 72, 22, 19, 9, 0.95, -0.12)]),
 }
 
 def _foot(v):
     """Body (green) and claw elements in 32-unit grid coords, plus the hotspot (front-left claw tip)."""
     palm, toes = FEET[v]
     circles, hulls, claws, tips = [(0, 0, palm)], [], [], []
-    for ang, (ln, rb, rt, cl, cw, bend) in zip(TOE_ANGLES, toes):
+    for ang, ln, rb, rt, cl, cw, bend in toes:
         ux, uy = math.cos(math.radians(ang)), math.sin(math.radians(ang))
         b = (ux * rb * 0.4, uy * rb * 0.4, rb); e = (ux * ln, uy * ln, rt)
         hulls.append((b, e)); circles.append(e)
-        circles.append((b[0] + (e[0] - b[0]) / 2, b[1] + (e[1] - b[1]) / 2, (rb + rt) / 2 * 1.08))   # one soft knuckle
         tip = (ux * (ln + rt + cl), uy * (ln + rt + cl))
         claws.append(((ux * (ln + rt * 0.2), uy * (ln + rt * 0.2)), tip, rt * cw, bend)); tips.append(tip)
     xs = [x - r for x, y, r in circles] + [t[0] for t in tips]; xe = [x + r for x, y, r in circles] + [t[0] for t in tips]
@@ -66,16 +64,16 @@ for _v in FEET:
 # the person's own pointer, for the GNOME and hand-back scenes
 SHAPES["sysarrow"] = [("body", "path", "M2 2 L2 24.5 L7.4 19.6 L10.8 27.4 L14.4 25.8 L11 18.2 L18.2 18.2 Z")]; HOT["sysarrow"] = (2, 2)
 VARIANTS = [
-    ("plump", "A · Plump foot", "Cartoon owl foot like the logo: plump rounded toes, soft hooked claws in dark ink. The front claw is the longest; its tip is the click point.", True),
-    ("bean", "B · Bean toes", "Even rounder and cuter: shorter bean toes, small ivory claws (the logo tile's ivory). Friendliest, but the claws read less at 24 px.", False),
+    ("stamp", "A · Little foot", "Three chubby toes fanned forward and a stubby back toe, tiny dark claw tips. Reads as a bird foot at a glance; the middle claw tip is the click point.", True),
+    ("three", "B · Stamp", "Just the three front toes, like a stamp. Simplest and roundest, a touch less clearly a foot.", False),
 ]
-REC = "plump"
+REC = "stamp"
 MONO = dict(fill=WHITE, claw=EDGE, edge=EDGE, halo=WHITE)       # shape only: no colour at all
 
 def _el(kind, geo, attrs):
     return f'<path d="{geo}" {attrs}/>' if kind == "path" else f'<{kind} {geo} {attrs}/>'
 
-CLAWS = {"plump": "#2B333C", "bean": "#F7F4EA"}
+CLAWS = {"stamp": "#2B333C", "three": "#2B333C"}
 
 def glyph(v, S, fill=G, claw=None, edge=EDGE, halo=WHITE):
     """The pointer's SVG in grid units: a bold 1.25 px dark outline and a 0.9 px white halo outside it (reads on any background)."""
@@ -119,7 +117,7 @@ def hotspot_zoom(v, theme):
             f'background-size:{z}px {z}px;background-color:{t["surface"]}')
     hx, hy = ((HOT[v][0] + 1) / 34 * S * z, (HOT[v][1] + 1) / 34 * S * z)
     mark = (f'<div style="position:absolute;left:{hx - 9:.1f}px;top:{hy - 9:.1f}px;width:18px;height:18px;border:2px solid {t["focus"]};border-radius:50%;box-sizing:border-box"></div>'
-            f'<div style="position:absolute;left:{hx - 4:.1f}px;top:{S * z + 6}px;font-size:11px;color:{t["focus"]};font-weight:600;white-space:nowrap">&#8593; click point = front claw tip</div>')
+            f'<div style="position:absolute;left:{hx - 4:.1f}px;top:{S * z + 6}px;font-size:11px;color:{t["focus"]};font-weight:600;white-space:nowrap">&#8593; click point = middle claw tip</div>')
     return (f'<div style="position:relative;width:{S * z}px;height:{S * z + 22}px">'
             f'<div style="position:absolute;left:0;top:0;width:{S * z}px;height:{S * z}px;{grid};border-radius:4px"></div>'
             f'<div style="position:absolute;left:0;top:0">{cursor(v, S * z)}</div>{mark}</div>')
@@ -252,9 +250,9 @@ if __name__ == "__main__":
     heads = "".join(f'<div style="grid-column:span 2;font-size:12px;font-weight:600;text-align:center">{h}</div>' for h in
                     ("As drawn", "Protanopia", "Deuteranopia", "Tritanopia", "Greyscale", "Shape only (high contrast)"))
     body = f'''{FILTERS}<div class="gk" data-theme="light" style="width:1280px;box-sizing:border-box;padding:24px;background:{L["bg"]};color:{L["text"]};display:flex;flex-direction:column;gap:20px">
-<div><h1 style="font-size:22px;font-weight:600">Pointer while giskard drives: a cute owl foot (round 3, for review, pick one)</h1>
+<div><h1 style="font-size:22px;font-weight:600">Pointer while giskard drives: a cute little owl foot (round 4, for review, pick one)</h1>
 {p("While giskard has the mouse, the pointer becomes an owl foot, so you can tell at a glance who is in control. The moment you move the mouse, giskard pauses and your own pointer is back at once (no fade). "
-   "Round 3: a cute cartoon owl foot, drawn like the logo. The anatomy comes from your photos (four toes in an X, two forward, two back, hooked claws), the style from the logo: filled brand green #468C4E, plump rounded toes, soft curved claws, a bold dark outline with a thin white halo so it reads on light, dark and busy desktops. The front claw is the longest; its tip is always the click point. "
+   "Round 4: a cute cartoon bird foot in the logo's chubby filled style: three short round toes fanned forward, tiny dark claw tips, brand green #468C4E, a bold dark outline with a thin white halo so it reads on light, dark and busy desktops. The middle toe points up-left like an arrow; its claw tip is always the click point. "
    "Real sizes 24, 32 and 48 px (1 CSS px = 1 logical px).")}</div>
 <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:20px">{vcards}</div>
 {card("light", h2("Colour-blind safe: the shape carries it, colour is a bonus") + p("Each variant through colour-blindness simulations (Machado 2009) and greyscale, on light and dark. The foot shape, dark claws and white halo stay distinct in every one. With a high contrast theme on, giskard uses the shape-only version (white and black, like the system pointer).") +
