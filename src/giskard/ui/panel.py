@@ -36,6 +36,8 @@ def _ico(path: str, size: int = 16, sw: float = 1.6) -> str:
 
 I_OPEN = _ico('<path d="M9 3h4v4"/><path d="M13 3 7.5 8.5"/><path d="M11 9.5V13H3V5h3.5"/>')
 I_PLUS = _ico('<path d="M8 3v10M3 8h10"/>')
+I_DESKTOPS = _ico('<rect x="1.5" y="2.5" width="5.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="5.5" height="4.5" rx="1"/>'
+                  '<rect x="1.5" y="9" width="5.5" height="4.5" rx="1"/><rect x="9" y="9" width="5.5" height="4.5" rx="1"/>')
 I_PLAY = ('<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.8v8.4c0 .5.5.8.9.5'
           'l6.5-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg>')
 I_CHECK = _ico('<path d="m3.5 8.5 3 3 6-7"/>', 14, 1.8)
@@ -77,7 +79,8 @@ def hint_seen_path() -> Path:
     return config_dir() / "panel-hint-seen"
 
 
-def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, theme: str = "dark"):
+def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, theme: str = "dark",
+                open_window=None):
     from PySide6.QtCore import QByteArray, QEasingCurve, QPoint, QPropertyAnimation, QSize, Qt, Signal
     from PySide6.QtGui import QIcon, QPainter, QPixmap
     from PySide6.QtSvg import QSvgRenderer
@@ -224,7 +227,7 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
             names.addWidget(self.status_word)
             h.addLayout(names, 1)
             self.open_btn = icon_button(I_OPEN, "Open giskard window", c["text_2"])
-            self.open_btn.clicked.connect(lambda: _open_path(scripts_dir))
+            self.open_btn.clicked.connect(lambda: open_window() if open_window else _open_path(scripts_dir))
             h.addWidget(self.open_btn)
             v.addWidget(head)
 
@@ -245,6 +248,22 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
             r.addWidget(self.stop)
             self.run.setVisible(False)
             v.addWidget(self.run)
+
+            # private desktops: one row, only while desktops are open (DesktopsSetup board, Panel row)
+            self.desk = QPushButton(); self.desk.setObjectName("panel-desktops-row")
+            self.desk.setFixedHeight(48); self.desk.setCursor(Qt.PointingHandCursor)
+            self.desk.setStyleSheet(f"#panel-desktops-row {{ border:none; border-radius:8px; background:{c['surface_2']}; }}")
+            dl = QHBoxLayout(self.desk); dl.setContentsMargins(10, 0, 10, 0); dl.setSpacing(10)
+            di = QLabel(); di.setPixmap(svg_icon(I_DESKTOPS, c["text_2"], 16, 16).pixmap(16, 16)); dl.addWidget(di)
+            dw = QVBoxLayout(); dw.setSpacing(0)
+            dw.addWidget(label("Desktops", "font-size:14px;font-weight:500"))
+            self.desk_sub = label("", f"font-size:12px;color:{c['text_2']}"); dw.addWidget(self.desk_sub)
+            dl.addLayout(dw, 1)
+            self.desk_owl = QSvgWidget(); self.desk_owl.setFixedSize(16, 16); dl.addWidget(self.desk_owl)
+            self.desk.clicked.connect(lambda: open_window() if open_window else None)
+            self.desk.setVisible(False)
+            self._desk_key = None
+            v.addWidget(self.desk)
 
             # recording: the panel is the Recorder
             self.recc = QFrame(); self.recc.setObjectName("rec-status")
@@ -445,7 +464,24 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
             self.hovered.emit(False)
 
         # -- content ----------------------------------------------------------------------------
+        def _show_desktops(self, n: dict | None):
+            open_ = bool(n and n.get("open"))
+            self.desk.setVisible(open_)
+            if not open_:
+                return
+            run = n.get("running", 0) + n.get("starting", 0)
+            parts = [(run, "running", "running"), (n.get("error", 0), "need a look" if n.get("error", 0) > 1 else "needs a look", "error"),
+                     (n.get("paused", 0), "paused", "paused"), (n.get("done", 0), "done", "done")]
+            words = " · ".join(f"{k} {w}" for k, w, _ in parts if k)
+            urgent = next((key for k, _, key in sorted(parts, key=lambda p: ["error", "paused", "running", "done"].index(p[2])) if k), "idle")
+            if (words, urgent) != self._desk_key:
+                self._desk_key = (words, urgent)
+                self.desk_sub.setText(words)
+                from .drawing import tray_icon_path
+                self.desk_owl.load(str(tray_icon_path(urgent, 16, "light" if theme.startswith("light") else "dark")))
+
         def update_status(self, status: dict | None, jobs: list[dict], scripts: list[dict]):
+            self._show_desktops((status or {}).get("desktops"))
             rec = (status or {}).get("recording")
             self._show_recording(rec)
             if rec:

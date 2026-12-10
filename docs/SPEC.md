@@ -276,6 +276,33 @@ A demand and market review: who needs screenshot decks, desktop visual testing a
 how current agent workflows (computer use, browser agents, MCP) handle these today, and where
 giskard complements them.
 
+## Private desktops (built 2026-12-10, Linux)
+
+Invisible screens where giskard runs a script while the person keeps working (boards Desktops,
+DesktopFocus, DesktopsSetup). Opt-in (`~/.config/giskard/desktops.json`), off by default, offline.
+
+- **Linux:** `backends/mutter.py`. Each desktop is `mutter --headless --no-x11 --virtual-monitor WxH`
+  on its own `dbus-daemon`, driven by Mutter's own RemoteDesktop + ScreenCast API (no portal
+  dialog: giskard owns that session; the person's screen and input are never touched). Frames
+  come over the person's PipeWire (needs WirePlumber to link the stream), input is absolute in
+  stream pixels, apps started by a `launch:` step get a throwaway home that is deleted on close.
+  Needs the `mutter` binary; giskard never installs it (the page shows the command).
+- **Service:** `desktops.py`, one thread per desktop. Methods `desktops`, `desktops_on`,
+  `desktop_new|pause|resume|close|take_over|give_back|frame|input`. One run = one desktop; it stays
+  after the run until closed. Stop (and Stop everything) ends the script and closes the desktop.
+  No "user is back" pause inside a private desktop (nobody uses it), only the person's Pause.
+- **Previews:** the window asks the service for JPEGs on its own thread and connection: tiles
+  480 x 270 at 2 fps, the open desktop 960 x 540 at full rate, nothing while the window is hidden.
+  One path for both OSes.
+- **Take over:** pauses the script; mouse and keys over the live view go to the desktop (evdev
+  codes, so the person's layout just works). Ctrl+Alt lets go; a click on the view takes them
+  again; Give back to giskard resumes from the same step.
+- **Measured (headless container, software rendering):** 0.42 s from start to first frame, 52 fps
+  while the pointer moves, 50 fps in the focus view through the service, 1.9 ms per tile frame,
+  about 500 MB per desktop with gnome-calculator open (mutter alone ~265 MB on odin).
+- **Windows:** Windows Sandbox runs only one instance at a time (Microsoft FAQ), and Home has no
+  Sandbox; design question open with the person (2026-12-10).
+
 ## Both platforms, every feature
 
 Everything in this document ships on Ubuntu (GNOME Wayland) and Windows. How each feature is

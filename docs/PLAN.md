@@ -59,9 +59,11 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - **Next step (order approved 2026-12-08):** 1) high contrast: done, waiting on review; 2) edge panel
   (drag/snap left) and Recorder window from the boards; 3) replay test on odin with the person watching; 4) "agent is
   driving" mockup, then a live MCP test. Then the signed Windows installer, then screenshot-to-PowerPoint.
-- **Private desktops dashboard (approved 2026-12-10):** boards Desktops, DesktopFocus, DesktopsSetup
-  (`design/mockups/gen_desktops.py`): Desktops page in the main window plus a panel row. Person: use icons
-  wherever possible. Not built yet; needs the private-desktop backend first.
+- **Private desktops (2026-12-10, PR 8):** Linux backend (headless mutter), service manager, giskard
+  window with the Desktops page, focus view with Take over, panel Desktops row; headless CI job runs a
+  real desktop; end-to-end checked headless (service + mutter + window). Waiting: the person's pick for
+  Windows (Sandbox is one instance at a time), and a slot for the live check on odin. Gaps: the Scripts
+  page (nav opens the scripts folder for now) and "See why" on a tile (needs the Failure screen).
 - **Mockup sources:** `design/mockups/` holds the generators and board files. Rebuild with
   `python3 design/build_theme.py`, then the `gen_*.py` scripts, and publish the boards to the
   mockups artifact as files under `project/`.
@@ -120,7 +122,7 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - [x] Scheduler: one YAML file per schedule (`at` + `days`, or `every`), `giskard schedules`
 - [x] Login start (Linux): `giskard autostart on|off|status`, systemd user unit `app-io.github.reshdesu.giskard.service`;
       on on odin since 2026-12-08. Windows MSIX StartupTask comes with packaging. First-run ask comes with the UI
-- [ ] Linux hidden desktop as a job target, with its own home and config folders
+- [x] Linux hidden desktop as a job target, with its own home and config folders (private desktops, 2026-12-10)
 
 ## Phase 2b: core gaps (both OSes)
 

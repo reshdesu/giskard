@@ -17,7 +17,8 @@ def owl_state(status: dict | None, seen: float = 0.0) -> str:
         return "offline"
     last = status.get("last_finished") or {}
     fresh = (last.get("finished") or 0) > seen
-    if fresh and last.get("state") == "failed":
+    desks = status.get("desktops") or {}
+    if (fresh and last.get("state") == "failed") or desks.get("error"):
         return "error"
     if status.get("asking_permission"):
         return "permission"
@@ -25,7 +26,7 @@ def owl_state(status: dict | None, seen: float = 0.0) -> str:
         return "recording"
     if status.get("paused"):
         return "paused"
-    if status.get("running"):
+    if status.get("running") or desks.get("running") or desks.get("starting"):
         return "running"
     if fresh and last.get("state") == "done":
         return "done"

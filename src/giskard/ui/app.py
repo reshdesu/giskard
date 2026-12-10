@@ -43,7 +43,7 @@ def inventory(app, ui) -> list[str]:
     for w in app.allWidgets():
         if w.isWindow() and not w.objectName():
             names.add(f"unnamed window {type(w).__name__}")
-        if w.objectName() and not w.objectName().startswith("_"):   # "_x": styling inside a named region
+        if w.objectName() and not w.objectName().startswith(("_", "qt_")):   # "_x": styling inside a named region; qt_: Qt's own parts
             names.add(w.objectName())
         if w.toolTip():
             names.add(f"{w.objectName() or type(w).__name__}-tooltip")
@@ -87,6 +87,8 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
     font = QFont("Inter Variable")
     font.setPixelSize(14)
     app.setFont(font)
+    from .weights import install as real_weights
+    real_weights(app)
     c = drawing.colours(theme)
     still = _reduced_motion()
 
@@ -244,7 +246,9 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
             from ..mcp import scripts_dir
             from .panel import build_panel
             self.scripts_dir = scripts_dir()
-            self.panel = build_panel(c, edge, "Ctrl+Alt+End", self.safe_call, self.scripts_dir, theme)
+            self.panel = build_panel(c, edge, "Ctrl+Alt+End", self.safe_call, self.scripts_dir, theme,
+                                     open_window=self.open_window)
+            self.window = None
             self.panel.anim.valueChanged.connect(lambda pos: self.tab.place(pos.x()))
             self.panel.anim.finished.connect(self.tab.raise_)
             self.panel.hovered.connect(self.pointer)
@@ -337,6 +341,19 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
                 self.opener.stop()
                 if self.panel.is_open:
                     self.closer.start()
+
+        def open_window(self):
+            """The giskard window (Desktops page; the Scripts page comes later)."""
+            if self.window is None:
+                from ..mcp import list_scripts
+                from .window import build_window
+                self.window = build_window(theme, "Ctrl+Alt+End", self.call,
+                                           lambda: list_scripts(self.scripts_dir)["scripts"],
+                                           lambda: Client(timeout=1.0))
+            self.close_panel()
+            self.window.show()
+            self.window.raise_()
+            self.window.activateWindow()
 
         def script_running(self) -> bool:
             return bool(self.status and (self.status.get("running") or self.status.get("queued")))

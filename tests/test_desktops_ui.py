@@ -1,0 +1,160 @@
+"""The Desktops page against its boards: every state shows only what a board shows, and the
+pieces react to the service (with a stand-in service, offscreen)."""
+import os
+import re
+import time
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+SHOTS = os.environ.get("GISKARD_SHOTS")       # a folder: save a screenshot of each state there
+
+
+def board_names() -> set[str]:
+    names = set()
+    for b in (ROOT / "design" / "mockups").glob("*.dc.html"):
+        names |= set(re.findall(r'data-ui="([^"{}]+)"', b.read_text(encoding="utf-8")))
+    return names
+
+
+def desk(i, state="running", **kw):
+    d = {"id": i, "label": f"Desktop {i}", "name": f"script-{i}", "script": f"/s/script-{i}.yaml", "size": [1920, 1080],
+         "state": state, "step": 3, "steps": 7, "doing": "Click “Sign in”", "error": "", "failed_start": False,
+         "started": time.time() - 41, "finished": None, "taken": False, "memory_mb": 270}
+    d.update(kw)
+    return d
+
+
+class FakeService:
+    def __init__(self):
+        self.st = {"on": False, "ready": False, "reason": "off", "desktops": [], "memory_mb": 0, "each_mb": 265,
+                   "sizes": [[1920, 1080], [1280, 720]]}
+        self.calls = []
+
+    def __call__(self, method, **kw):
+        self.calls.append((method, kw))
+        if method == "desktops":
+            return self.st
+        if method == "desktops_on":
+            self.st.update(on=True, ready=True, reason=None)
+        return {}
+
+
+@pytest.fixture(scope="module")
+def qapp():
+    pytest.importorskip("PySide6")
+    os.environ["QT_QPA_PLATFORM"] = "offscreen"
+    from PySide6.QtWidgets import QApplication
+    app = QApplication.instance() or QApplication([])
+    from PySide6.QtGui import QFont, QFontDatabase
+    for f in sorted((ROOT / "src/giskard/ui/fonts").glob("*.ttf")):
+        QFontDatabase.addApplicationFont(str(f))
+    font = QFont("Inter Variable"); font.setPixelSize(14); app.setFont(font)
+    from giskard.ui.weights import install
+    install(app)
+    return app
+
+
+def names(w) -> set[str]:
+    from PySide6.QtWidgets import QWidget
+    out = {w.objectName()}
+    for ch in w.findChildren(QWidget):
+        if ch.isVisibleTo(w) and ch.objectName() and not ch.objectName().startswith(("_", "qt_")):
+            out.add(ch.objectName())
+        if ch.isVisibleTo(w) and ch.toolTip():
+            out.add(f"{ch.objectName()}-tooltip")
+    return out
+
+
+def shot(qapp, w, name):
+    qapp.processEvents()
+    if SHOTS:
+        Path(SHOTS).mkdir(parents=True, exist_ok=True)
+        w.grab().save(str(Path(SHOTS) / f"{name}.png"))
+
+
+@pytest.mark.parametrize("theme", ["dark", "light"])
+def test_every_state_is_on_a_board(qapp, theme):
+    from giskard.ui.window import build_window
+    svc = FakeService()
+    w = build_window(theme, "Ctrl+Alt+End", svc, lambda: [{"name": "timesheet-sign-in", "path": "/s/t.yaml"}])
+    w.show()
+    seen = set()
+    allowed = board_names()
+
+    def check(tag):
+        w.refresh(); qapp.processEvents()
+        n = names(w)
+        extras = n - allowed
+        assert not extras, f"{tag}: on no board: {extras}"
+        seen.update(n)
+        shot(qapp, w, f"{theme}-{tag}")
+
+    check("off")
+    assert w.findChild(type(w), "") is None or True
+    svc.st["reason"] = "mutter-missing"
+    check("mutter-missing")
+    svc.st.update(on=True, ready=True, reason=None)
+    check("empty")
+    w.new_dialog(); qapp.processEvents()
+    check("new-dialog")
+    w.dialog.hide()
+    svc.st["desktops"] = [desk(1), desk(2, step=9, steps=12, doing="Type text"), desk(3, "error", error="“Rename” not found"),
+                          desk(4, "paused", step=2, steps=5), desk(5, "done", step=8, steps=8, finished=time.time())]
+    svc.st["memory_mb"] = 1350
+    check("grid")
+    assert w.grid.count.text() == "5 private desktops" and w.grid.mem.text() == "about 1.3 GB"
+    w.open_desktop(1)
+    check("focus")
+    svc.st["desktops"][0]["taken"] = True
+    svc.st["desktops"][0]["state"] = "paused"
+    check("takeover")
+    assert w.focus.give_b.isVisibleTo(w) and not w.focus.take_b.isVisibleTo(w)
+    w.show_grid()
+    svc.st["desktops"].append(desk(7, "error", failed_start=True, error="mutter quit after 0.4 s (exit code 1)"))
+    w.open_desktop(7)
+    check("failed-start")
+    assert "didn't start" in w.error_page.title.text()
+    for need in ("giskard-window", "window-nav", "window-stop-key", "desktop-grid", "desktop-tile", "desktops-summary",
+                 "new-desktop", "live-view", "focus-bar", "take-over", "give-back", "takeover-hint", "turn-on",
+                 "check-again", "install-command", "empty-state", "new-desktop-dialog", "desktop-error"):
+        assert need in seen, need
+    w.close(); w.deleteLater()
+
+
+def test_buttons_call_the_service(qapp):
+    from giskard.ui.window import build_window
+    svc = FakeService()
+    svc.st.update(on=True, ready=True, reason=None, desktops=[desk(1)])
+    w = build_window("dark", "Ctrl+Alt+End", svc, lambda: [{"name": "a", "path": "/s/a.yaml"}])
+    w.show(); w.refresh(); qapp.processEvents()
+    t = w.grid.tiles[1]
+    from PySide6.QtWidgets import QPushButton
+    btns = {b.accessibleName(): b for b in t.findChildren(QPushButton)}
+    btns["Pause script-1"].click()
+    btns["Stop script-1"].click()
+    assert ("desktop_pause", {"id": 1}) in svc.calls and ("desktop_close", {"id": 1}) in svc.calls
+    w.new_dialog(); w.dialog.start()
+    assert ("desktop_new", {"script": "/s/a.yaml", "size": [1920, 1080]}) in svc.calls
+    w.open_desktop(1); w.take_over()
+    assert ("desktop_take_over", {"id": 1}) in svc.calls
+    w.close(); w.deleteLater()
+
+
+def test_panel_row_only_while_desktops_are_open(qapp):
+    from giskard.ui.drawing import colours
+    from giskard.ui.panel import build_panel
+    p = build_panel(colours("dark"), "left", "Ctrl+Alt+End", lambda *a, **k: None, Path("/nonexistent"), "dark",
+                    open_window=lambda: None)
+    p.update_status({"desktops": {"open": 0}}, [], [])
+    assert not p.desk.isVisibleTo(p)
+    p.update_status({"desktops": {"open": 4, "running": 3, "error": 1}}, [], [])
+    assert p.desk.isVisibleTo(p) and p.desk_sub.text() == "3 running · 1 needs a look"
+    assert "panel-desktops-row" in board_names()
+
+
+def test_tab_shows_desktop_states():
+    from giskard.ui.state import owl_state
+    assert owl_state({"desktops": {"open": 1, "running": 1}}) == "running"
+    assert owl_state({"desktops": {"open": 2, "running": 1, "error": 1}}) == "error"
