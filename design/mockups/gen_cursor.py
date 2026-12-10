@@ -65,7 +65,7 @@ for _v in FEET:
 SHAPES["sysarrow"] = [("body", "path", "M2 2 L2 24.5 L7.4 19.6 L10.8 27.4 L14.4 25.8 L11 18.2 L18.2 18.2 Z")]; HOT["sysarrow"] = (2, 2)
 VARIANTS = [
     ("stamp", "A · Little foot", "Three chubby toes fanned forward and a stubby back toe, tiny dark claw tips. Reads as a bird foot at a glance; the middle claw tip is the click point.", True),
-    ("three", "B · Stamp", "Just the three front toes, like a stamp. Simplest and roundest, a touch less clearly a foot.", False),
+    ("three", "B · Stamp (not chosen)", "Just the three front toes, like a stamp. Simplest and roundest, a touch less clearly a foot.", False),
 ]
 REC = "stamp"
 MONO = dict(fill=WHITE, claw=EDGE, edge=EDGE, halo=WHITE)       # shape only: no colour at all
@@ -160,7 +160,7 @@ def variant_card(v, name, note, rec):
     sizes = "".join(f'<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="height:52px;display:flex;align-items:center">{cursor(v, S, ui=f"talon-{v}-{S}")}</div>{small(f"{S} px")}</div>' for S in (24, 32, 48))
     strip = lambda th: (f'<div style="display:flex;gap:22px;align-items:center;justify-content:center;padding:12px;border-radius:6px;background:{"#C9CEC4" if th == "light" else "#0C1015"}">'
                         + "".join(cursor(v, S) for S in (24, 32, 48)) + "</div>")
-    tag = (f'<span style="font-size:11px;font-weight:600;color:{t["on-accent"]};background:{t["accent"]};padding:2px 8px;border-radius:10px;margin-left:8px">Recommended</span>' if rec else "")
+    tag = (f'<span style="font-size:11px;font-weight:600;color:{t["on-accent"]};background:{t["accent"]};padding:2px 8px;border-radius:10px;margin-left:8px">Selected</span>' if rec else "")
     return card("light", f'''<div style="display:flex;align-items:center"><h2 style="font-size:17px;font-weight:600">{name}</h2>{tag}</div>
 {p(note, mw=560)}
 <div style="display:flex;gap:18px;align-items:flex-end;justify-content:center">{sizes}</div>
@@ -250,7 +250,7 @@ if __name__ == "__main__":
     heads = "".join(f'<div style="grid-column:span 2;font-size:12px;font-weight:600;text-align:center">{h}</div>' for h in
                     ("As drawn", "Protanopia", "Deuteranopia", "Tritanopia", "Greyscale", "Shape only (high contrast)"))
     body = f'''{FILTERS}<div class="gk" data-theme="light" style="width:1280px;box-sizing:border-box;padding:24px;background:{L["bg"]};color:{L["text"]};display:flex;flex-direction:column;gap:20px">
-<div><h1 style="font-size:22px;font-weight:600">Pointer while giskard drives: a cute little owl foot (round 4, for review, pick one)</h1>
+<div><h1 style="font-size:22px;font-weight:600">Pointer while giskard drives: a cute little owl foot (A selected Dec 10)</h1>
 {p("While giskard has the mouse, the pointer becomes an owl foot, so you can tell at a glance who is in control. The moment you move the mouse, giskard pauses and your own pointer is back at once (no fade). "
    "Round 4: a cute cartoon bird foot in the logo's chubby filled style: three short round toes fanned forward, tiny dark claw tips, brand green #468C4E, a bold dark outline with a thin white halo so it reads on light, dark and busy desktops. The middle toe points up-left like an arrow; its claw tip is always the click point. "
    "Real sizes 24, 32 and 48 px (1 CSS px = 1 logical px).")}</div>
