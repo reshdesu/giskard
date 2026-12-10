@@ -25,7 +25,8 @@ desktop() {  # desktop "<cmd line>" <marker file> <timeout s>
 }
 $V domstate $NAME | grep -q "shut off" && $V start $NAME >/dev/null
 FAIL=0
-for _ in $(seq 1 60); do $S "echo up" >/dev/null 2>&1 && break; sleep 10; done
+up=0; for _ in $(seq 1 60); do $S "echo up" >/dev/null 2>&1 && { up=1; break; }; sleep 10; done
+[ $up = 1 ] || { echo "SSH to the VM never came up. Last error:"; $S "echo up"; exit 1; }
 for f in dev-setup.ps1 sandbox-smoke.ps1; do put "$HERE/$f"; done
 echo "== 1/4 Windows Sandbox app update"
 printf '%s\n' '$p = "$env:LOCALAPPDATA\Microsoft\WindowsApps\wsb.exe"' \
