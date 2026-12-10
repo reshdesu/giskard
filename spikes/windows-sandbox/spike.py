@@ -158,6 +158,8 @@ def main():
             step(f"3a {name}", p.read_text(errors="replace").strip()[-400:] if p.exists() else "(missing)")
         (OUT / "agent.cmd").write_text("@echo off\n" + env + f'"{py}" "{REPO / "spikes" / "windows-sandbox" / "agent.py"}"'
                                        + " > C:\\gk-out\\agent.log 2>&1\n")
+        step("3 firewall rule exit", exec_(sid, f"netsh advfirewall firewall add rule name=giskard-agent dir=in "
+                                                f"action=allow protocol=TCP localport={PORT}", "System"))
         step("3 agent exec exit", exec_(sid, 'powershell -NoProfile -c "Start-Process cmd -ArgumentList '
                                              "'/c C:\\gk-out\\agent.cmd' -WindowStyle Hidden\""))
         r = wsb("ip", "--id", sid)
@@ -170,6 +172,9 @@ def main():
             except OSError:
                 agent = None; time.sleep(1)
         step("3 agent up s", round(time.perf_counter() - t, 2) if agent else None)
+        tnc = subprocess.run(["powershell", "-NoProfile", "-c", f"Test-NetConnection {ip} -Port {PORT} -InformationLevel Detailed | Out-String"],
+                             capture_output=True, text=True, timeout=60).stdout
+        step("3 host reaches sandbox port", " ".join(tnc.split())[-400:])
         if agent is None:
             step("3 agent log", (OUT / "agent.log").read_text(errors="replace") if (OUT / "agent.log").exists() else "")
             return
