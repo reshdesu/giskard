@@ -40,8 +40,8 @@ def panel_body(edge, wide=False):
 
 import edgetab_spec as ES
 
-TPL = {k: "{{t.%s}}" % k for k in ("text", "text2", "successText", "recording", "accent", "onAccent", "bg", "warning", "warningText", "surface2", "indicator")}
-TPL.update(ink="{{bangInk}}", edgeBorder="{{tabBorder}}", shadow="{{tabShadow}}", themeKey="tpl")
+TPL = {k: "{{t.%s}}" % k for k in ("text", "text2", "successText", "recording", "accent", "onAccent", "bg", "warning", "warningText", "surface2", "surface", "indicator")}
+TPL.update(panelBorder="{{t.edgeBorder}}", ink="{{bangInk}}", edgeBorder="{{tabBorder}}", shadow="{{tabShadow}}", themeKey="tpl")
 
 def tab_html(states, edge):
     """The shared edge tab drawing (same as the EdgeTab board), one copy per state."""

@@ -119,7 +119,8 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
             if panel_x is None:
                 x = geo.left() if edge == "left" else geo.right() - drawing.W + 1
             else:
-                x = panel_x + 320 if edge == "left" else panel_x - drawing.W
+                # open: the tab is the panel's handle, overlapping its border by 1 px (one shape)
+                x = panel_x + 320 - 1 if edge == "left" else panel_x - drawing.W + 1
             self.move(x, y)
 
         def _load(self):
@@ -153,13 +154,14 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
                 path.quadTo(r.left(), r.bottom(), r.left() + rad, r.bottom())
                 path.lineTo(r.right(), r.bottom())
             path.closeSubpath()
-            fill = QColor(c["surface_2"])
+            fill = QColor(c["surface" if self.open else "surface_2"])    # open: the panel's colour
             if self.hover:          # hover changes colour only: 12% toward the text colour
                 t = QColor(c["text"])
                 fill = QColor.fromRgbF(fill.redF() * .88 + t.redF() * .12, fill.greenF() * .88 + t.greenF() * .12,
                                        fill.blueF() * .88 + t.blueF() * .12)
             p.fillPath(path, fill)
-            edge_c, sweep = QColor(c["border_strong"]), drawing.sweep_colour(self.state, c)
+            joined = self.open and not theme.endswith("-hc")             # open: the panel's outline colour
+            edge_c, sweep = QColor(c["border" if joined else "border_strong"]), drawing.sweep_colour(self.state, c)
             if sweep and still:
                 pen = QPen(QColor(sweep), 1)
             elif sweep:             # CSS conic: edge 0-65%, sweep at 85%, edge at 100%, 2 s per lap
@@ -244,6 +246,7 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
             self.scripts_dir = scripts_dir()
             self.panel = build_panel(c, edge, "Ctrl+Alt+End", self.safe_call, self.scripts_dir, theme)
             self.panel.anim.valueChanged.connect(lambda pos: self.tab.place(pos.x()))
+            self.panel.anim.finished.connect(self.tab.raise_)
             self.panel.hovered.connect(self.pointer)
             self.strip = Strip()
             self.closer = QTimer(singleShot=True, interval=350, timeout=self.close_panel)
@@ -308,7 +311,8 @@ def build(theme: str = "dark", edge: str = "left", poll: bool = True):
                 self.tab.set_open(True)
                 if still:
                     self.tab.place(self.panel.x())
-                self.tab.raise_()
+                self.tab.raise_()                       # the tab covers the panel's border where they join
+                QTimer.singleShot(60, self.tab.raise_)
 
         def close_panel(self):
             if self.panel.is_open:

@@ -61,7 +61,12 @@ def tab(c: dict, state: str, edge: str = "left", seam_line: bool = False, family
     ink = c["text"] if state == "hover" else c["text2"]
     shift = "translate:0 6px" if vertical else "translate:6px 0"   # chevron always in the lower slot, so it never moves between states
     inner = f'<svg width="{sw}" height="{sh}" viewBox="{vb}" aria-hidden="true" style="{shift}"><path d="{ARROWS[d]}" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-    bg = f'color-mix(in srgb, {c["surface2"]} 88%, {c["text"]})' if state == "hover" else c["surface2"]
+    # open: the tab is the panel's handle, one shape with it: the panel's colour, no line where they
+    # meet (it overlaps the panel's border by 1 px), outline continuing round both (decided 2026-12-09)
+    joined = state in ("open", "open-running")
+    bg = (f'color-mix(in srgb, {c["surface2"]} 88%, {c["text"]})' if state == "hover"
+          else c["surface"] if joined else c["surface2"])
+    line = c.get("panelBorder", c["edgeBorder"]) if joined else c["edgeBorder"]
     # status: the selected owl state icon (Owl states board), 12 px in the upper slot, in every state
     # (approved 2026-12-09); the sweep stays for live states
     if not family:
@@ -76,7 +81,8 @@ def tab(c: dict, state: str, edge: str = "left", seam_line: bool = False, family
     sweep = ' class="sweep"' if state in ("running", "open-running", "recording", "error") else ""
     edge_col = c["recording"] if state == "recording" else c["warning"] if state == "error" else c["accent"]
     return (f'<div data-ui="edge-tab"{sweep} style="{f"zoom:{scale};" if scale != 1 else ""}position:relative;width:{w}px;height:{h}px;box-sizing:border-box;'
-            f'border-radius:{RADIUS[edge]};background:{bg};border:1px solid {c["edgeBorder"]};box-shadow:{c["shadow"]};'
+            f'border-radius:{RADIUS[edge]};background:{bg};border:1px solid {line};box-shadow:{c["shadow"]};'
             f'{"" if seam_line else f"border-{edge}-width:0 !important;"}'
-            f'display:flex;align-items:center;justify-content:center;flex:none;--sweep:{edge_col};--fill:{c["surface2"]};--edge:{c["edgeBorder"]}">'
+            f'{("margin-" + {"left": "left", "right": "right", "bottom": "bottom"}[edge] + ":-1px;box-shadow:none;") if joined else ""}'
+            f'display:flex;align-items:center;justify-content:center;flex:none;--sweep:{edge_col};--fill:{bg};--edge:{line}">'
             f'{inner}{sym}</div>')

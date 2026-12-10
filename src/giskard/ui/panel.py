@@ -126,7 +126,7 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
     rad = "border-top-right-radius:12px;border-bottom-right-radius:12px;border-left:none;" if left else \
           "border-top-left-radius:12px;border-bottom-left-radius:12px;border-right:none;"
     qss = f"""
-    #edge-panel {{ background:{c['surface']}; border:1px solid {edge_border}; {rad} }}
+    #edge-panel {{ background:{c['surface']}; border:1px solid transparent; {rad} }}
     QLabel {{ color:{c['text']}; font-size:14px; background:transparent; }}
     QPushButton[kind="icon"], QPushButton[kind="round"] {{ border:none; background:transparent; border-radius:6px; }}
     QPushButton[kind="round"] {{ border-radius:16px; }}
@@ -401,6 +401,42 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
                 self.anim.setStartValue(self.pos())
                 self.anim.setEndValue(QPoint(x, y))
                 self.anim.start()
+
+        def paintEvent(self, e):
+            """The outline, drawn here so it can open where the tab joins (one shape with it)."""
+            super().paintEvent(e)
+            from PySide6.QtGui import QColor, QPainterPath, QPen
+            from PySide6.QtCore import QRectF
+            p = QPainter(self)
+            p.setRenderHint(QPainter.Antialiasing)
+            p.setPen(QPen(QColor(edge_border), 1))
+            r, rad = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), 12.0
+            g = self.tab_gap()                         # (top, bottom) of the tab, in panel coordinates
+            path = QPainterPath()
+            if left:                                   # open side is the right; screen side has no line
+                path.moveTo(r.left(), r.top()); path.lineTo(r.right() - rad, r.top())
+                path.quadTo(r.right(), r.top(), r.right(), r.top() + rad)
+                if g:
+                    path.lineTo(r.right(), g[0]); path.moveTo(r.right(), g[1])
+                path.lineTo(r.right(), r.bottom() - rad)
+                path.quadTo(r.right(), r.bottom(), r.right() - rad, r.bottom()); path.lineTo(r.left(), r.bottom())
+            else:
+                path.moveTo(r.right(), r.top()); path.lineTo(r.left() + rad, r.top())
+                path.quadTo(r.left(), r.top(), r.left(), r.top() + rad)
+                if g:
+                    path.lineTo(r.left(), g[0]); path.moveTo(r.left(), g[1])
+                path.lineTo(r.left(), r.bottom() - rad)
+                path.quadTo(r.left(), r.bottom(), r.left() + rad, r.bottom()); path.lineTo(r.right(), r.bottom())
+            p.drawPath(path)
+            p.end()
+
+        def tab_gap(self):
+            from .drawing import H
+            scr = getattr(self, "_screen", None)
+            if scr is None:
+                return None
+            top = scr.geometry().top() + BAND_TOP + (BAND_H - H) // 2 - self.y()
+            return (top + 1, top + H - 1)
 
         def enterEvent(self, _):
             self.hovered.emit(True)
