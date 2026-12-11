@@ -99,8 +99,10 @@ def test_every_scripts_state_is_on_a_board(qapp):
         check("scripts")
         assert w.scripts_page.count.text() == "5 scripts in /home/x/giskard/scripts"
         subs = [r.sub.text() for r in w.scripts_page.rows.values()]
-        assert "Step 4 of 12 · Type text" in subs[0] and "See why" in subs[1] and "8 steps in 41 s · today" in subs[2]
-        assert "6 steps · ran yesterday" in subs[3] and subs[4] == "9 steps · never run"
+        from giskard.ui.script_pages import when_words          # by the clock, so midnight can't flip it
+        assert "Step 4 of 12 · Type text" in subs[0] and "See why" in subs[1]
+        assert f"8 steps in 41 s · {when_words(NOW - 59)}" in subs[2]
+        assert f"6 steps · ran {when_words(NOW - 89990)}" in subs[3] and subs[4] == "9 steps · never run"
         w.open_script("/s/timesheet-sign-in.yaml")
         check("script")
         assert w.title.text() == "timesheet-sign-in"
