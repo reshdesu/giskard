@@ -246,6 +246,14 @@
       "h": 2100,
       "title": "Failure page: what See why opens (approved Dec 10)",
       "page": "approved"
+    },
+    "DesktopsWindows.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1360,
+      "h": 2760,
+      "title": "Private desktops on Windows: one Sandbox at a time, window minimized (for review)",
+      "page": "review"
     }
   },
   "createdOnFiles": {
@@ -264,8 +272,7 @@
     "row-rejected-0",
     "legend",
     "row-approved-2",
-    "row-approved-3",
-    "review-empty"
+    "row-approved-3"
   ],
   "notes": {
     "row-approved-0": {
@@ -329,14 +336,6 @@
       "x": 0,
       "y": 12110,
       "page": "approved"
-    },
-    "review-empty": {
-      "fill": "green",
-      "w": 420,
-      "x": 0,
-      "y": 0,
-      "page": "review",
-      "text": "Nothing waiting for review. New boards land on this page."
     }
   },
   "order": [
@@ -369,7 +368,8 @@
     "DesktopFocus.dc.html",
     "DesktopsSetup.dc.html",
     "ScriptsPage.dc.html",
-    "FailurePage.dc.html"
+    "FailurePage.dc.html",
+    "DesktopsWindows.dc.html"
   ],
   "pages": [
     {

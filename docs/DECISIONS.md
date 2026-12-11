@@ -115,3 +115,4 @@ Short log of decisions and why. Newest last. Details live in [SPEC.md](SPEC.md).
 | 2026-12-10 | Failure fixes edit the YAML directly and keep the old text in memory for Ctrl+Z | Board says every fix changes the script and Ctrl+Z undoes it; the file stays the one source of truth |
 | 2026-12-10 | Rich-text bold replaced by real labels in status lines | Qt rich text can't set the variable font's weight, so "Running" drew regular; labels get the 600 weight |
 | 2026-12-10 | Windows private desktops: Windows Sandbox, one at a time, spike first (person picked on the card) | Sandbox runs a single instance (Microsoft FAQ); Home has none; prove a hidden Sandbox can be driven before building |
+| 2026-12-11 | Windows private desktop keeps its Sandbox window open, minimized in the taskbar | Spike: capture and input stop once the window closes; minimized keeps working (person picked on the card) |
