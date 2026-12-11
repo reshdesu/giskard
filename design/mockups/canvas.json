@@ -248,12 +248,12 @@
       "page": "approved"
     },
     "DesktopsWindows.dc.html": {
-      "x": 0,
-      "y": 0,
+      "x": 4320,
+      "y": 8910,
       "w": 1360,
       "h": 2760,
-      "title": "Private desktops on Windows: one Sandbox at a time, window minimized (for review)",
-      "page": "review"
+      "title": "Private desktops on Windows: one Sandbox, window minimized (approved Dec 11)",
+      "page": "approved"
     }
   },
   "createdOnFiles": {
@@ -272,7 +272,8 @@
     "row-rejected-0",
     "legend",
     "row-approved-2",
-    "row-approved-3"
+    "row-approved-3",
+    "review-empty"
   ],
   "notes": {
     "row-approved-0": {
@@ -321,7 +322,7 @@
     },
     "row-approved-2": {
       "kind": "title1",
-      "maxW": 4240,
+      "maxW": 5680,
       "text": "Private desktops (approved Dec 10)",
       "w": 240,
       "x": 0,
@@ -336,6 +337,14 @@
       "x": 0,
       "y": 12110,
       "page": "approved"
+    },
+    "review-empty": {
+      "fill": "green",
+      "w": 420,
+      "x": 0,
+      "y": 0,
+      "page": "review",
+      "text": "Nothing waiting for review. New boards land on this page."
     }
   },
   "order": [

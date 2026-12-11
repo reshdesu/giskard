@@ -104,7 +104,7 @@ RULES = [
     ("No screen size on Windows", "The Sandbox screen is the size of its window, so the dialog asks only for the script (the size question is still open)."),
     ("Same page otherwise", "Tiles, focus view, Take over, Failure page and the panel row are the approved boards, unchanged."),
 ]
-KICK = "For review 2026-12-11 · Windows only · real size: 1 board px = 1 screen px"
+KICK = "Approved 2026-12-11 · Windows only · real size: 1 board px = 1 screen px"
 
 
 def build():
@@ -118,7 +118,7 @@ def build():
          ("Windows 11 · its Sandbox window was closed", "themeB", "b", stack(body_closed(), "", sandbox=False, h=600)),
          ("Windows 11 · New desktop", "themeB", "b",
           f'<div class="gk" style="width:1280px;height:360px;display:flex;background:$bg;border-radius:8px;border:1px solid $border">{p_new()}</div>')]
-    return page("Private desktops on Windows", GD.board("Private desktops on Windows (for review)", KICK,
+    return page("Private desktops on Windows", GD.board("Private desktops on Windows (approved)", KICK,
                 "What changes on Windows: one Windows Sandbox at a time, about 50 s to start, and its window kept open, minimized in the taskbar.",
                 RULES, s), GD.CSS, GD.props(1360, 2760), GD.LOGIC)
 
