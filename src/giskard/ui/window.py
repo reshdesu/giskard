@@ -922,6 +922,9 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
                 close.clicked.connect(self.hide)
                 hl.addWidget(close)
                 self.title.setParent(head)
+                self.title.setAttribute(Qt.WA_TransparentForMouseEvents)   # it spans the bar: never cover Close
+                self.title.lower()
+                self.close_b = close
                 head.resizeEvent = lambda e: self.title.setGeometry(0, 0, head.width(), head.height())
                 head.mousePressEvent = lambda e: self.windowHandle().startSystemMove()
                 mv.addWidget(head)

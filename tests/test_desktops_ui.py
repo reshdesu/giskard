@@ -189,3 +189,22 @@ def test_availability_says_why_on_this_system():
     elif sys.platform.startswith("linux"):
         assert a["reason"] in ("mutter-missing", None)
     assert availability(False)["ready"] is False
+
+
+def test_close_button_closes_the_window(qapp):
+    """The header bar title spans the whole bar; it must not sit on top of Close (bug, 2026-12-11)."""
+    import sys
+    if sys.platform.startswith("win"):
+        pytest.skip("Windows uses its own title bar")
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtTest import QTest
+    from giskard.ui.window import build_window
+    w = build_window("light", "Ctrl+Alt+End", FakeService(), lambda: [])
+    w.show(); qapp.processEvents()
+    b = w.close_b
+    centre = b.mapTo(w, b.rect().center())
+    assert w.childAt(centre) is b
+    QTest.mouseClick(w.childAt(centre), Qt.LeftButton, pos=QPoint(12, 12))
+    qapp.processEvents()
+    assert not w.isVisible()
+    w.deleteLater()
