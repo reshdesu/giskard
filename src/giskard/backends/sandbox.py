@@ -85,10 +85,22 @@ def minimize_sandbox_window(timeout: float = 20) -> bool:
         user32.EnumWindows(cb, 0)
         if found:
             for h in found:
-                user32.ShowWindow(h, 7)                                       # SW_SHOWMINNOACTIVE
+                if not user32.IsIconic(h):
+                    user32.ShowWindow(h, 7)                                   # SW_SHOWMINNOACTIVE
             return True
         time.sleep(0.5)
     return False
+
+
+def elevated() -> bool:
+    """giskard running as administrator: Windows Sandbox then refuses to start ("Cancelled"), VM run 2026-12-11."""
+    if sys.platform != "win32":
+        return False
+    try:
+        import ctypes
+        return bool(ctypes.windll.shell32.IsUserAnAdmin())
+    except (OSError, AttributeError):
+        return False
 
 
 def mapped_folders() -> list[tuple[str, str, bool]]:
@@ -149,7 +161,11 @@ class SandboxDesktop(Backend):
         r = self.run("start", "--config", config_xml(self.folders, str(self.work)), timeout=180)
         m = re.search(r"[0-9a-fA-F]{8}-[0-9a-fA-F-]{27}", (r.stdout or "") + (r.stderr or ""))
         if r.returncode != 0 or not m:
-            raise SandboxError(f"Windows Sandbox didn't start: {(r.stderr or r.stdout or '').strip()[:300]}")
+            why = (r.stderr or r.stdout or "").strip()
+            if "Cancelled" in why and elevated():
+                raise SandboxError("Windows Sandbox won't start for giskard running as administrator. "
+                                   "Start giskard normally, without Run as administrator.")
+            raise SandboxError(f"Windows Sandbox didn't start: {why[:300]}")
         self.id = m.group(0)
         rule = (f"netsh advfirewall firewall add rule name=giskard-agent dir=in action=allow protocol=TCP "
                 f"localport={self.port}")
@@ -171,10 +187,11 @@ class SandboxDesktop(Backend):
         if self.conn_proc is not None and self.conn_proc.poll() is None:
             self.conn_proc.terminate()
         self.conn_proc = self.popen(["wsb", "connect", "--id", self.id])
-        threading.Thread(target=self.minimize, daemon=True).start()
+        threading.Thread(target=self.minimize, kwargs={"timeout": self.connect_timeout}, daemon=True).start()
         end = time.monotonic() + self.connect_timeout
         while time.monotonic() < end:
             if self.run("exec", "--id", self.id, "-c", "cmd /c exit 0", "-r", "ExistingLogin", timeout=30).returncode == 0:
+                self.minimize(timeout=5)          # again once the session is up: the window can restore itself
                 return
             time.sleep(1)
         raise SandboxError("the Sandbox's session didn't open")

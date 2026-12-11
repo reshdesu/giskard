@@ -83,7 +83,7 @@ def open_desktop(port, wsb=None):
     wsb = wsb or Wsb()
     procs = []
     stages = []
-    d = SandboxDesktop("Desktop 1", run=wsb, popen=lambda a: procs.append(Proc(a)) or procs[-1], minimize=lambda: True,
+    d = SandboxDesktop("Desktop 1", run=wsb, popen=lambda a: procs.append(Proc(a)) or procs[-1], minimize=lambda timeout=0: True,
                        folders=[(r"C:\Py", r"C:\Py", True)], port=port, poll=0.05, connect_timeout=5,
                        agent_timeout=5, on_stage=stages.append)
     return d, wsb, procs, stages
@@ -142,7 +142,7 @@ def test_failed_start_says_why():
     def bad(*args, timeout=0):
         return subprocess.CompletedProcess(["wsb", *args], 1, "", "Windows Sandbox is not enabled")
     with pytest.raises(SandboxError, match="not enabled"):
-        SandboxDesktop(run=bad, popen=Proc, minimize=lambda: True, folders=[])
+        SandboxDesktop(run=bad, popen=Proc, minimize=lambda timeout=0: True, folders=[])
 
 
 def test_config_maps_read_only_and_a_work_folder():
@@ -215,3 +215,24 @@ def test_closed_window_stops_at_its_step_and_starts_again_there(tmp_path):
     assert wait_for(lambda: ds.status()["desktops"][0]["state"] == "done")
     assert made[0].reconnects == 1 and not ds.status()["desktops"][0]["window_closed"]
     assert [e for e in made[0].events if e[0] == "type"][-2:] == [("type", "c"), ("type", "d")]
+
+
+def test_elevated_giskard_gets_a_clear_reason(monkeypatch):
+    import giskard.backends.sandbox as S
+    monkeypatch.setattr(S, "elevated", lambda: True)
+
+    def cancelled(*args, timeout=0):
+        return subprocess.CompletedProcess(["wsb", *args], 1, "", 'Status(StatusCode="Cancelled", Detail="")')
+    with pytest.raises(SandboxError, match="running as administrator"):
+        SandboxDesktop(run=cancelled, popen=Proc, minimize=lambda timeout=0: True, folders=[])
+
+
+def test_window_is_minimized_again_once_the_session_is_up():
+    screen = Screen()
+    a = agent(screen)
+    calls = []
+    d = SandboxDesktop("Desktop 1", run=Wsb(), popen=Proc, minimize=lambda timeout=0: calls.append(timeout) or True,
+                       folders=[], port=a["port"], poll=0.05, connect_timeout=5, agent_timeout=5)
+    d.close()
+    a["srv"].close()
+    assert 5 in calls and len(calls) >= 2
