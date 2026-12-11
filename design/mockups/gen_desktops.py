@@ -192,15 +192,14 @@ def nav(sel="desktops", count="6"):
             + item(I_SCRIPTS, "Scripts", "scripts", "") + item(I_DESKTOPS, "Desktops", "desktops", count) + '</nav>')
 
 def stop_footer():
-    """Stop everything: stop icon + words on one line, the keys under them joined by "+" (fixed 2026-12-11:
-    one cramped row in a 220 px sidebar looked jank)."""
-    keys = '<span style="color:$textDisabled;font-size:11px">+</span>'.join(
-        f'<kbd style="font:500 11px/1 \'JetBrains Mono\',monospace;height:20px;box-sizing:border-box;padding:0 6px;display:inline-flex;align-items:center;'
+    """Stop everything and its keys on one row, like the edge panel. Fits the 220 px sidebar without
+    clipping (2026-12-11): narrower keycaps, the words never shrink."""
+    keys = "".join(
+        f'<kbd style="font:500 11px/1 \'JetBrains Mono\',monospace;height:20px;box-sizing:border-box;padding:0 4px;display:inline-flex;align-items:center;'
         f'border-radius:4px;background:$surface2;border:1px solid $border;color:$text2">{k}</kbd>' for k in ["Ctrl", "Alt", "End"])
-    return (f'<div data-ui="window-stop-key" style="display:flex;flex-direction:column;gap:8px;padding:12px 6px 2px;border-top:1px solid $border;'
-            f'font-size:12px;color:$text2"><span style="display:flex;align-items:center;gap:8px;white-space:nowrap">'
-            f'<span style="color:$text2;display:flex;width:16px;justify-content:center">{I_STOP}</span>Stop everything</span>'
-            f'<span style="display:flex;align-items:center;gap:4px;padding-left:24px">{keys}</span></div>')
+    return (f'<div data-ui="window-stop-key" style="display:flex;align-items:center;gap:10px;padding:12px 4px 2px;border-top:1px solid $border;'
+            f'font-size:12px;color:$text2"><span style="flex:1;white-space:nowrap">Stop everything</span>'
+            f'<span style="display:flex;gap:3px;flex:none">{keys}</span></div>')
 
 def window(os_, title, body, sel="desktops", count="6", h=800):
     """Main giskard window, 1280 x h, real size. os_ = gnome | windows."""
