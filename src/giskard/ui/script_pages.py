@@ -337,9 +337,9 @@ def make(k):
             self.setCursor(Qt.PointingHandCursor)
             self.setMinimumHeight(58)
             self.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-            h = QHBoxLayout(self); h.setContentsMargins(12, 10, 12, 10); h.setSpacing(10)
+            h = QHBoxLayout(self); h.setContentsMargins(12, 12, 12, 12); h.setSpacing(10)   # 10 px + the board's 2 px border
             self.icon_l = QHBoxLayout(); self.svg = svg; h.addLayout(self.icon_l)
-            words = QVBoxLayout(); words.setSpacing(0)
+            words = QVBoxLayout(); words.setSpacing(2)                                       # line-height 1.3
             self.title = label(title, "font-size:13px;font-weight:600"); words.addWidget(self.title)
             self.sub = label(sub, f"font-size:12px;color:{c['text_2']}"); self.sub.setWordWrap(True); words.addWidget(self.sub)
             h.addLayout(words, 1)

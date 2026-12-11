@@ -171,7 +171,11 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
         b.setObjectName(name)
         b.setProperty("kind", kind)
         ink = {"primary": c["on_accent"], "plain": c["text"], "danger": c["error_text"], "quiet": c["accent"]}[kind]
-        if svg:
+        if svg == I_STOP and text:                                       # the boards draw a plain 10 px square
+            b.setIcon(svg_icon('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" '
+                               'rx="2" fill="currentColor"/></svg>', ink, 10, 10))
+            b.setIconSize(QSize(10, 10))
+        elif svg:
             b.setIcon(svg_icon(svg, ink, 16, 16))
             b.setIconSize(QSize(14, 14))
         b.setFixedHeight(36)

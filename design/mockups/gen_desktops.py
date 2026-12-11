@@ -171,7 +171,7 @@ def tile(t, focused=False):
     wc = WORD_C.get(key, "$text")
     return (f'<li data-ui="desktop-tile" style="list-style:none;display:flex;flex-direction:column;gap:8px;min-width:0">'
             f'<button type="button" aria-label="Open {desk}: {name}, {word}" style="padding:0;border:0;background:#101317;border-radius:10px;overflow:hidden;display:block;{ring}">'
-            f'{screen(app, 1.0, desk, prog)}</button>'
+            f'{screen(app, 0.965, desk, prog)}</button>'   # 16:9 at the 309 px column width
             f'<div style="display:flex;flex-direction:column;gap:2px;padding:0 2px">'
             f'<div style="display:flex;align-items:center;gap:8px">'
             f'<span style="flex:none;display:flex">{owl_state(key)}</span>'
