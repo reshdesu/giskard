@@ -631,6 +631,17 @@ the screen **fails** for that theme (rule from the person, 2026-12-08). Boards m
 with `data-theme="light|dark|light-hc|dark-hc"`; `giskard.ui.fidelity.gaps()` lists what a board
 still lacks, before any pixels are compared.
 
+**Built (2026-12-11): `tools/fidelity/score.py`.** For each window frame on a board (GNOME and
+Windows) and each theme, Chromium draws the board (bundled fonts) and the app is built offscreen in
+the same state and frame at the board's size. Regions are matched by name and nearest position.
+Score = structure 40 % (board regions present; app regions the frame doesn't show count against) +
+layout 35 % (position and size: full marks within 4 px, none at 24 px) + style 25 % (the region's
+own background, a 3 px ring inside its edge, OKLab: full within dE 2, none at dE 12; live pictures
+skipped). Windows frames leave out the title bar (Windows draws it). A page's score is its lowest
+frame. `tests/test_fidelity_score.py` fails below 90 (skipped without node + Playwright). Pages
+scored so far: Desktops grid, focus view, Scripts list, one script, Failure page; light and dark.
+High-contrast themes and the Windows-only boards come next.
+
 **No extras.** Nothing goes into the app that no board shows: no widget, tooltip, menu entry,
 popup, notification, state or interaction (hover, focus) without a mockup first. Every element
 the app can show carries its board's `data-ui` name (`objectName` in Qt, or a name in

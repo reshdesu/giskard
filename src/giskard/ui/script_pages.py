@@ -190,8 +190,8 @@ def make(k):
             head.addWidget(new); head.addWidget(rec)
             v.addLayout(head)
             self.list_w = QWidget(); self.list_w.setObjectName("scripts-list"); self.list_w.setAccessibleName("Scripts")
-            self.rows_box = QVBoxLayout(self.list_w); self.rows_box.setContentsMargins(24, 0, 24, 16); self.rows_box.setSpacing(2)
-            holder = QWidget(); hv = QVBoxLayout(holder); hv.setContentsMargins(0, 0, 0, 0)
+            self.rows_box = QVBoxLayout(self.list_w); self.rows_box.setContentsMargins(24, 0, 24, 0); self.rows_box.setSpacing(2)
+            holder = QWidget(); hv = QVBoxLayout(holder); hv.setContentsMargins(0, 0, 0, 16)
             hv.addWidget(self.list_w); hv.addStretch(1)
             v.addWidget(scroller(holder), 1)
             self.rows: dict[str, ScriptRow] = {}
@@ -381,7 +381,7 @@ def make(k):
             self.want_box = QVBoxLayout(); self.want_box.setContentsMargins(0, 0, 0, 0); ev.addLayout(self.want_box)
             self.facts = QGridLayout(); self.facts.setHorizontalSpacing(10); self.facts.setVerticalSpacing(2)
             ev.addLayout(self.facts); ev.addStretch(1)
-            row.addWidget(self.expected, 0, Qt.AlignTop)
+            row.addWidget(self.expected, 0)          # as tall as what it saw, like the board
             self.seen = QWidget(); self.seen.setObjectName("seen")
             sv = QVBoxLayout(self.seen); sv.setContentsMargins(0, 0, 0, 0); sv.setSpacing(8)
             self.seen_t = label("", "font-size:13px;font-weight:600"); sv.addWidget(self.seen_t)
@@ -396,7 +396,7 @@ def make(k):
             wv = QVBoxLayout(why); wv.setContentsMargins(0, 0, 0, 0); wv.setSpacing(8)
             wv.addWidget(label("Likely why", "font-size:13px;font-weight:600"))
             self.why_box = QVBoxLayout(); self.why_box.setSpacing(4); wv.addLayout(self.why_box); wv.addStretch(1)
-            row2.addWidget(why, 1, Qt.AlignTop)
+            row2.addWidget(why, 1)                   # as tall as the fixes beside it
             fixes = QWidget(); fixes.setObjectName("fixes")
             fv = QVBoxLayout(fixes); fv.setContentsMargins(0, 0, 0, 0); fv.setSpacing(8)
             fv.addWidget(label("Fix it", "font-size:13px;font-weight:600"))

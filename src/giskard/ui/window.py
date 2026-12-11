@@ -541,8 +541,8 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
         def __init__(self, window):
             super().__init__()
             self.window = window
-            v = QVBoxLayout(self); v.setContentsMargins(32, 16 if gnome else 8, 32, 24); v.setSpacing(20)
-            head = QHBoxLayout(); head.setSpacing(12)
+            v = QVBoxLayout(self); v.setContentsMargins(0, 16 if gnome else 8, 0, 24); v.setSpacing(20)
+            head = QHBoxLayout(); head.setSpacing(12); head.setContentsMargins(32, 0, 32, 0)
             words = QVBoxLayout(); words.setSpacing(2)
             self.summary = QWidget(); self.summary.setObjectName("desktops-summary")
             self.sum_row = QHBoxLayout(self.summary); self.sum_row.setContentsMargins(0, 0, 0, 0); self.sum_row.setSpacing(6)
@@ -562,7 +562,7 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             v.addLayout(head)
             self.grid_w = QWidget(); self.grid_w.setObjectName("desktop-grid")
             self.grid_w.setAccessibleName("Private desktops")
-            self.grid = QGridLayout(self.grid_w); self.grid.setContentsMargins(0, 0, 0, 0)
+            self.grid = QGridLayout(self.grid_w); self.grid.setContentsMargins(32, 0, 32, 0)   # the board's grid spans the page
             self.grid.setHorizontalSpacing(24); self.grid.setVerticalSpacing(24)
             for i in range(3):
                 self.grid.setColumnStretch(i, 1)
@@ -635,9 +635,9 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
         def __init__(self, window):
             super().__init__()
             self.window = window
-            v = QVBoxLayout(self); v.setContentsMargins(0, 10 if gnome else 6, 0, 0); v.setSpacing(0)
+            v = QVBoxLayout(self); v.setContentsMargins(0, 0, 0, 0); v.setSpacing(0)
             bar = QWidget(); bar.setObjectName("focus-bar")
-            b = QHBoxLayout(bar); b.setContentsMargins(16, 0, 24, 12); b.setSpacing(10)
+            b = QHBoxLayout(bar); b.setContentsMargins(16, 10 if gnome else 6, 24, 12); b.setSpacing(10)
             back = icon_button(I_BACK, "Back to all desktops"); back.clicked.connect(window.show_grid)
             b.addWidget(back)
             self.badge = QHBoxLayout(); self.badge.setContentsMargins(0, 0, 0, 0); b.addLayout(self.badge)
