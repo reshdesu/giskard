@@ -157,7 +157,7 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - [ ] Edge panel (EdgePanel board): tab, panel, activity indicator, drag/snap/remember,
       reduced motion. Linux XWayland override-redirect; Windows tool window
 - [ ] First run, Scripts, Recorder, Failure, Target editor windows
-- [ ] Fidelity score test per screen and theme; 100% or approved gaps (scorer built 2026-12-11, window pages light+dark gated at 90; HC and panel/tab next)
+- [x] Fidelity score test per screen and theme (2026-12-11): regions for window pages and panel (gate 90, all four themes 95-100); pixel score for edge tab, drag strip and hint, setup cards, dialog, Desktops row (74-100, floor 70); tray menu rows and words 100. Next: lift the tab and HC pixel scores toward 90
 - [ ] Windows: screenshots of each screen in CI, VM checklist run once
 
 ## Phase 4: agents and smarts

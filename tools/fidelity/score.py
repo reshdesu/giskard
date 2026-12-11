@@ -165,7 +165,11 @@ def panel_frame(qa, theme, idx, tmp: Path):
 
 # -- app side -----------------------------------------------------------------------------
 def app():
-    os.environ["QT_QPA_PLATFORM"] = "offscreen"
+    # one 1920 x 1080 screen, as the boards draw (edge strips are as tall as the screen)
+    cfg = Path(os.environ.get("TMPDIR", "/tmp")) / "giskard-fidelity-screen.json"
+    cfg.write_text(json.dumps({"screens": [{"name": "fidelity", "x": 0, "y": 0, "width": 1920, "height": 1080,
+                                            "logicalDpi": 96, "logicalBaseDpi": 96, "dpr": 1}]}))
+    os.environ["QT_QPA_PLATFORM"] = f"offscreen:configfile={cfg}"
     from PySide6.QtGui import QFont, QFontDatabase
     from PySide6.QtWidgets import QApplication
     a = QApplication.instance() or QApplication([])
@@ -177,8 +181,8 @@ def app():
     return a
 
 
-def app_frame(qa, theme, os_, setup, size):
-    from PySide6.QtWidgets import QWidget
+def app_window(qa, theme, os_, setup, size):
+    """The main window offscreen in one board state (``os_`` picks the GNOME or Windows frame)."""
     from giskard.ui.window import build_window
     s = _svc()
     real = sys.platform
@@ -191,6 +195,12 @@ def app_frame(qa, theme, os_, setup, size):
     setup(w, s)
     for _ in range(3):
         w.refresh(); qa.processEvents()
+    return w
+
+
+def app_frame(qa, theme, os_, setup, size):
+    from PySide6.QtWidgets import QWidget
+    w = app_window(qa, theme, os_, setup, size)
     from PySide6.QtGui import QImage
     img = w.grab().toImage().convertToFormat(QImage.Format.Format_RGB32)
     ptr = img.constBits()

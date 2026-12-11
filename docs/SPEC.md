@@ -649,9 +649,22 @@ Score = structure 40 % (board regions present; app regions the frame doesn't sho
 layout 35 % (position and size: full marks within 4 px, none at 24 px) + style 25 % (the region's
 own background, a 3 px ring inside its edge, OKLab: full within dE 2, none at dE 12; live pictures
 skipped). Windows frames leave out the title bar (Windows draws it). A page's score is its lowest
-frame. `tests/test_fidelity_score.py` fails below 90 (skipped without node + Playwright). Pages
-scored so far: Desktops grid, focus view, Scripts list, one script, Failure page; light and dark.
-High-contrast themes and the Windows-only boards come next.
+frame. `tests/test_fidelity_score.py` fails below 90 (skipped without node + Playwright). Scored:
+every window page (GNOME and Windows frames), the Windows Sandbox states and the edge panel, in all
+four themes.
+
+**Pixel score (2026-12-11): `tools/fidelity/pixels.py`.** For parts with no regions to measure: the
+edge tab in every state, the drag strip and hint, the private-desktop setup cards, the New desktop
+dialog and the panel's Desktops row. Each copy on its board is screenshotted (snapped to whole
+pixels, reduced motion) together with what's behind it; the app's part is drawn offscreen on a
+1920 x 1080 screen and laid over that backdrop where it's see-through. Score = size 35 % (the
+content's bounding box: full within 4 px, none at 24 px) + pixels 65 % (every non-background pixel,
+1 px blur, OKLab: full within dE 3, none at dE 15), each row of content lined up on its own within
+3 px. Text and the 1.25x tab are anti-aliased differently by Chromium and Qt, so parts that look the
+same land in the 80s; `tests/test_fidelity_pixels.py` is a floor of 70. The tray menu is drawn by
+the system, so it is checked by its rows and words (must be 100). The setup page with a failed
+desktop is compared with its reason column at the board's 278 px (the window can't be as narrow as
+the board's card).
 
 **No extras.** Nothing goes into the app that no board shows: no widget, tooltip, menu entry,
 popup, notification, state or interaction (hover, focus) without a mockup first. Every element

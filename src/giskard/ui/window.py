@@ -10,12 +10,13 @@ and keys over the live view go to it; Ctrl+Alt lets go.
 from __future__ import annotations
 
 import base64
+import re as _re
 import sys
 import threading
 import time
 from pathlib import Path
 
-from .drawing import OWL_BODY, OWL_CUTS, colours, tray_icon_path
+from .drawing import OWL_BODY, OWL_CUTS, colours, owl_svg, tray_icon_path
 
 GREEN = "#468C4E"
 WIN_W, WIN_H = 1280, 800
@@ -147,7 +148,7 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
 
     def owl(size: int, colour: str = GREEN, name: str = "_owl") -> QSvgWidget:
         w = QSvgWidget()
-        w.load(QByteArray(OWL_SVG.format(s=size, body=OWL_BODY, cuts=OWL_CUTS, c=colour).encode()))
+        w.load(QByteArray(owl_svg(size, colour).encode()))
         w.setFixedSize(size, size)
         w.setObjectName(name)
         return w
@@ -163,7 +164,27 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
         lab.setObjectName(name)
         if style:
             lab.setStyleSheet(style)
+            m = _re.search(r"font-size:(\d+)px", style)
+            if m:                     # one line at the boards' line height (1.45), as the panel's labels
+                lab.ensurePolished()    # never below what its padding needs
+                lab.setMinimumHeight(max(lab.minimumSizeHint().height(), round(int(m.group(1)) * 1.45)))
         return lab
+
+    class Para(QLabel):
+        """Wrapped text at the boards' line height (1.45 x the font size; Qt's own is tighter)."""
+        def __init__(self, style: str):
+            super().__init__()
+            self.setObjectName("_")
+            self.setStyleSheet(style)
+            self.lh = round(int(_re.search(r"font-size:(\d+)px", style).group(1)) * 1.45)
+            self.setTextFormat(Qt.RichText); self.setWordWrap(True)
+
+        def setText(self, text: str):
+            super().setText(f'<div style="line-height:{self.lh}px">{text}</div>' if text else "")
+
+    def para(text: str, style: str) -> QLabel:
+        p = Para(style); p.setText(text)
+        return p
 
     def icon_button(svg: str, name: str, colour: str | None = None, size: int = 16) -> QPushButton:
         b = QPushButton()
@@ -248,6 +269,14 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             word, _, detail, see = self._t or ("", "", "", False)
             return (f"{word} · " if word else "") + detail + (" · See why ›" if see else "")
 
+    # the select's chevron (QSS takes an image file, not inline SVG)
+    import tempfile
+    chevron = Path(tempfile.gettempdir()) / f"giskard-chevron-{c['text'].lstrip('#')}.svg"
+    if not chevron.exists():
+        chevron.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="6" viewBox="0 0 10 6"><path d="M1 1 L5 5 L9 1" '
+                           f'fill="none" stroke="{c["text"]}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+                           encoding="utf-8")
+    chevron = chevron.as_posix()
     qss = f"""
     QWidget {{ color:{c['text']}; font-size:14px; }}
     QLabel {{ background:transparent; }}
@@ -270,8 +299,10 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
     QPushButton:focus {{ outline:none; }}
     #_close {{ border:none; border-radius:12px; background:{c['surface_2']}; }}
     #new-desktop-dialog {{ background:{c['surface']}; border:1px solid {win_border}; border-radius:12px; }}
-    QComboBox {{ height:36px; border-radius:6px; border:1px solid {c['border_strong']}; background:{c['surface']};
+    QComboBox {{ min-height:34px; max-height:34px; border-radius:6px; border:1px solid {c['border_strong']}; background:{c['surface']};
                  color:{c['text']}; font-size:14px; padding:0 10px; }}
+    QComboBox::drop-down {{ border:none; width:28px; }}
+    QComboBox::down-arrow {{ image:url("{chevron}"); width:10px; height:6px; }}
     #install-command {{ background:{c['surface_2']}; border-radius:6px; }}
     #_see {{ border:none; background:transparent; padding:0; color:{c['warning_text']}; font-size:12px; font-weight:600; }}
     #failure-banner {{ background:{c['warning_soft']}; border-radius:10px; }}
@@ -545,8 +576,8 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
         v.addWidget(icon, 0, Qt.AlignHCenter)
         v.addSpacing(6)
         v.addWidget(label(title, "font-size:16px;font-weight:600"), 0, Qt.AlignHCenter)
-        t = label(text, f"font-size:13px;color:{c['text_2']}")
-        t.setWordWrap(True); t.setAlignment(Qt.AlignCenter); t.setFixedWidth(380)
+        t = para(text, f"font-size:13px;color:{c['text_2']}")
+        t.setAlignment(Qt.AlignCenter); t.setFixedWidth(380)
         t.ensurePolished(); t.setFixedHeight(t.heightForWidth(380))
         v.addWidget(t, 0, Qt.AlignHCenter)
         if extra is not None:
@@ -587,12 +618,12 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             self.note = QFrame(); self.note.setObjectName("sandbox-note")
             nl = QHBoxLayout(self.note); nl.setContentsMargins(14, 10, 14, 10); nl.setSpacing(10)
             nl.addWidget(icon_label(I_INFO, c["info"], 14), 0, Qt.AlignTop)
-            self.note_t = label("", "font-size:13px"); self.note_t.setWordWrap(True); self.note_t.setTextFormat(Qt.RichText)
+            self.note_t = para("", "font-size:13px")
             nl.addWidget(self.note_t, 1)
             self.closed = QFrame(); self.closed.setObjectName("desktop-error")
             cl = QVBoxLayout(self.closed); cl.setContentsMargins(16, 16, 16, 16); cl.setSpacing(10)
             self.closed_t = label("", "font-size:15px;font-weight:600"); self.closed_t.setWordWrap(True); cl.addWidget(self.closed_t)
-            self.closed_s = label("", f"font-size:13px;color:{c['text_2']}"); self.closed_s.setWordWrap(True); cl.addWidget(self.closed_s)
+            self.closed_s = para("", f"font-size:13px;color:{c['text_2']}"); cl.addWidget(self.closed_s)
             cb = QHBoxLayout(); cb.setSpacing(8)
             self.again_b = button("", I_PLAY, "primary", "run-again"); self.again_b.clicked.connect(lambda: window.start_again(self.closed_id))
             self.close_b = button("", I_CLOSE, "plain"); self.close_b.clicked.connect(lambda: window.close_desktop(self.closed_id))
@@ -842,7 +873,7 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             right = QWidget(); right.setObjectName("desktop-error")
             rv = QVBoxLayout(right); rv.setContentsMargins(0, 0, 0, 0); rv.setSpacing(10)
             self.title = label("", "font-size:15px;font-weight:600"); rv.addWidget(self.title)
-            self.why = label("", f"font-size:13px;color:{c['text_2']}"); self.why.setWordWrap(True); rv.addWidget(self.why)
+            self.why = para("", f"font-size:13px;color:{c['text_2']}"); rv.addWidget(self.why)
             bl = QHBoxLayout(); bl.setSpacing(8)
             again = button("Try again", I_RETRY, "plain"); again.clicked.connect(window.try_again); bl.addWidget(again)
             copy = button("Copy details", I_COPY, "quiet"); copy.clicked.connect(window.copy_details); bl.addWidget(copy)
@@ -877,7 +908,7 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             v.addWidget(self.size_box)
             for cb in (self.script, self.size):          # the select's own list (the board's <select>)
                 cb.view().window().setObjectName("_select-list")
-            self.cost = label("", f"font-size:12px;color:{c['text_2']}"); self.cost.setWordWrap(True); v.addWidget(self.cost)
+            self.cost = para("", f"font-size:12px;color:{c['text_2']}"); v.addWidget(self.cost)
             bl = QHBoxLayout(); bl.setSpacing(8); bl.addStretch(1)
             cancel = button("Cancel", kind="plain"); cancel.clicked.connect(self.hide); bl.addWidget(cancel)
             start = button("Start", I_PLAY, "primary"); start.clicked.connect(self.start); bl.addWidget(start)
@@ -899,10 +930,12 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             else:
                 self.cost.setText(f"Uses about {st.get('each_mb', 265)} MB while open. The desktop stays after the script "
                                   "ends, so you can see how it went.")
-            self.adjustSize()
+            self.show()
+            self.layout().activate()
+            self.setFixedHeight(self.layout().totalHeightForWidth(400))     # just its content (wrapped text included)
             p = self.parentWidget()
             self.move((p.width() - self.width()) // 2, (p.height() - self.height()) // 2)
-            self.show(); self.raise_(); self.script.setFocus()
+            self.raise_(); self.script.setFocus()
 
         def start(self):
             path = self.script.currentData()

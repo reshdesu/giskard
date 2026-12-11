@@ -88,7 +88,7 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
     from PySide6.QtSvgWidgets import QSvgWidget
     from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
-    from .drawing import OWL_BODY, OWL_CUTS, REC_FRAME
+    from .drawing import OWL_BODY, OWL_CUTS, REC_FRAME, owl_svg
 
     hc = theme.endswith("-hc")
     left = edge == "left"
@@ -105,7 +105,7 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
 
     def owl(size: int, colour: str = GREEN) -> QSvgWidget:
         w = QSvgWidget()
-        w.load(QByteArray(OWL_SVG.format(s=size, body=OWL_BODY, cuts=OWL_CUTS, c=colour).encode()))
+        w.load(QByteArray(owl_svg(size, colour).encode()))
         w.setFixedSize(size, size)
         return w
 
@@ -267,9 +267,9 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
             self.desk.setStyleSheet(f"#panel-desktops-row {{ border:none; border-radius:8px; background:{c['surface_2']}; }}")
             dl = QHBoxLayout(self.desk); dl.setContentsMargins(10, 0, 10, 0); dl.setSpacing(10)
             di = QLabel(); di.setPixmap(svg_icon(I_DESKTOPS, c["text_2"], 16, 16).pixmap(16, 16)); dl.addWidget(di)
-            dw = QVBoxLayout(); dw.setSpacing(0)
-            dw.addWidget(label("Desktops", "font-size:14px;font-weight:500"))
-            self.desk_sub = label("", f"font-size:12px;color:{c['text_2']}"); dw.addWidget(self.desk_sub)
+            dw = QVBoxLayout(); dw.setSpacing(0); dw.addStretch(1)            # the two lines together, centred
+            dt = label("Desktops", "font-size:14px;font-weight:500"); dt.setFixedHeight(18); dt.setAlignment(Qt.AlignLeft | Qt.AlignVCenter); dw.addWidget(dt)     # line-height 1.3
+            self.desk_sub = label("", f"font-size:12px;color:{c['text_2']}"); self.desk_sub.setFixedHeight(16); self.desk_sub.setAlignment(Qt.AlignLeft | Qt.AlignVCenter); dw.addWidget(self.desk_sub); dw.addStretch(1)
             dl.addLayout(dw, 1)
             self.desk_owl = QSvgWidget(); self.desk_owl.setFixedSize(16, 16); dl.addWidget(self.desk_owl)
             self.desk.clicked.connect(lambda: open_window() if open_window else None)

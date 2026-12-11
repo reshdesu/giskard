@@ -313,7 +313,8 @@ def build(theme: str = "dark", edge: str | None = None, poll: bool = True):
             self.setObjectName("edge-drag-target")
             self.side, self.near = side, False
             g = outer_edges()[side]
-            self.setGeometry(g.left() if side == "left" else g.right() - 5, g.top() + 40, 6, g.height() - 80)
+            work = next(sc.availableGeometry() for sc in QGuiApplication.screens() if sc.geometry() == g)   # below the top bar
+            self.setGeometry(g.left() if side == "left" else g.right() - 5, work.top() + 40, 6, work.height() - 80)
 
         def paintEvent(self, _):
             p = QPainter(self)
@@ -338,6 +339,7 @@ def build(theme: str = "dark", edge: str | None = None, poll: bool = True):
             self.label = QLabel(self)
             self.label.setObjectName("_edge-drag-hint-text")
             self.label.setStyleSheet("color:#fff; background:rgba(0,0,0,.55); padding:6px 10px; border-radius:8px; font-size:13px")
+            self.label.setFixedHeight(31)          # 13 px at line-height 1.45 plus its padding, as the board
             lay = QHBoxLayout(self); lay.setContentsMargins(0, 0, 0, 0); lay.addWidget(self.label)
 
         def show_for(self, side, at):

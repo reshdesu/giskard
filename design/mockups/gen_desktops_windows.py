@@ -86,9 +86,9 @@ def taskbar(sandbox=True, label=""):
 
 
 def p_new():
-    sel = ('<select style="width:100%;height:36px;border-radius:6px;border:1px solid $borderStrong;background:$surface;color:$text;font:inherit;font-size:14px;padding:0 10px">'
+    sel = ('<select style="width:100%;height:36px;border-radius:6px;border:1px solid $borderStrong;background:$surface;color:$text;font:inherit;font-size:14px;font-weight:400;padding:0 10px">'
            '<option>{o}</option></select>')
-    return (f'<div role="dialog" aria-label="New desktop" data-ui="new-desktop-dialog" style="width:400px;box-sizing:border-box;border-radius:12px;background:$surface;box-shadow:$shadow;border:1px solid $windowBorder;padding:20px;display:flex;flex-direction:column;gap:16px;margin:auto">'
+    return (f'<div role="dialog" aria-label="New desktop" data-ui="new-desktop-dialog" style="width:400px;box-sizing:border-box;border-radius:12px;background:$surface;box-shadow:$shadow;border:1px solid $windowBorder;color:$text;padding:20px;display:flex;flex-direction:column;gap:16px;margin:auto">'
             f'<span style="font-size:16px;font-weight:600">New desktop</span>'
             f'<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Script{sel.format(o="timesheet-sign-in")}</label>'
             f'<span class="num" style="font-size:12px;color:$text2">A Windows Sandbox: about 2.1 GB and about 50 s to start. Its window waits minimized in your taskbar; '
