@@ -20,8 +20,8 @@ def render(board: Path, theme: str, out: Path) -> Path:
     return out
 
 
-def dump(board: Path, theme: str, workdir: Path) -> list[dict]:
+def dump(board: Path, theme: str, workdir: Path, root: str = "giskard-window") -> list[dict]:
     workdir.mkdir(parents=True, exist_ok=True)
     html = render(board, theme, workdir / "board.html")
-    subprocess.run(["node", str(Path(__file__).with_name("board_dump.cjs")), str(html), str(workdir)], check=True)
+    subprocess.run(["node", str(Path(__file__).with_name("board_dump.cjs")), str(html), str(workdir), root], check=True)
     return json.loads((workdir / "frames.json").read_text())

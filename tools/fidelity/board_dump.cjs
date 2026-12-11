@@ -4,15 +4,15 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 (async () => {
-  const [src, out] = process.argv.slice(2);
+  const [src, out, root = 'giskard-window'] = process.argv.slice(2);
   fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1400, height: 1000 }, deviceScaleFactor: 1 });
   await p.goto('file://' + path.resolve(src));
   await p.evaluate(() => document.fonts.ready);
-  const frames = await p.evaluate(() => {
+  const frames = await p.evaluate((root) => {
     const os = w => w.querySelector('[data-ui="headerbar"]') ? 'gnome' : 'windows';
-    return [...document.querySelectorAll('[data-ui="giskard-window"]')].map((w, i) => {
+    return [...document.querySelectorAll(`[data-ui="${root}"]`)].map((w, i) => {
       const r = w.getBoundingClientRect();
       const regions = [...w.querySelectorAll('[data-ui]')].map(e => {
         const q = e.getBoundingClientRect();
@@ -23,8 +23,8 @@ const fs = require('fs'), path = require('path');
       while (el && !label) { el = el.parentElement; const h = el && el.querySelector(':scope > span, :scope > h3, :scope > h2'); if (h && h.textContent.includes('·')) label = h.textContent; }
       return { index: i, os: os(w), label, w: r.width, h: r.height, regions };
     });
-  });
-  const els = await p.$$('[data-ui="giskard-window"]');
+  }, root);
+  const els = await p.$$(`[data-ui="${root}"]`);
   for (let i = 0; i < els.length; i++) await els[i].screenshot({ path: path.join(out, `frame-${i}.png`) });
   fs.writeFileSync(path.join(out, 'frames.json'), JSON.stringify(frames, null, 1));
   await b.close();

@@ -57,7 +57,7 @@ def qapp():
     from PySide6.QtGui import QFont, QFontDatabase
     for f in sorted((ROOT / "src/giskard/ui/fonts").glob("*.ttf")):
         QFontDatabase.addApplicationFont(str(f))
-    font = QFont("Inter Variable"); font.setPixelSize(14); app.setFont(font)
+    font = QFont("Inter Variable"); font.setPixelSize(14); font.setLetterSpacing(QFont.AbsoluteSpacing, 0.13); app.setFont(font)
     from giskard.ui.weights import install
     install(app)
     return app
@@ -227,3 +227,47 @@ def test_stop_footer_fits_on_one_row(qapp):
         assert k.width() >= k.fontMetrics().horizontalAdvance(k.text()) + 10
     assert labs[-1].x() + labs[-1].width() <= f.width()
     w.deleteLater()
+
+
+@pytest.mark.parametrize("theme", ["dark", "light"])
+def test_windows_sandbox_states(qapp, theme):
+    """DesktopsWindows board: starting (one at a time, New desktop off, note), running, window closed."""
+    from giskard.ui.window import build_window
+    svc = FakeService()
+    svc.st.update(on=True, ready=True, reason=None, one_at_a_time=True, sizes=[], each_mb=2150, start_s=50)
+    w = build_window(theme, "Ctrl+Alt+End", svc, lambda: [{"name": "timesheet-sign-in", "path": "/s/t.yaml"}])
+    w.show(); w.show_desktops()
+    allowed = board_names()
+
+    def check(tag):
+        w.refresh(); qapp.processEvents()
+        n = names(w)
+        assert not (n - allowed), f"{tag}: on no board: {n - allowed}"
+        shot(qapp, w, f"{theme}-win-{tag}")
+        return n
+
+    w.new_dialog(); qapp.processEvents()
+    n = check("dialog")
+    assert not w.dialog.size_box.isVisibleTo(w) and "about 2.1 GB and about 50 s" in w.dialog.cost.text()
+    w.dialog.hide()
+    svc.st["desktops"] = [desk(1, "starting", step=0, memory_mb=2150, name="timesheet-sign-in")]
+    svc.st["memory_mb"] = 2150
+    n = check("starting")
+    assert "sandbox-note" in n and not w.grid.new_b.isEnabled()
+    assert "Windows runs one Sandbox at a time" in w.grid.note_t.text()
+    t = w.grid.tiles[1]
+    assert t.sub.text().startswith("Starting") and "about 50 s" in t.sub.text()
+    assert [words for _, words in __import__("giskard.ui.window", fromlist=["x"]).summary_parts(
+        [{**svc.st["desktops"][0], "sandbox": True}])] == ["1 starting"]
+    svc.st["desktops"][0].update(state="running")
+    n = check("running")
+    assert "close Desktop 1 to start another" in w.grid.note_t.text()
+    svc.st["desktops"][0].update(state="error", step=3, window_closed=True, error="Its Windows Sandbox window was closed")
+    n = check("closed")
+    assert "desktop-error" in n and "run-again" in n and "sandbox-note" not in n
+    assert w.grid.closed_t.text() == "Desktop 1 stopped at step 3: its Windows Sandbox window was closed"
+    assert "Steps 1 and 2 ran" in w.grid.closed_s.text()
+    assert w.grid.again_b.text().strip() == "Start again from step 3" and w.grid.close_b.text().strip() == "Close Desktop 1"
+    w.grid.again_b.click()
+    assert ("desktop_rerun", {"id": 1, "start": 2}) in svc.calls
+    w.close(); w.deleteLater()

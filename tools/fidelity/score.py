@@ -75,13 +75,92 @@ def failure_desktop(w, s):
     w.show_scripts(); w.refresh(); w.open_failure("/s/timesheet-sign-in.yaml", here="Desktop 2")
 
 
+def _sandbox(w, s, **kw):
+    from test_desktops_ui import desk
+    s.st.update(one_at_a_time=True, sizes=[], each_mb=2150, start_s=50, memory_mb=2150)
+    s.st["desktops"] = [desk(1, name="timesheet-sign-in", memory_mb=2150, **kw)]
+    w.show_desktops()
+
+
+def win_starting(w, s):
+    _sandbox(w, s, state="starting", step=0)
+
+
+def win_running(w, s):
+    _sandbox(w, s, state="running", step=3, doing="Click “Sign in”")
+
+
+def win_closed(w, s):
+    _sandbox(w, s, state="error", step=3, window_closed=True, error="Its Windows Sandbox window was closed")
+
+
 PAGES = {  # board -> [(frame index, page name, setup)]
+    "DesktopsWindows": [(0, "Windows: starting", win_starting), (1, "Windows: running", win_running),
+                        (2, "Windows: window closed", win_closed)],
     "Desktops": [(0, "Desktops grid", grid), (1, "Desktops grid", grid)],
     "DesktopFocus": [(0, "Focus view", focus), (1, "Focus view (taking over)", takeover)],
     "ScriptsPage": [(0, "Scripts list", scripts), (1, "One script", one_script), (2, "Scripts list", scripts),
                     (3, "One script", one_script)],
     "FailurePage": [(0, "Failure page", failure_here), (1, "Failure page (on a desktop)", failure_desktop)],
 }
+
+
+# -- edge panel states (PanelModern board) ------------------------------------------------------
+NOW = time.time()
+P_SCRIPTS = [{"name": "export-weekly-report", "path": "/s/export-weekly-report.yaml"},
+             {"name": "timesheet-sign-in", "path": "/s/timesheet-sign-in.yaml"},
+             {"name": "rename-screenshots", "path": "/s/rename-screenshots.yaml"},
+             {"name": "backup-notes", "path": "/s/backup-notes.yaml"}]
+P_JOBS_DONE = [{"state": "done", "kind": "play", "params": {"path": "/s/rename-screenshots.yaml"}, "finished": NOW - 120,
+                "log": []}]
+P_RUN = {"state": "running", "kind": "play", "params": {"path": "/s/export-weekly-report.yaml"}, "finished": None,
+         "log": ["4/12 type: the file name"]}
+P_REC = {"name": "new script", "since": NOW - 42, "count": 4,
+         "steps": [{"verb": "Click", "text": "“Timesheets” in the dock", "crop": ""},
+                   {"verb": "Click", "text": "the Password field", "crop": ""},
+                   {"verb": "Type", "text": "•••••••• (hidden)", "crop": ""}, {"verb": "Click", "text": "“Connect”", "crop": ""}]}
+PANEL = {   # frame index on the board -> (state, status, jobs, scripts)
+    0: ("First run", {}, [], []),
+    1: ("Ready", {}, P_JOBS_DONE, P_SCRIPTS),
+    2: ("Running", {}, [P_RUN, *P_JOBS_DONE], P_SCRIPTS),
+    3: ("Recording", {"recording": P_REC}, [], P_SCRIPTS),
+    4: ("Recording, paused", {"recording": {**P_REC, "paused": True}}, [], P_SCRIPTS),
+}
+
+
+def regions_of(top):
+    from PySide6.QtWidgets import QWidget
+    out = []
+    for ch in [top, *top.findChildren(QWidget)]:
+        n = ch.objectName()
+        if not n or n.startswith(("_", "qt_")) or not ch.isVisibleTo(top) or ch.width() == 0:
+            continue
+        p = ch.mapTo(top, ch.rect().topLeft()) if ch is not top else ch.rect().topLeft()
+        out.append({"name": n, "x": p.x(), "y": p.y(), "w": ch.width(), "h": ch.height()})
+    return out
+
+
+def pixels(widget):
+    from PySide6.QtGui import QImage
+    img = widget.grab().toImage().convertToFormat(QImage.Format.Format_RGB32)
+    arr = np.frombuffer(img.constBits(), np.uint8, img.sizeInBytes()).reshape(img.height(), img.bytesPerLine() // 4, 4)
+    return arr[:, :img.width(), :3].copy()
+
+
+def panel_frame(qa, theme, idx, tmp: Path):
+    from pathlib import Path as P
+    from giskard.ui import panel as PM
+    from giskard.ui.drawing import colours
+    _, status, jobs, scripts = PANEL[idx]
+    seen = tmp / "hint-seen"
+    PM.hint_seen_path = lambda: seen                       # the tip shows on first run only
+    p = PM.build_panel(colours(theme), "left", "Ctrl+Alt+End", lambda *a, **k: None, P("/nonexistent"), theme,
+                       open_window=lambda: None)
+    p.update_status(status, jobs, scripts)
+    p.show(); qa.processEvents(); p.adjustSize(); qa.processEvents()
+    img, regs = pixels(p), regions_of(p)
+    p.hide(); p.deleteLater(); qa.processEvents()
+    return img, regs
 
 
 # -- app side -----------------------------------------------------------------------------
@@ -92,7 +171,7 @@ def app():
     a = QApplication.instance() or QApplication([])
     for f in sorted((ROOT / "src/giskard/ui/fonts").glob("*.ttf")):
         QFontDatabase.addApplicationFont(str(f))
-    font = QFont("Inter Variable"); font.setPixelSize(14); a.setFont(font)
+    font = QFont("Inter Variable"); font.setPixelSize(14); font.setLetterSpacing(QFont.AbsoluteSpacing, 0.13); a.setFont(font)
     from giskard.ui.weights import install
     install(a)
     return a
@@ -156,9 +235,15 @@ def lin(v, full, none):
     return float(np.clip(1 - (v - full) / (none - full), 0, 1))
 
 
+BOTTOM = {"window-stop-key"}                  # sits at the window's foot: compare from the bottom edge
+
+
 def compare(board_img, board_regs, app_img, app_regs):
     b = [r for r in board_regs if r["name"] not in SKIP]
-    a = [r for r in app_regs if r["name"] not in SKIP]
+    a = [r for r in app_regs[1:] if r["name"] not in SKIP]        # [0] is the frame itself
+    dh = board_img.shape[0] - app_img.shape[0]          # the app can't shrink below its minimum height
+    if dh:
+        a = [{**r, "y": r["y"] + dh, "_y": r["y"]} if r["name"] in BOTTOM else r for r in a]
     names_b = {r["name"] for r in b}
     used, pairs, missing = set(), [], []
     for r in b:
@@ -173,7 +258,7 @@ def compare(board_img, board_regs, app_img, app_regs):
     for r, x in pairs:
         d = max(abs(r["x"] - x["x"]), abs(r["y"] - x["y"]), abs(r["w"] - x["w"]), abs(r["h"] - x["h"]))
         ls = lin(d, 4, 24); lay.append(ls)
-        cb, ca = main_colour(board_img, r), main_colour(app_img, x)
+        cb, ca = main_colour(board_img, r), main_colour(app_img, {**x, "y": x.get("_y", x["y"])})
         de = 100 * float(np.linalg.norm(oklab(cb) - oklab(ca))) if cb is not None and ca is not None else 99
         if r["name"] in PICTURES:
             de = 0.0
@@ -212,6 +297,17 @@ def run(themes, out: Path, boards=None):
                 cv2.imwrite(str(out / board / theme / f"app-{idx}.png"), aimg)
                 res = compare(bimg, regs, aimg, aregs)
                 rows.append({"board": board, "frame": idx, "page": page, "os": f["os"], "theme": theme, **res})
+    if not boards or "PanelModern" in boards:
+        for theme in themes:
+            bf = dump(ROOT / "design/mockups/PanelModern.dc.html", theme, out / "PanelModern" / theme, "edge-panel")
+            for idx, (state, *_r) in PANEL.items():
+                f = bf[idx]
+                bimg = cv2.imread(str(out / "PanelModern" / theme / f"frame-{idx}.png"))
+                aimg, aregs = panel_frame(qa, theme, idx, out / "PanelModern" / theme)
+                cv2.imwrite(str(out / "PanelModern" / theme / f"app-{idx}.png"), aimg)
+                res = compare(bimg, [dict(r) for r in f["regions"]], aimg, aregs)
+                rows.append({"board": "PanelModern", "frame": idx, "page": f"Edge panel: {state}", "os": "both",
+                             "theme": theme, **res})
     (out / "scores.json").write_text(json.dumps(rows, indent=1))
     return rows
 

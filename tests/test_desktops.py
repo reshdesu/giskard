@@ -35,14 +35,14 @@ def ready(on):
     return {"on": on, "ready": on, "reason": None if on else "off"}
 
 
-def make(tmp_path, opener=FakeDesktop):
+def make(tmp_path, opener=FakeDesktop, single=False):
     made = []
 
     def op(label, size):
         d = opener(label, size)
         made.append(d)
         return d
-    ds = Desktops(op, config=tmp_path / "desktops.json", avail=ready)
+    ds = Desktops(op, config=tmp_path / "desktops.json", avail=ready, single=single)
     return ds, made
 
 

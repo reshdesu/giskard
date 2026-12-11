@@ -116,3 +116,7 @@ Short log of decisions and why. Newest last. Details live in [SPEC.md](SPEC.md).
 | 2026-12-10 | Rich-text bold replaced by real labels in status lines | Qt rich text can't set the variable font's weight, so "Running" drew regular; labels get the 600 weight |
 | 2026-12-10 | Windows private desktops: Windows Sandbox, one at a time, spike first (person picked on the card) | Sandbox runs a single instance (Microsoft FAQ); Home has none; prove a hidden Sandbox can be driven before building |
 | 2026-12-11 | Windows private desktop keeps its Sandbox window open, minimized in the taskbar | Spike: capture and input stop once the window closes; minimized keeps working (person picked on the card) |
+| 2026-12-11 | Windows Desktops board approved; built as one Sandbox minimized, Start again from step N after its window is closed | Person approved the board; spike showed capture and input need the window open | Fidelity 97-100 on its three states |
+| 2026-12-11 | Stop everything stays on one row beside its keys in the window sidebar (narrower keycaps, words never shrink) | Person: two rows "looks worse", wants it like the panel, just not clipped | |
+| 2026-12-11 | Fidelity scorer built (tools/fidelity/score.py): structure 40 / layout 35 / style 25 per frame and theme, lowest frame counts, CI gate 90 | Person never saw scores; rule: every UI report includes them | Labels follow the boards' line-height 1.45 and +0.01em tracking so text wraps the same |
+

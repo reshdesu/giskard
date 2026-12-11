@@ -62,6 +62,7 @@ I_TEXTFIND = _ico('<path d="M3 4V3h7v1M6.5 3v8"/><circle cx="11" cy="11" r="2.2"
 I_LOOSE = _ico('<path d="M2.5 8h11"/><circle cx="6" cy="8" r="1.8" fill="currentColor"/><path d="M2.5 12h11"/>'
                '<circle cx="10" cy="12" r="1.8" fill="currentColor"/><path d="M2.5 4h11"/><circle cx="8" cy="4" r="1.8" fill="currentColor"/>', 14)
 I_SKIP = _ico('<path d="M3 8h7"/><path d="m8 5 3 3-3 3"/><path d="M13 3.5v9"/>', 14)
+I_INFO = _ico('<circle cx="8" cy="8" r="6"/><path d="M8 7.2v3.6"/><path d="M8 5.1v.1"/>', 14)
 I_WARN = _ico('<path d="M8 2.2 14.2 13H1.8z"/><path d="M8 6.5v3"/><path d="M8 11.2v.1"/>', 14)
 
 
@@ -76,9 +77,16 @@ WORD = {"starting": "Running", "running": "Running", "paused": "Paused", "done":
 OWL_KEY = {"starting": "running", "running": "running", "paused": "paused", "done": "done", "error": "error"}
 
 
+# Windows extended scan codes -> evdev (take over a Windows Sandbox desktop)
+WIN_EXTENDED = {0x1C: 28, 0x1D: 97, 0x38: 100, 0x47: 102, 0x48: 103, 0x49: 104, 0x4B: 105, 0x4D: 106, 0x4F: 107,
+                0x50: 108, 0x51: 109, 0x52: 110, 0x53: 111, 0x5B: 125, 0x5C: 126, 0x5D: 127}
+
+
 def tile_text(d: dict) -> tuple[str, str]:
     """(word, detail) under a tile, as the board writes them."""
     st = d["state"]
+    if st == "starting" and d.get("sandbox"):
+        return "Starting", "Windows Sandbox, about 50 s"
     if st == "error":
         return WORD[st], (f"{d['label']} didn't start" if d.get("failed_start") else d.get("error") or "")
     if st == "done":
@@ -94,10 +102,12 @@ def tile_text(d: dict) -> tuple[str, str]:
 
 def summary_parts(ds: list[dict]) -> list[tuple[str, str]]:
     """The page's summary line: (owl key, words), e.g. ("running", "3 running")."""
-    n = {"running": 0, "paused": 0, "error": 0, "done": 0}
+    n = {"running": 0, "paused": 0, "error": 0, "done": 0, "starting": 0}
     for d in ds:
-        n[OWL_KEY[d["state"]]] += 1
+        n["starting" if d["state"] == "starting" and d.get("sandbox") else OWL_KEY[d["state"]]] += 1
     out = []
+    if n["starting"]:
+        out.append(("running", f"{n['starting']} starting"))
     for key, words in (("running", "running"), ("error", "needs a look")):
         if n[key]:
             out.append((key, f"{n[key]} {words}"))
@@ -265,6 +275,9 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
     #install-command {{ background:{c['surface_2']}; border-radius:6px; }}
     #_see {{ border:none; background:transparent; padding:0; color:{c['warning_text']}; font-size:12px; font-weight:600; }}
     #failure-banner {{ background:{c['warning_soft']}; border-radius:10px; }}
+    #sandbox-note {{ background:{c['info_soft']}; border-radius:8px; }}
+    QFrame#desktop-error {{ background:{c['warning_soft']}; border-radius:10px; }}
+    QPushButton[kind="primary"]:disabled {{ background:{c['surface_2']}; color:{c['text_disabled']}; }}
     #script-row {{ border-radius:8px; background:transparent; }}
     #script-row[sel="true"] {{ background:{c['surface_2']}; }}
     #step-row[failed="true"] {{ background:{c['warning_soft']}; border-radius:8px; }}
@@ -450,6 +463,11 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             if sys.platform.startswith("linux"):
                 n = e.nativeScanCode()
                 return n - 8 if n > 8 else 0          # XKB keycode -> evdev
+            if sys.platform == "win32":                 # PC set-1 scan code = evdev code; bit 8 = extended key
+                n = e.nativeScanCode()
+                if n & 0x100:
+                    return WIN_EXTENDED.get(n & 0xFF, 0)
+                return n if 0 < n <= 88 else 0
             return 0
 
         def leaveEvent(self, _):
@@ -507,7 +525,7 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
                     self.btns.addWidget(b)
             word, detail = tile_text(d)
             col = {"running": c["success_text"], "error": c["warning_text"]}.get(okey, c["text"])
-            self.sub.set(word, col, detail, d["state"] == "error" and not d.get("failed_start"))
+            self.sub.set(word, col, detail, d["state"] == "error" and not d.get("failed_start") and not d.get("window_closed"))
             self.screen.pct = (d["step"] / d["steps"]) if d["steps"] else 0
             if d["state"] == "done":
                 self.screen.pct = 1.0
@@ -563,13 +581,35 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             nb = button("New desktop", I_PLUS, "primary", "new-desktop")
             nb.clicked.connect(window.new_dialog)
             head.addWidget(nb)
+            self.new_b = nb
             v.addLayout(head)
+            # Windows: one Sandbox at a time, its window stays minimized (DesktopsWindows board)
+            self.note = QFrame(); self.note.setObjectName("sandbox-note")
+            nl = QHBoxLayout(self.note); nl.setContentsMargins(14, 10, 14, 10); nl.setSpacing(10)
+            nl.addWidget(icon_label(I_INFO, c["info"], 14), 0, Qt.AlignTop)
+            self.note_t = label("", "font-size:13px"); self.note_t.setWordWrap(True); self.note_t.setTextFormat(Qt.RichText)
+            nl.addWidget(self.note_t, 1)
+            self.closed = QFrame(); self.closed.setObjectName("desktop-error")
+            cl = QVBoxLayout(self.closed); cl.setContentsMargins(16, 16, 16, 16); cl.setSpacing(10)
+            self.closed_t = label("", "font-size:15px;font-weight:600"); self.closed_t.setWordWrap(True); cl.addWidget(self.closed_t)
+            self.closed_s = label("", f"font-size:13px;color:{c['text_2']}"); self.closed_s.setWordWrap(True); cl.addWidget(self.closed_s)
+            cb = QHBoxLayout(); cb.setSpacing(8)
+            self.again_b = button("", I_PLAY, "primary", "run-again"); self.again_b.clicked.connect(lambda: window.start_again(self.closed_id))
+            self.close_b = button("", I_CLOSE, "plain"); self.close_b.clicked.connect(lambda: window.close_desktop(self.closed_id))
+            cb.addWidget(self.again_b); cb.addWidget(self.close_b); cb.addStretch(1); cl.addLayout(cb)
+            self.closed_id = None
+            for w_ in (self.note, self.closed):
+                wrap = QHBoxLayout(); wrap.setContentsMargins(32, 0, 32, 0); wrap.addWidget(w_); v.addLayout(wrap)
+                w_.hide()
             self.grid_w = QWidget(); self.grid_w.setObjectName("desktop-grid")
             self.grid_w.setAccessibleName("Private desktops")
             self.grid = QGridLayout(self.grid_w); self.grid.setContentsMargins(32, 0, 32, 0)   # the board's grid spans the page
             self.grid.setHorizontalSpacing(24); self.grid.setVerticalSpacing(24)
             for i in range(3):
                 self.grid.setColumnStretch(i, 1)
+                ghost = QWidget(); ghost.setObjectName("_col"); ghost.setFixedHeight(0)   # equal columns, even with one tile
+                ghost.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
+                self.grid.addWidget(ghost, 0, i, Qt.AlignTop)       # shares row 0 with the tiles: no extra gap
             scroll = QScrollArea(); scroll.setWidgetResizable(True); scroll.setFrameShape(QFrame.NoFrame)
             scroll.setStyleSheet("background:transparent"); scroll.setObjectName("_scroll")
             holder = QWidget(); hv = QVBoxLayout(holder); hv.setContentsMargins(0, 0, 0, 0)
@@ -582,7 +622,29 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             self._sum = None
 
         def update_info(self, st: dict):
-            ds = st["desktops"]
+            single = bool(st.get("one_at_a_time"))
+            ds = [{**d, "sandbox": single} for d in st["desktops"]]
+            shut = next((d for d in ds if d.get("window_closed") and d["state"] == "error"), None)
+            self.new_b.setEnabled(not (single and ds))
+            self.note.setVisible(single and bool(ds) and shut is None)
+            if single and ds:
+                lab = ds[0]["label"]
+                self.note_t.setText(
+                    "Windows runs one Sandbox at a time. A <b>Windows Sandbox</b> window opens in your taskbar, minimized: "
+                    "leave it open while the script runs." if ds[0]["state"] == "starting" else
+                    f"One Sandbox at a time: close {lab} to start another. Its <b>Windows Sandbox</b> window stays "
+                    "minimized in your taskbar; closing it stops the desktop.")
+            self.closed.setVisible(shut is not None)
+            if shut is not None:
+                n, lab = max(shut["step"], 1), shut["label"]
+                self.closed_id = shut["id"]
+                self.closed_t.setText(f"{lab} stopped at step {n}: its Windows Sandbox window was closed")
+                ran = ("Nothing ran yet" if n == 1 else "Step 1 ran" if n == 2 else "Steps 1 and 2 ran" if n == 3
+                       else f"Steps 1 to {n - 1} ran")
+                self.closed_s.setText("giskard can only see and type in a Sandbox while its window is open. Minimized is "
+                                      f"fine. {ran}; your own screen wasn’t touched.")
+                self.again_b.setText(f"  Start again from step {n}")
+                self.close_b.setText(f"  Close {lab}")
             parts = summary_parts(ds)
             if parts != self._sum:
                 self._sum = parts
@@ -808,10 +870,11 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             v.addWidget(label("New desktop", "font-size:16px;font-weight:600"))
             f1 = QVBoxLayout(); f1.setSpacing(6); f1.addWidget(label("Script", "font-size:13px;font-weight:600"))
             self.script = QComboBox(); self.script.setObjectName("_script"); f1.addWidget(self.script); v.addLayout(f1)
-            f2 = QVBoxLayout(); f2.setSpacing(6); f2.addWidget(label("Screen size", "font-size:13px;font-weight:600"))
+            self.size_box = QWidget(); f2 = QVBoxLayout(self.size_box); f2.setContentsMargins(0, 0, 0, 0); f2.setSpacing(6)
+            f2.addWidget(label("Screen size", "font-size:13px;font-weight:600"))
             self.size = QComboBox(); self.size.setObjectName("_size"); f2.addWidget(self.size)
             f2.addWidget(label("The size the script was recorded at.", f"font-size:12px;color:{c['text_2']}"))
-            v.addLayout(f2)
+            v.addWidget(self.size_box)
             for cb in (self.script, self.size):          # the select's own list (the board's <select>)
                 cb.view().window().setObjectName("_select-list")
             self.cost = label("", f"font-size:12px;color:{c['text_2']}"); self.cost.setWordWrap(True); v.addWidget(self.cost)
@@ -828,8 +891,14 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             self.size.clear()
             for w, h in st.get("sizes", [[1920, 1080]]):
                 self.size.addItem(f"{w} × {h}", (w, h))
-            self.cost.setText(f"Uses about {st.get('each_mb', 265)} MB while open. The desktop stays after the script "
-                              "ends, so you can see how it went.")
+            self.size_box.setVisible(bool(st.get("sizes", [[1920, 1080]])))     # Windows: the Sandbox's window size
+            if st.get("one_at_a_time"):
+                self.cost.setText(f"A Windows Sandbox: {memory_words(st.get('each_mb', 2150))} and about "
+                                  f"{st.get('start_s', 50)} s to start. Its window waits minimized in your taskbar; leave it "
+                                  "open. The desktop stays after the script ends, so you can see how it went.")
+            else:
+                self.cost.setText(f"Uses about {st.get('each_mb', 265)} MB while open. The desktop stays after the script "
+                                  "ends, so you can see how it went.")
             self.adjustSize()
             p = self.parentWidget()
             self.move((p.width() - self.width()) // 2, (p.height() - self.height()) // 2)
@@ -1065,7 +1134,7 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
 
         def start_new(self, path: str, size):
             try:
-                d = call("desktop_new", script=path, size=list(size))
+                d = call("desktop_new", script=path, **({"size": list(size)} if size else {}))
             except Exception:  # noqa: BLE001
                 d = None
             self.refresh()
@@ -1076,6 +1145,12 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
 
         def resume(self, id_):
             self._do("desktop_resume", id=id_)
+
+        def start_again(self, id_):
+            """Windows: open the closed Sandbox window again and run from the step it stopped at."""
+            d = next((d for d in self.st.get("desktops", []) if d["id"] == id_), None)
+            if d is not None:
+                self._do("desktop_rerun", id=id_, start=max(d["step"], 1) - 1)
 
         def close_desktop(self, id_):
             if id_ == self.focused:
@@ -1247,7 +1322,7 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             """A new private desktop at the size the script was recorded at (if giskard offers it)."""
             size = (self.detail or {}).get("screen") if (self.detail or {}).get("path") == path else None
             sizes = [tuple(s) for s in self.st.get("sizes", [[1920, 1080]])]
-            self.start_new(path, tuple(size) if size and tuple(size) in sizes else sizes[0])
+            self.start_new(path, tuple(size) if size and tuple(size) in sizes else sizes[0] if sizes else None)
 
         def edit_script(self, path: str):
             from .panel import _open_path

@@ -312,6 +312,17 @@ DesktopFocus, DesktopsSetup). Opt-in (`~/.config/giskard/desktops.json`), off by
     disconnected: BitBlt and SendInput fail; `tscon` to console doesn't help (no console session).
   - The Sandbox screen is the size of its window (1008 x 599 by default) and didn't follow a resize.
   - Memory about 2.1 GB per Sandbox (Linux desktop ~0.5 GB). Notepad isn't in the image.
+- **Windows, built (2026-12-11, DesktopsWindows board approved):** `backends/sandbox.py`
+  `SandboxDesktop`: `wsb start` with the host Python, giskard and its site-packages mapped read-only
+  at the same paths plus a work folder (`C:\gk`); System-run firewall rule; `wsb connect` opens the
+  Sandbox window (its session) and giskard minimizes it right away without stealing focus; the helper
+  `giskard.sandbox_agent` starts hidden in that session and serves PNG frames and input over TCP
+  (preview polled at 4 fps; `grab()` always fresh). A helper error on capture or input means the window
+  was closed: `SandboxClosed`, the desktop shows "Its Windows Sandbox window was closed" with **Start
+  again from step N** (`reconnect()` runs `wsb connect` again, restarts the helper if needed) and
+  **Close**. `Desktops` on Windows: one at a time (New desktop off, info note), no screen size in the
+  dialog, cost "about 2.1 GB and about 50 s". Take over maps Windows scan codes to the same key codes.
+  Tests: `tests/test_sandbox.py` (stand-in `wsb`, real helper over localhost, any OS).
 
 ## Scripts and Failure pages (built 2026-12-10)
 

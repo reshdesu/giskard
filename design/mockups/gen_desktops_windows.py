@@ -66,7 +66,7 @@ def body_closed():
             f'<span style="color:$text2">giskard can only see and type in a Sandbox while its window is open. Minimized is fine. '
             f'Steps 1 and 2 ran; your own screen wasn’t touched.</span>'
             f'<div style="display:flex;gap:8px">{btn("Start again from step 3", GD.I_PLAY, "primary", ui="run-again")}{btn("Close Desktop 1", GD.I_CLOSE, "plain")}</div></div>'
-            + one_tile(t))
+            + one_tile(t).replace(' · <a href="Failure.dc.html" style="color:$warningText;font-weight:600;text-decoration:none">See why ›</a>', ''))   # the banner says why
 
 
 def taskbar(sandbox=True, label=""):

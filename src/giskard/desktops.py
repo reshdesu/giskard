@@ -24,6 +24,8 @@ from typing import Callable
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "giskard" / "desktops.json"
 STATE_DIR = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / "giskard" / "desktops"
+SANDBOX_MB = 2150      # one Windows Sandbox, measured in the spike (2026-12-10)
+SANDBOX_START_S = 50   # start + session after wsb connect, measured
 EST_MB = 265          # bare headless mutter, measured (review doc 2026-12-09); real use is shown once open
 SIZES = [(1920, 1080), (1280, 720), (2560, 1440)]
 
@@ -68,6 +70,7 @@ class Desktop:
     started: float = field(default_factory=time.time)
     finished: float | None = None
     taken: bool = False               # the person took over its mouse and keys
+    window_closed: bool = False       # Windows: its Sandbox window was closed (Start again from step N)
     backend: object = None
     thread: threading.Thread | None = None
     stop: threading.Event = field(default_factory=threading.Event)
@@ -87,6 +90,7 @@ class Desktop:
                 "size": list(self.size), "state": self.state, "step": self.step, "steps": self.steps,
                 "doing": self.doing, "error": self.error, "failed_start": self.failed_start,
                 "started": self.started, "finished": self.finished, "taken": self.taken,
+                "window_closed": self.window_closed,
                 "memory_mb": round(b.memory_mb()) if b is not None and hasattr(b, "memory_mb") else 0}
 
 
@@ -124,7 +128,15 @@ def default_opener(label: str, size: tuple[int, int]):
     if sys.platform.startswith("linux"):
         from .backends.mutter import MutterDesktop
         return MutterDesktop(label.replace(" ", "-").lower(), size, log_dir=STATE_DIR)
+    if sys.platform == "win32":
+        from .backends.sandbox import SandboxDesktop
+        return SandboxDesktop(label)                  # its screen is its window's size: no size to pick
     raise RuntimeError("private desktops on this system aren't built yet")
+
+
+def one_at_a_time() -> bool:
+    """Windows runs a single Windows Sandbox (Microsoft's FAQ; DesktopsWindows board)."""
+    return sys.platform == "win32"
 
 
 class Desktops:
@@ -132,13 +144,14 @@ class Desktops:
 
     def __init__(self, opener: Callable = default_opener, *, config: Path = CONFIG,
                  bot_factory: Callable | None = None, avail: Callable[[bool], dict] = availability,
-                 debug_dir: str | None = None, runs=None):
+                 debug_dir: str | None = None, runs=None, single: bool | None = None):
         self.opener = opener
         self.runs = runs                  # giskard.runs.Runs: last run per script (Failure page)
         self.config = config
         self.avail = avail
         self.debug_dir = debug_dir
         self.bot_factory = bot_factory
+        self.single = (one_at_a_time() and opener is default_opener) if single is None else single   # one Sandbox
         self._lock = threading.Lock()
         self._next = 1
         self.items: dict[int, Desktop] = {}
@@ -162,6 +175,9 @@ class Desktops:
             items = [d.info() for d in sorted(self.items.values(), key=lambda d: d.id)]
         a = self.avail(self.is_on())
         measured = [i["memory_mb"] for i in items if i["memory_mb"]]
+        if self.single:                   # Windows Sandbox (spike: ~2.1 GB, ~50 s, screen = its window)
+            return {**a, "desktops": items, "memory_mb": sum(measured), "each_mb": SANDBOX_MB,
+                    "sizes": [], "one_at_a_time": True, "start_s": SANDBOX_START_S}
         return {**a, "desktops": items, "memory_mb": sum(measured),
                 "each_mb": round(sum(measured) / len(measured)) if measured else EST_MB,
                 "sizes": [list(s) for s in SIZES]}
@@ -177,6 +193,9 @@ class Desktops:
         from .script import Script
         s = Script.load(script)
         with self._lock:
+            if self.single and self.items:
+                first = min(self.items)
+                raise RuntimeError(f"Windows runs one Sandbox at a time: close Desktop {first} first")
             d = Desktop(self._next, str(Path(script)), (int(size[0]), int(size[1])), steps=len(s.steps))
             self._next += 1
             self.items[d.id] = d
@@ -222,6 +241,12 @@ class Desktops:
             if rec is not None:
                 self.runs.end(rec, "idle")
         except Exception as e:  # noqa: BLE001
+            if _window_closed(e) and not d.stop.is_set():
+                if rec is not None:
+                    self.runs.end(rec, "idle")       # not the script's fault: no Failure page
+                d.window_closed = True
+                d.state, d.finished, d.error = "error", time.time(), "Its Windows Sandbox window was closed"
+                return
             if not d.stop.is_set():
                 if rec is not None:
                     self.runs.fail(rec, e, script)       # before the state: the page reads it on "error"
@@ -234,9 +259,22 @@ class Desktops:
             raise RuntimeError(f"{d.label} can't run again now")
         from .script import Script
         s = Script.load(d.script)
+        reopen = d.window_closed
         d.steps, d.step, d.error, d.finished, d.started = len(s.steps), start, "", None, time.time()
         d.go.set()
-        d.thread = threading.Thread(target=self._play, args=(d, s, start), name=f"desktop-{d.id}", daemon=True)
+        if reopen:
+            d.state, d.doing = "starting", ""
+
+        def go():
+            if reopen:
+                try:
+                    d.backend.reconnect()          # opens the Sandbox's window again, minimized
+                except Exception as e:  # noqa: BLE001
+                    d.state, d.finished, d.error = "error", time.time(), str(e) or type(e).__name__
+                    return
+                d.window_closed = False
+            self._play(d, s, start)
+        d.thread = threading.Thread(target=go, name=f"desktop-{d.id}", daemon=True)
         d.thread.start()
         return d.info()
 
@@ -370,6 +408,11 @@ class Desktops:
             elif kind == "key":
                 b.keycode(int(ev[1]), bool(ev[2]))
         return len(events)
+
+
+def _window_closed(e: Exception) -> bool:
+    from .backends.sandbox import SandboxClosed
+    return isinstance(e, SandboxClosed) or isinstance(getattr(e, "__cause__", None), SandboxClosed)
 
 
 def _why(e: Exception) -> str:

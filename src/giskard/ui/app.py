@@ -101,6 +101,7 @@ def build(theme: str = "dark", edge: str | None = None, poll: bool = True):
         QFontDatabase.addApplicationFont(str(f))
     font = QFont("Inter Variable")
     font.setPixelSize(14)
+    font.setLetterSpacing(QFont.AbsoluteSpacing, 0.13)      # Inter at +0.01em, as the boards (type decision)
     app.setFont(font)
     from .weights import install as real_weights
     real_weights(app)
