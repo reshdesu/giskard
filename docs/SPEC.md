@@ -300,8 +300,18 @@ DesktopFocus, DesktopsSetup). Opt-in (`~/.config/giskard/desktops.json`), off by
 - **Measured (headless container, software rendering):** 0.42 s from start to first frame, 52 fps
   while the pointer moves, 50 fps in the focus view through the service, 1.9 ms per tile frame,
   about 500 MB per desktop with gnome-calculator open (mutter alone ~265 MB on odin).
-- **Windows:** Windows Sandbox runs only one instance at a time (Microsoft FAQ), and Home has no
-  Sandbox; design question open with the person (2026-12-10).
+- **Windows:** Windows Sandbox, one at a time (person, 2026-12-10). Spike `spikes/windows-sandbox`,
+  five runs in the Win 11 VM (2026-12-10):
+  - Start 10.5 to 15 s, stop 1.3 s. A user session exists only after `wsb connect` (+21 to 30 s);
+    before that `exec -r ExistingLogin` fails with 0x80070520.
+  - giskard's helper runs inside from mapped folders (host Python at the same path + PYTHONPATH,
+    read-only; the venv launcher doesn't work there), started with PowerShell Start-Process; up in 15 s.
+    The host reaches it over TCP after a System-run firewall rule for its port.
+  - Frames 50 to 95 ms round trip at 960 x 540 (grab inside 30 to 60 ms); typing lands. Both keep
+    working with the Sandbox window **minimized**. With the window **closed** the session is
+    disconnected: BitBlt and SendInput fail; `tscon` to console doesn't help (no console session).
+  - The Sandbox screen is the size of its window (1008 x 599 by default) and didn't follow a resize.
+  - Memory about 2.1 GB per Sandbox (Linux desktop ~0.5 GB). Notepad isn't in the image.
 
 ## Scripts and Failure pages (built 2026-12-10)
 
