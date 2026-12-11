@@ -208,3 +208,22 @@ def test_close_button_closes_the_window(qapp):
     qapp.processEvents()
     assert not w.isVisible()
     w.deleteLater()
+
+
+def test_stop_footer_fits_on_one_row(qapp):
+    """Stop everything and its keys on one row in the 220 px sidebar: nothing clipped or overlapping (2026-12-11)."""
+    from PySide6.QtWidgets import QFrame, QLabel
+    from giskard.ui.window import build_window
+    w = build_window("dark", "Ctrl+Alt+End", FakeService(), lambda: [])
+    w.show(); qapp.processEvents()
+    f = w.findChild(QFrame, "window-stop-key")
+    labs = sorted(f.findChildren(QLabel), key=lambda l: l.x())
+    assert [l.text() for l in labs] == ["Stop everything", "Ctrl", "Alt", "End"]
+    assert len({l.y() + l.height() // 2 for l in labs}) <= 2            # one row
+    assert labs[0].width() >= labs[0].fontMetrics().horizontalAdvance("Stop everything")
+    for a, b in zip(labs, labs[1:]):
+        assert a.x() + a.width() <= b.x()
+    for k in labs[1:]:
+        assert k.width() >= k.fontMetrics().horizontalAdvance(k.text()) + 10
+    assert labs[-1].x() + labs[-1].width() <= f.width()
+    w.deleteLater()

@@ -196,7 +196,7 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
                        f"background:{c['surface_2']};border:1px solid {c['border']};"
                        f"border-radius:4px;padding:0 4px")
         k.ensurePolished()
-        k.setFixedSize(k.fontMetrics().horizontalAdvance(key) + 10, 20)
+        k.setFixedSize(k.fontMetrics().horizontalAdvance(key) + 12, 20)   # 4 px padding, 1 px border, 1 px spare
         k.setAlignment(Qt.AlignCenter)
         return k
 
