@@ -208,6 +208,7 @@ def main():
             user32.PostMessageW(h, 0x0010, 0, 0)         # WM_CLOSE
         time.sleep(3)
         try:
+            agent.s.close()
             agent = Agent(ip)
             probe(agent, "6-closed-after-tscon")
             step("6 agent session after close", agent(op="session"))

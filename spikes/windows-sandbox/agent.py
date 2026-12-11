@@ -84,8 +84,9 @@ def main() -> None:
     srv = socket.socket(); srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     srv.bind(("0.0.0.0", PORT)); srv.listen(1)
     print(f"agent listening on {PORT} {session()}", flush=True)
-    while True:
-        conn, _ = srv.accept()
+    import threading
+
+    def serve(conn):                      # one thread per connection: a stale client can't block a new one
         f = conn.makefile("rwb")
         for line in f:
             try:
@@ -94,6 +95,9 @@ def main() -> None:
                 out = {"ok": False, "error": f"{type(e).__name__}: {e}"}
             f.write(json.dumps(out).encode() + b"\n"); f.flush()
         conn.close()
+    while True:
+        conn, _ = srv.accept()
+        threading.Thread(target=serve, args=(conn,), daemon=True).start()
 
 
 if __name__ == "__main__":
