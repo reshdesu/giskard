@@ -192,8 +192,15 @@ def nav(sel="desktops", count="6"):
             + item(I_SCRIPTS, "Scripts", "scripts", "") + item(I_DESKTOPS, "Desktops", "desktops", count) + '</nav>')
 
 def stop_footer():
-    return (f'<div data-ui="window-stop-key" style="display:flex;align-items:center;gap:6px;padding:10px 6px 0;border-top:1px solid $border;'
-            f'font-size:12px;color:$text2"><span style="flex:1;white-space:nowrap">Stop everything</span>{kbd(["Ctrl", "Alt", "End"])}</div>')
+    """Stop everything: stop icon + words on one line, the keys under them joined by "+" (fixed 2026-12-11:
+    one cramped row in a 220 px sidebar looked jank)."""
+    keys = '<span style="color:$textDisabled;font-size:11px">+</span>'.join(
+        f'<kbd style="font:500 11px/1 \'JetBrains Mono\',monospace;height:20px;box-sizing:border-box;padding:0 6px;display:inline-flex;align-items:center;'
+        f'border-radius:4px;background:$surface2;border:1px solid $border;color:$text2">{k}</kbd>' for k in ["Ctrl", "Alt", "End"])
+    return (f'<div data-ui="window-stop-key" style="display:flex;flex-direction:column;gap:8px;padding:12px 6px 2px;border-top:1px solid $border;'
+            f'font-size:12px;color:$text2"><span style="display:flex;align-items:center;gap:8px;white-space:nowrap">'
+            f'<span style="color:$text2;display:flex;width:16px;justify-content:center">{I_STOP}</span>Stop everything</span>'
+            f'<span style="display:flex;align-items:center;gap:4px;padding-left:24px">{keys}</span></div>')
 
 def window(os_, title, body, sel="desktops", count="6", h=800):
     """Main giskard window, 1280 x h, real size. os_ = gnome | windows."""

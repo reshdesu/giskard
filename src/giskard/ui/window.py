@@ -193,10 +193,10 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
 
     def kbd(key: str) -> QLabel:
         k = label(key, f"font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;color:{c['text_2']};"
-                       f"background:{c['surface_2']};border:1px solid {c['border']};border-bottom-width:2px;"
-                       f"border-radius:4px;padding:2px 5px")
+                       f"background:{c['surface_2']};border:1px solid {c['border']};"
+                       f"border-radius:4px;padding:0 6px")
         k.ensurePolished()
-        k.setFixedWidth(k.fontMetrics().horizontalAdvance(key) + 12)
+        k.setFixedSize(k.fontMetrics().horizontalAdvance(key) + 14, 20)
         k.setAlignment(Qt.AlignCenter)
         return k
 
@@ -895,10 +895,18 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             nv.addWidget(self.nav_scripts); nv.addWidget(self.nav_desktops)
             sv.addWidget(navw); sv.addStretch(1)
             foot = QFrame(); foot.setObjectName("window-stop-key")
-            fl = QHBoxLayout(foot); fl.setContentsMargins(6, 10, 6, 0); fl.setSpacing(6)
-            fl.addWidget(label("Stop everything", f"font-size:12px;color:{c['text_2']}"), 1)
-            for k in stop_key.split("+"):
-                fl.addWidget(kbd(k))
+            # stop icon + words, the keys under them joined by "+" (one row in 220 px was cramped)
+            fl = QVBoxLayout(foot); fl.setContentsMargins(6, 12, 6, 2); fl.setSpacing(8)
+            r1 = QHBoxLayout(); r1.setSpacing(8)
+            r1.addWidget(icon_label(I_STOP, c["text_2"], 16))
+            r1.addWidget(label("Stop everything", f"font-size:12px;color:{c['text_2']}"), 1)
+            r2 = QHBoxLayout(); r2.setSpacing(4); r2.setContentsMargins(24, 0, 0, 0)
+            for i, k in enumerate(stop_key.split("+")):
+                if i:
+                    r2.addWidget(label("+", f"font-size:11px;color:{c['text_disabled']}"))
+                r2.addWidget(kbd(k))
+            r2.addStretch(1)
+            fl.addLayout(r1); fl.addLayout(r2)
             sv.addWidget(foot)
             root.addWidget(side)
             # main
