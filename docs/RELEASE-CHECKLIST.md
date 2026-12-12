@@ -15,17 +15,12 @@ Status as of 2026-12-12, 03:30 local time. ✅ means done; ⏳ means it waits fo
 - ⚠️ Pixel score: the drag hint (77) and four private-desktop setup cards (70–88) are below 90,
   as they are on main. The boards render text about 4% wider than the app; the cause isn't found yet.
 
-## Needs the person's yes, in this order
-1. ⏳ Merge #11 (rename) into main, then retarget #12 to main and merge it, then retarget #13 and merge it.
-2. ⏳ Tag and push: `git tag v0.1.0b2 && git push origin v0.1.0b2`. This runs `release.yml`: build,
-   tests, ClamAV and Windows scans, SBOM, checksums, provenance, then a **draft** GitHub release.
-3. ⏳ Read the draft release, then press Publish.
-4. ⏳ PyPI: `release.yml` has no PyPI upload step. Pick one:
-   - trusted publishing: add publisher `reshdesu/jander`, workflow `release.yml`, on pypi.org, then add
-     a `pypa/gh-action-pypi-publish` step (`id-token: write` is already granted); or
-   - a one-off upload by hand: `twine upload dist/jander-0.1.0b2*` from the release assets.
-5. Optional: delete the old giskard-named v0.1.0b1 draft release and tag. This can't be undone.
-
-## Also waiting on the person
-- The "Follow the system theme" board (Needs your review). Not built.
-- Whether high-contrast themes get a stronger outline on the joined button groups.
+## Steps
+1. ✅ PRs #11 to #16 merged (2026-12-12, approved by the person).
+2. ✅ `.github/workflows/pypi.yml`: when the draft release is published, uploads its own wheel and sdist
+   (checked against SHA256SUMS) to PyPI with trusted publishing. GitHub environment `pypi` created.
+3. ⏳ **The person, on pypi.org** (Account → Publishing → Add a pending publisher): project `jander`,
+   owner `reshdesu`, repository `jander`, workflow `pypi.yml`, environment `pypi`.
+4. ✅ Tag `v0.1.0b2` pushed; `release.yml` builds the draft release.
+5. ⏳ The person reads the draft and presses Publish. That runs `pypi.yml`. Do step 3 before this one.
+6. ✅ Old giskard-named v0.1.0b1 draft and tag deleted (approved by the person).

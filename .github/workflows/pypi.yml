@@ -1,0 +1,35 @@
+name: pypi
+
+# When the person presses Publish on a draft GitHub release, upload that release's own wheel and
+# sdist (the files the release job built, scanned and checksummed) to PyPI with trusted publishing.
+# No token is stored anywhere. Needs a trusted publisher on pypi.org: project jander, owner
+# reshdesu, repo jander, workflow pypi.yml, environment pypi.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/jander/
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: The release's own files, checked against its SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          mkdir dl && cd dl
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'jander-*.whl' --pattern 'jander-*.tar.gz' --pattern SHA256SUMS
+          grep -E ' jander-[^ ]+\.(whl|tar\.gz)$' SHA256SUMS | sha256sum -c -
+          mkdir ../dist && mv jander-*.whl jander-*.tar.gz ../dist/
+          ls -l ../dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
