@@ -7,10 +7,6 @@ job uses the tag's section as the release notes. Versions follow SemVer in PEP 4
 
 ## Unreleased
 
-- `jander doctor` names any screen left out of GNOME's share dialog (the service reports it as `missed_screens`).
-- Runs pause (and stop) inside long waits and recorded delays too, not only between steps; time paused doesn't use up a wait's timeout.
-- Typing: Windows line endings type one Enter, tab presses Tab on Windows, and emoji type correctly on Windows.
-
 ## 0.1.0b2 (2026-12-12)
 
 First beta under the jander name (0.1.0b1 was built as giskard and never published). Unsigned Python
@@ -47,6 +43,10 @@ New since the giskard build:
 - Tests no longer read your real protected-apps list, so a running game can't fail them.
 - The protected-apps window draws its own background in dark themes.
 - The fidelity score also counts design quality (cut-off text, off-centre icons, button heights, contrast).
+- `jander doctor` names any screen left out of GNOME's share dialog (the service reports it as `missed_screens`).
+- Runs pause (and stop) inside long waits and recorded delays too, not only between steps; time paused doesn't use up a wait's timeout.
+- Typing: Windows line endings type one Enter, tab presses Tab on Windows, and emoji type correctly on Windows.
+- Published to PyPI when the GitHub release is published (trusted publishing, no stored token).
 
 ## 0.1.0b1 (2026-12-12, not published)
 

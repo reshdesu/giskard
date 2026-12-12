@@ -2,8 +2,8 @@ name: release
 
 # Push an annotated tag on main (v0.3.0 or v0.3.0b1) to make a DRAFT GitHub release.
 # Nothing is public until the person presses Publish on the draft.
-# Not yet here (docs/PLAN.md Phase 5): installers (MSIX, .deb, Flatpak), SignPath signing,
-# PyPI (the name "jander" is taken there).
+# Not yet here (docs/PLAN.md Phase 5): installers (MSIX, .deb, Flatpak), SignPath signing.
+# PyPI upload happens in pypi.yml when the draft is published.
 
 on:
   push:
