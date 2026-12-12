@@ -26,9 +26,7 @@ button{font:inherit;cursor:pointer}
 </sc-for>
 </div>
 <span data-text style="flex: 1; text-align: center; font-weight: 700; font-size: 15px">Edit target · step 2 of close-update-popups</span>
-<button type="button" style="height: 36px; padding: 0 14px; border-radius: 6px; border: none; background: {{t.chip}}; color: {{t.ink}}">New screenshot</button>
-<button type="button" data-ui="done" style="height: 36px; padding: 0 18px; border-radius: 6px; border: none; background: {{t.accent}}; color: {{t.onAccent}}; font-weight: 700">Done</button>
-</header>
+<span role="group" style="display:inline-flex;flex:none;align-items:stretch;box-shadow:inset 0 0 0 1px rgba(128,128,128,.38);border-radius:8px;overflow:hidden"><button type="button" style="border:0;border-radius:7px 0 0 7px;background:{{t.chip}};width:36px;padding:0;justify-content:center;height: 36px;     color: {{t.ink}}" aria-label="New screenshot" title="New screenshot"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5h2.5L6 4h4l1 1.5h2.5v7h-11z"/><circle cx="8" cy="9" r="2.2"/></svg></button><span aria-hidden="true" style="width:1px;align-self:stretch;background:rgba(128,128,128,.38)"></span><button type="button" data-ui="done" style="border:0;border-radius:0 7px 7px 0;background:{{t.accent}};width:36px;padding:0;justify-content:center;height: 36px;     color: {{t.onAccent}}; font-weight: 700" aria-label="Done" title="Done"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg></button></span></header>
 
 <div style="display: flex; flex-wrap: wrap; flex: 1">
 <main data-ui="canvas" style="flex: 999 1 560px; min-width: 0; padding: 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px">
@@ -54,7 +52,7 @@ button{font:inherit;cursor:pointer}
 <div data-ui="match-result" style="padding: 12px; border-radius: 10px; background: {{t.warnBg}}; display: flex; flex-direction: column; gap: 8px">
 <span style="font-weight: 700; color: {{t.warn}}">⚠ 3 matches on screen</span>
 <span style="font-size: 13px; color: {{t.ink}}">jander won't know which × to click. Limit the search to the update dialog.</span>
-<button type="button" data-ui="add-region" style="align-self: flex-start; height: 36px; padding: 0 14px; border-radius: 6px; border: none; background: {{t.accent}}; color: {{t.onAccent}}; font-weight: 700">Draw a region</button>
+<button type="button" data-ui="add-region" style="width:36px;padding:0;justify-content:center;align-self: flex-start; height: 36px;  border-radius: 6px; border: none; background: {{t.accent}}; color: {{t.onAccent}}; font-weight: 700" aria-label="Draw a region" title="Draw a region"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5V3h2M11 3h2v2M13 11v2h-2M5 13H3v-2"/><path d="M8 6v4M6 8h4"/></svg></button>
 </div>
 <div data-ui="match-after" style="padding: 12px; border-radius: 10px; background: {{t.okBg}}; display: flex; flex-direction: column; gap: 4px">
 <span style="font-weight: 700; color: {{t.ok}}">✓ With the region: 1 match, 97%</span>

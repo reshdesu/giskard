@@ -7,16 +7,44 @@ job uses the tag's section as the release notes. Versions follow SemVer in PEP 4
 
 ## Unreleased
 
-- `jander protected off | on | status`: people can turn off the protected-apps (game) check
-  themselves, after a caution about bans. On by default; `jander doctor` warns while it is off. `jander protected window` shows the
-  same switch on screen, with the caution, a confirm step and a warning while off.
-- Tests no longer read your real protected-apps list, so a running game can't fail them.
+## 0.1.0b2 (2026-12-12)
+
+First beta under the jander name (0.1.0b1 was built as giskard and never published). Unsigned Python
+package only (wheel and source); installers and signing come later.
+
+- Find things on screen by picture or text, then click, wait, type, drag and scroll. Scripts in
+  YAML or Python (`from jander import Bot`).
+- Record a flow from the edge panel and replay it as an editable script.
+- Linux (GNOME Wayland): screen and input only through the desktop's own share prompt
+  (xdg-desktop-portal), remembered after the first yes.
+- Windows: capture and input built in, tested on Windows 11 and in CI.
+- Background service with a job queue, schedules, custom hotkeys and one stop key
+  (Ctrl+Alt+End). Pauses when you come back to the keyboard.
+- Edge panel and tray owl showing what jander is doing, in light, dark and high contrast.
+- jander window: Scripts, Failure (see why a run stopped, fix it, run again from that step)
+  and Desktops.
+- Private desktops: scripts run on their own hidden desktop while you keep working (Linux:
+  headless mutter, opt-in; Windows: Windows Sandbox, one at a time).
+- MCP server so AI agents can drive jander, off by default, asks your consent per agent.
+- Works fully offline: no network, no telemetry.
+- The helper inside Windows Sandbox answers only the jander that started it (random token per
+  desktop). `SECURITY.md` says how to report a vulnerability privately.
+
+New since the giskard build:
 
 - Renamed from giskard to jander (the giskard name is taken on PyPI): package, `jander` command,
   `import jander`, app id `io.github.reshdesu.jander`, `JANDER_*` environment variables, MCP tools
   `jander_*` and settings in `~/.config/jander`.
+- Delete a script from the jander window (trash icon on the script, or the Delete key in the list). It asks first and moves the script and its pictures to the Trash.
+- Window toolbars use joined icon buttons with tooltips.
+- `jander protected off | on | status`: people can turn off the protected-apps (game) check
+  themselves, after a caution about bans. On by default; `jander doctor` warns while it is off. `jander protected window` shows the
+  same switch on screen, with the caution, a confirm step and a warning while off.
+- Tests no longer read your real protected-apps list, so a running game can't fail them.
+- The protected-apps window draws its own background in dark themes.
+- The fidelity score also counts design quality (cut-off text, off-centre icons, button heights, contrast).
 
-## 0.1.0b1 (2026-12-12)
+## 0.1.0b1 (2026-12-12, not published)
 
 First beta. Unsigned Python package only (wheel and source); installers and signing come later.
 

@@ -262,7 +262,7 @@ def test_windows_sandbox_states(qapp, theme):
     svc.st["desktops"][0].update(state="running")
     n = check("running")
     assert "close Desktop 1 to start another" in w.grid.note_t.text()
-    svc.st["desktops"][0].update(state="error", step=3, window_closed=True, error="Its Windows Sandbox window was closed")
+    svc.st["desktops"][0].update(state="error", step=3, window_closed=True, error="Sandbox window closed")
     n = check("closed")
     assert "desktop-error" in n and "run-again" in n and "sandbox-note" not in n
     assert w.grid.closed_t.text() == "Desktop 1 stopped at step 3: its Windows Sandbox window was closed"

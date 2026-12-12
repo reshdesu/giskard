@@ -6,6 +6,16 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
 ## Now
 
+- **Overnight 2026-12-12 (PR 13, on top of 12 and 11):** delete a script (trash icon + Delete key,
+  asks first, moves to the Trash with its crops); toolbars are joined icon groups with tooltips
+  (boards approved); play/hand icons optically centred; fidelity score now capped by design
+  quality (tools/fidelity/quality.py: clip, centring, heights, contrast; docs/FIDELITY.md), which
+  caught the protected window drawing no background in dark and a cut-off Windows tile line.
+  Release: 0.1.0b2 decided (keeps the giskard v0.1.0b1 draft), changelog folded, local build and
+  twine check pass; docs/RELEASE-CHECKLIST.md lists the steps that need the person's yes.
+  Waiting on the person: "Follow the system theme" board; stronger high-contrast group outline;
+  pixel score of drag hint and setup cards (board text renders ~4.5% wider than Qt, cause open).
+
 - **Protected apps switch (2026-12-12):** `jander protected off|on|status` with a caution, on by
   default, doctor warns while off. On-screen switch built to the approved board (`jander protected window`).
   Next: decide where the window opens from (tray menu or panel), which needs a mockup first.

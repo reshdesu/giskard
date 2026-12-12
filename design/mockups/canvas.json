@@ -4,264 +4,280 @@
   "boards": {
     "Cursor.dc.html": {
       "h": 2280,
+      "page": "approved",
       "title": "Pointer while jander drives: little owl foot (option A selected Dec 10)",
       "w": 1280,
       "x": 7004,
-      "y": 2200,
-      "page": "approved"
+      "y": 2200
+    },
+    "CursorOld.dc.html": {
+      "h": 2320,
+      "page": "rejected",
+      "title": "Rejected: first talon pointers (did not look like real owl talons)",
+      "w": 1280,
+      "x": 10880,
+      "y": 300
+    },
+    "CursorRound2.dc.html": {
+      "h": 2280,
+      "page": "rejected",
+      "title": "Rejected: owl foot traced from photos, round 2 (wanted cartoon and cute)",
+      "w": 1280,
+      "x": 12240,
+      "y": 300
+    },
+    "CursorRound3.dc.html": {
+      "h": 2280,
+      "page": "rejected",
+      "title": "Rejected: cartoon X foot, round 3 (four-toe anatomy can't look cute)",
+      "w": 1280,
+      "x": 13600,
+      "y": 300
+    },
+    "DesktopFocus.dc.html": {
+      "h": 2080,
+      "page": "approved",
+      "title": "Private desktops: one desktop open, take over",
+      "w": 1360,
+      "x": 1440,
+      "y": 8910
+    },
+    "Desktops.dc.html": {
+      "h": 2080,
+      "page": "approved",
+      "title": "Private desktops: dashboard",
+      "w": 1360,
+      "x": 0,
+      "y": 8910
+    },
+    "DesktopsSetup.dc.html": {
+      "h": 2900,
+      "page": "approved",
+      "title": "Private desktops: setup, missing mutter, Windows, empty, error",
+      "w": 1360,
+      "x": 2880,
+      "y": 8910
+    },
+    "DesktopsWindows.dc.html": {
+      "h": 2760,
+      "page": "approved",
+      "title": "Private desktops on Windows: one Sandbox, window minimized (approved Dec 11)",
+      "w": 1360,
+      "x": 4320,
+      "y": 8910
     },
     "EdgePanel.dc.html": {
       "h": 1080,
+      "page": "approved",
       "title": "Edge panel on a real 1920 x 1080 desktop: tab, open panel, drag to snap",
       "w": 1920,
       "x": 1360,
-      "y": 2200,
-      "page": "approved"
+      "y": 2200
     },
     "EdgePanelOld.dc.html": {
       "h": 800,
+      "page": "rejected",
       "title": "Rejected: first edge panel look (boxed, full height)",
       "w": 1280,
       "x": 6800,
-      "y": 300,
-      "page": "rejected"
+      "y": 300
     },
     "EdgeTab.dc.html": {
       "h": 6110,
+      "page": "approved",
       "title": "Edge tab (20 x 58, chosen Dec 9): every state up close",
       "w": 1280,
       "x": 0,
-      "y": 2200,
-      "page": "approved"
+      "y": 2200
+    },
+    "EdgeTabSmall.dc.html": {
+      "h": 1600,
+      "page": "rejected",
+      "title": "Rejected: 16 x 46 edge tab (chose 20 x 58)",
+      "w": 1280,
+      "x": 9520,
+      "y": 300
     },
     "EyeSize.dc.html": {
       "h": 880,
+      "page": "rejected",
       "title": "Rejected: bigger owl eyes (1.5x, 2x); kept the current size",
       "w": 1280,
       "x": 4080,
-      "y": 300,
-      "page": "rejected"
+      "y": 300
     },
     "Failure.dc.html": {
       "expand": "fill",
       "h": 800,
+      "page": "older",
       "title": "Failed step: what it expected, what it saw, fixes",
       "w": 1280,
       "x": 4080,
-      "y": 300,
-      "page": "older"
+      "y": 300
+    },
+    "FailurePage.dc.html": {
+      "h": 2100,
+      "page": "approved",
+      "title": "Failure page: what See why opens (approved Dec 10)",
+      "w": 1360,
+      "x": 1440,
+      "y": 12410
     },
     "FirstRun.dc.html": {
       "expand": "fill",
       "h": 800,
+      "page": "older",
       "title": "First run and permissions",
       "w": 1280,
       "x": 0,
-      "y": 300,
-      "page": "older"
+      "y": 300
     },
     "IconFinal.dc.html": {
       "h": 800,
+      "page": "rejected",
       "title": "Rejected: app icon, Perch and Horned face",
       "w": 1280,
       "x": 0,
-      "y": 300,
-      "page": "rejected"
+      "y": 300
     },
     "IconGlyph.dc.html": {
       "h": 800,
+      "page": "rejected",
       "title": "Rejected: app icon, chunky glyph style",
       "w": 1280,
       "x": 2720,
-      "y": 300,
-      "page": "rejected"
+      "y": 300
     },
     "IconUI.dc.html": {
       "h": 800,
+      "page": "rejected",
       "title": "Rejected: app icon, clean line style",
       "w": 1280,
       "x": 1360,
-      "y": 300,
-      "page": "rejected"
+      "y": 300
     },
     "Labeler.dc.html": {
       "expand": "fill",
       "h": 800,
+      "page": "approved",
       "title": "Target editor, opened from a step",
       "w": 1280,
-      "x": 5440,
-      "y": 300,
-      "page": "older"
+      "x": 10880,
+      "y": 300
     },
     "Main.dc.html": {
       "h": 800,
+      "page": "approved",
       "title": "Brand: owl logo, app icon, tray icons",
       "w": 1280,
       "x": 2720,
-      "y": 300,
-      "page": "approved"
+      "y": 300
     },
     "OwlStates.dc.html": {
       "h": 1300,
+      "page": "approved",
       "title": "Owl states (selected): one icon family, corner badge at every size",
       "w": 1280,
       "x": 4080,
-      "y": 300,
-      "page": "approved"
+      "y": 300
     },
     "OwlStatesPlacement.dc.html": {
       "h": 1420,
+      "page": "rejected",
       "title": "Rejected: speech bubble at 48 px and up (chose a corner badge at every size)",
       "w": 1280,
       "x": 5440,
-      "y": 300,
-      "page": "rejected"
+      "y": 300
     },
     "PanelModern.dc.html": {
       "h": 1620,
+      "page": "approved",
       "title": "Edge panel (selected Dec 9): first run, ready, running, recording, paused; Record = viewfinder icon; failed start",
       "w": 2204,
       "x": 4720,
-      "y": 2200,
-      "page": "approved"
+      "y": 2200
+    },
+    "ProtectedApps.dc.html": {
+      "h": 1080,
+      "page": "approved",
+      "title": "Protected apps switch: on by default, caution, confirm, warning while off (approved Dec 12)",
+      "w": 1280,
+      "x": 5440,
+      "y": 300
     },
     "Recorder.dc.html": {
       "expand": "fill",
       "h": 800,
+      "page": "approved",
       "title": "Recording: the edge panel is the Recorder; tray menu, notification",
       "w": 1280,
-      "x": 2720,
-      "y": 300,
-      "page": "older"
+      "x": 9520,
+      "y": 300
     },
     "RecorderOld.dc.html": {
       "h": 800,
+      "page": "rejected",
       "title": "Rejected: separate captured-steps window while recording",
       "w": 1280,
       "x": 8160,
-      "y": 300,
-      "page": "rejected"
+      "y": 300
+    },
+    "ScriptDelete.dc.html": {
+      "h": 900,
+      "page": "approved",
+      "title": "Delete a script: quiet Delete button, asks first, moves to Trash",
+      "w": 1280,
+      "x": 6800,
+      "y": 300
     },
     "Scripts.dc.html": {
       "expand": "fill",
       "h": 800,
+      "page": "approved",
       "title": "Scripts window",
       "w": 1280,
-      "x": 1360,
-      "y": 300,
-      "page": "older"
+      "x": 8160,
+      "y": 300
+    },
+    "ScriptsPage.dc.html": {
+      "h": 3900,
+      "page": "approved",
+      "title": "Scripts page in the jander window (approved Dec 10)",
+      "w": 1360,
+      "x": 0,
+      "y": 12410
     },
     "Theme.dc.html": {
       "h": 1300,
+      "page": "approved",
       "title": "Theme: colours, contrast, colour-blind previews (signed off)",
       "w": 1280,
       "x": 0,
-      "y": 300,
-      "page": "approved"
+      "y": 300
     },
     "TrayMenu.dc.html": {
       "h": 620,
+      "page": "approved",
       "title": "Tray menu: Open panel, Stop everything, Quit jander (approved)",
       "w": 1280,
       "x": 3360,
-      "y": 2200,
-      "page": "approved"
+      "y": 2200
     },
     "Type.dc.html": {
       "h": 1100,
+      "page": "approved",
       "title": "Type: Inter and JetBrains Mono at real sizes (signed off)",
       "w": 1280,
       "x": 1360,
-      "y": 300,
-      "page": "approved"
+      "y": 300
     },
-    "EdgeTabSmall.dc.html": {
-      "h": 1600,
-      "title": "Rejected: 16 x 46 edge tab (chose 20 x 58)",
-      "w": 1280,
-      "x": 9520,
-      "y": 300,
-      "page": "rejected"
-    },
-    "CursorOld.dc.html": {
-      "h": 2320,
-      "title": "Rejected: first talon pointers (did not look like real owl talons)",
-      "w": 1280,
-      "x": 10880,
-      "y": 300,
-      "page": "rejected"
-    },
-    "CursorRound2.dc.html": {
-      "h": 2280,
-      "title": "Rejected: owl foot traced from photos, round 2 (wanted cartoon and cute)",
-      "w": 1280,
-      "x": 12240,
-      "y": 300,
-      "page": "rejected"
-    },
-    "CursorRound3.dc.html": {
-      "h": 2280,
-      "title": "Rejected: cartoon X foot, round 3 (four-toe anatomy can't look cute)",
-      "w": 1280,
-      "x": 13600,
-      "y": 300,
-      "page": "rejected"
-    },
-    "Desktops.dc.html": {
-      "x": 0,
-      "y": 8910,
-      "w": 1360,
-      "h": 2080,
-      "title": "Private desktops: dashboard",
-      "page": "approved"
-    },
-    "DesktopFocus.dc.html": {
-      "x": 1440,
-      "y": 8910,
-      "w": 1360,
-      "h": 2080,
-      "title": "Private desktops: one desktop open, take over",
-      "page": "approved"
-    },
-    "DesktopsSetup.dc.html": {
-      "x": 2880,
-      "y": 8910,
-      "w": 1360,
-      "h": 2900,
-      "title": "Private desktops: setup, missing mutter, Windows, empty, error",
-      "page": "approved"
-    },
-    "ScriptsPage.dc.html": {
-      "x": 0,
-      "y": 12410,
-      "w": 1360,
-      "h": 3900,
-      "title": "Scripts page in the jander window (approved Dec 10)",
-      "page": "approved"
-    },
-    "FailurePage.dc.html": {
-      "x": 1440,
-      "y": 12410,
-      "w": 1360,
-      "h": 2100,
-      "title": "Failure page: what See why opens (approved Dec 10)",
-      "page": "approved"
-    },
-    "DesktopsWindows.dc.html": {
-      "x": 4320,
-      "y": 8910,
-      "w": 1360,
-      "h": 2760,
-      "title": "Private desktops on Windows: one Sandbox, window minimized (approved Dec 11)",
-      "page": "approved"
-    },
-    "ProtectedApps.dc.html": {
-      "x": 0,
+    "SystemTheme.dc.html": {
+      "x": 1400,
       "y": 300,
       "w": 1280,
-      "h": 1080,
-      "title": "Protected apps switch: on by default, caution, confirm, warning while off (approved Dec 12)",
-      "page": "approved"
+      "h": 820,
+      "title": "Follow the system light/dark and high-contrast setting",
+      "page": "review"
     }
   },
   "createdOnFiles": {
@@ -270,8 +286,8 @@
   },
   "designSystems": [],
   "launch": {
-    "view": "canvas",
-    "page": "review"
+    "page": "review",
+    "view": "canvas"
   },
   "noteOrder": [
     "row-approved-0",
@@ -284,75 +300,75 @@
     "review-empty"
   ],
   "notes": {
+    "legend": {
+      "fill": "blue",
+      "page": "review",
+      "text": "Pages, top left: Needs your review (new boards land here), Signed off, Older screens (to redo), Rejected. Once you approve a board it moves to Signed off.",
+      "w": 420,
+      "x": -560,
+      "y": 0
+    },
+    "review-empty": {
+      "fill": "green",
+      "page": "review",
+      "text": "Nothing waiting for review. New boards land on this page.",
+      "w": 420,
+      "x": 0,
+      "y": 0
+    },
     "row-approved-0": {
       "kind": "title1",
       "maxW": 5360,
+      "page": "approved",
       "text": "Theme, type and brand",
       "w": 240,
       "x": 0,
-      "y": 0,
-      "page": "approved"
+      "y": 0
     },
     "row-approved-1": {
       "kind": "title1",
       "maxW": 8284,
+      "page": "approved",
       "text": "Always on screen",
       "w": 240,
       "x": 0,
-      "y": 1900,
-      "page": "approved"
-    },
-    "row-older-0": {
-      "kind": "title1",
-      "maxW": 6720,
-      "text": "Windows from the first mockups, before the modern panel style",
-      "w": 240,
-      "x": 0,
-      "y": 0,
-      "page": "older"
-    },
-    "row-rejected-0": {
-      "kind": "title1",
-      "maxW": 14880,
-      "text": "Rejected",
-      "w": 240,
-      "x": 0,
-      "y": 0,
-      "page": "rejected"
-    },
-    "legend": {
-      "fill": "blue",
-      "w": 420,
-      "x": -560,
-      "y": 0,
-      "page": "review",
-      "text": "Pages, top left: Needs your review (new boards land here), Signed off, Older screens (to redo), Rejected. Once you approve a board it moves to Signed off."
+      "y": 1900
     },
     "row-approved-2": {
       "kind": "title1",
       "maxW": 5680,
+      "page": "approved",
       "text": "Private desktops (approved Dec 10)",
       "w": 240,
       "x": 0,
-      "y": 8610,
-      "page": "approved"
+      "y": 8610
     },
     "row-approved-3": {
       "kind": "title1",
       "maxW": 2800,
+      "page": "approved",
       "text": "The jander window: Scripts and Failure pages (approved Dec 10)",
       "w": 240,
       "x": 0,
-      "y": 12110,
-      "page": "approved"
+      "y": 12110
     },
-    "review-empty": {
-      "fill": "green",
-      "w": 420,
+    "row-older-0": {
+      "kind": "title1",
+      "maxW": 6720,
+      "page": "older",
+      "text": "Windows from the first mockups, before the modern panel style",
+      "w": 240,
       "x": 0,
-      "y": 0,
-      "page": "review",
-      "text": "Nothing waiting for review. New boards land on this page."
+      "y": 0
+    },
+    "row-rejected-0": {
+      "kind": "title1",
+      "maxW": 14880,
+      "page": "rejected",
+      "text": "Rejected",
+      "w": 240,
+      "x": 0,
+      "y": 0
     }
   },
   "order": [
@@ -387,7 +403,9 @@
     "ScriptsPage.dc.html",
     "FailurePage.dc.html",
     "DesktopsWindows.dc.html",
-    "ProtectedApps.dc.html"
+    "ProtectedApps.dc.html",
+    "ScriptDelete.dc.html",
+    "SystemTheme.dc.html"
   ],
   "pages": [
     {

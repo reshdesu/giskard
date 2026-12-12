@@ -11,7 +11,7 @@ import base64
 import time
 from pathlib import Path
 
-from .window import (I_BACK, I_CLOCK, I_DESKTOPS, I_LOOSE, I_NEXT, I_PICK, I_PLAY, I_PLUS, I_SKIP, I_STOP,
+from .window import (I_MONITOR, I_TRASH, I_BACK, I_CLOCK, I_DESKTOPS, I_LOOSE, I_NEXT, I_PICK, I_PLAY, I_PLUS, I_SKIP, I_STOP,
                            I_TEXT, I_TEXTFIND, I_WARN, rec_svg)
 
 OWL = {"running": "running", "error": "error", "done": "done", "idle": "idle", "paused": "paused"}
@@ -94,6 +94,7 @@ def make(k):
 
     c, gnome, label, button, icon_button, owl_state, kbd, clear = (
         k.c, k.gnome, k.label, k.button, k.icon_button, k.owl_state, k.kbd, k.clear)
+    ButtonGroup, seg, lone = k.ButtonGroup, k.seg, k.lone
 
     def repolish(w, prop: str, value) -> None:
         if w.property(prop) != value:
@@ -183,11 +184,12 @@ def make(k):
             head = QHBoxLayout(); head.setContentsMargins(32, 16 if gnome else 8, 32, 16); head.setSpacing(12)
             self.count = label("", f"font-size:13px;color:{c['text_2']}")
             head.addWidget(self.count, 1)
-            new = button("New script", I_PLUS, "plain", "new-script"); new.clicked.connect(window.new_script)
-            rec = button("  Record", "", "primary", "record")
-            rec.setIcon(k.svg_icon(rec_svg(c["on_accent"], c["recording"]), "", 16, 16)); rec.setIconSize(QSize(16, 16))
+            new = seg(I_PLUS, "New script", "new-script"); new.clicked.connect(window.new_script)
+            rec = seg(I_PLUS, "Record", "record", filled=True)
+            rec.setIcon(k.svg_icon(rec_svg(c["on_accent"], c["recording"]), "", 16, 16))
             rec.clicked.connect(window.record)
-            head.addWidget(new); head.addWidget(rec)
+            grp = ButtonGroup("scripts-actions"); grp.add(new); grp.add(rec)
+            head.addWidget(grp)
             v.addLayout(head)
             self.list_w = QWidget(); self.list_w.setObjectName("scripts-list"); self.list_w.setAccessibleName("Scripts")
             self.rows_box = QVBoxLayout(self.list_w); self.rows_box.setContentsMargins(24, 0, 24, 0); self.rows_box.setSpacing(2)
@@ -235,6 +237,8 @@ def make(k):
                 self._paint_sel()
             elif e.key() in (Qt.Key_Return, Qt.Key_Enter):
                 self.window.open_script(rows[self.sel].s["path"])
+            elif e.key() == Qt.Key_Delete:
+                self.window.delete_script(rows[self.sel].s["path"])
             else:
                 super().keyPressEvent(e)
 
@@ -289,12 +293,17 @@ def make(k):
             self.sub = k.StatusLine(lambda: window.open_failure(self.path, "script"))
             words.addWidget(self.sub)
             b.addLayout(words, 1)
-            edit = button("Edit as text", I_TEXT, "quiet", "edit-as-text"); edit.clicked.connect(lambda: window.edit_script(self.path))
-            self.on_desk = button("Run on a desktop", I_DESKTOPS, "plain", "run-on-desktop")
+            delete = lone(I_TRASH, "Delete script", "script-delete", c["text_2"])
+            delete.clicked.connect(lambda: window.delete_script(self.path))
+            b.addWidget(delete); b.addSpacing(8)
+            edit = seg(I_TEXT, "Edit as text", "edit-as-text"); edit.clicked.connect(lambda: window.edit_script(self.path))
+            self.on_desk = seg(I_MONITOR, "Run on a private desktop", "run-on-desktop")
             self.on_desk.clicked.connect(lambda: window.run_on_desktop(self.path))
-            run = button("Run", I_PLAY, "primary", "run"); run.clicked.connect(lambda: window.run_script(self.path))
+            run = seg(I_PLAY, "Run", "run", filled=True); run.clicked.connect(lambda: window.run_script(self.path))
+            grp = ButtonGroup("script-actions")
             for w in (edit, self.on_desk, run):
-                b.addWidget(w)
+                grp.add(w)
+            b.addWidget(grp)
             v.addWidget(bar)
             self.steps_w = QWidget(); self.steps_w.setObjectName("script-steps"); self.steps_w.setAccessibleName("Steps")
             self.steps_box = QVBoxLayout(self.steps_w); self.steps_box.setContentsMargins(32, 0, 24, 0); self.steps_box.setSpacing(2)

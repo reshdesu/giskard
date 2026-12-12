@@ -1,0 +1,67 @@
+# How jander scores UI fidelity
+
+Every built screen is scored against its approved mockup board, and also on its own design
+quality, so it can't pass by copying a flaw the board shares. CI floor: **90** for each page,
+in every theme (light, dark, light-hc, dark-hc).
+
+## 1. Region score (`tools/fidelity/score.py`): windows, panel, protected window
+
+The board's regions are elements tagged `data-ui="name"`. The app's regions are Qt widgets whose
+`objectName` is the same name (names starting with `_` are internal and ignored).
+
+1. Render the board for one theme (`render.py` → `render_preview.py`, bundled fonts), then dump
+   each tagged element's box with Playwright (`board_dump.cjs`).
+2. Build the same app state offscreen (`QT_QPA_PLATFORM=offscreen`, one 1920×1080 screen at
+   96 dpi), with a stand-in service holding the board's data. Grab it and list the named widgets.
+3. Pair the regions by name (nearest box when a name repeats) and score:
+
+| Part | Weight | Measures | Full marks → zero |
+|---|---|---|---|
+| Structure | 40 % | pairs ÷ (board regions + app-only names) | every region on both sides |
+| Layout | 35 % | worst edge offset per pair (x, y, w, h) | ≤ 4 px → ≥ 24 px |
+| Style | 25 % | main colour difference per pair (OKLab ΔE×100) | ≤ 2 → ≥ 12 |
+
+`match = 0.40·structure + 0.35·layout + 0.25·style`, from 0 to 100.
+
+## 2. Design-quality cap (`tools/fidelity/quality.py`), checked on the app alone
+
+| Check | Fails when |
+|---|---|
+| clip | a label or button is smaller than its text needs (cut off) |
+| centre | an icon button's ink centroid is more than 0.3 px off centre across, or 0.75 px up/down (a play triangle has to be optically centred) |
+| height | an icon button or joined button group in a bar isn't 36 px |
+| contrast | text is below WCAG AA against what's actually behind it (4.5:1; 3:1 for 18 px+, or 14 px+ bold) |
+
+Each defect costs 5 points: `cap = 100 − 5 × defects`. **Page score = min(match, cap)**, so one
+defect limits a page to 95 and three limit it to 85. The report lists each defect by name.
+
+## 3. Pixel score (`tools/fidelity/pixels.py`): painted parts
+
+This covers parts drawn as pictures: the edge tab, drag strip and hint, private-desktop setup
+cards, dialogs and the tray menu. Each is compared row by row against the board's crop, with
+words lined up one by one: **35 % size** match and **65 % pixels** match. Floor: 90.
+
+## 4. Guard tests
+
+- `tests/test_fidelity_score.py`: the region score is 90+ on every page and theme.
+- `tests/test_fidelity_pixels.py`: the pixel score is 90+.
+- `tests/test_icon_centring.py`: icons are centred, and groups line up with lone buttons.
+- `tests/test_no_extras.py`: anything the app can show (widget, tooltip, menu, state) must be
+  on some board by its `data-ui` name.
+
+## Running it
+
+```bash
+NODE_PATH=<dir with playwright> PLAYWRIGHT_BROWSERS_PATH=~/.cache/ms-playwright \
+  QT_QPA_PLATFORM=offscreen .venv/bin/python tools/fidelity/score.py \
+  --themes light,dark,light-hc,dark-hc --out /tmp/fid
+```
+
+It prints a table per page (Score, Structure, Layout, Style, Quality) and the worst regions and
+defects. Full results go to `/tmp/fid/scores.json`.
+
+## Rules that make it work
+
+- Mockups come first. The UI is built to the approved board, and region names equal `objectName`s.
+- Nothing extra: no widget, tooltip or state that no board shows.
+- Fix the app, or fix the board with the person's approval. Never loosen the scorer to pass.

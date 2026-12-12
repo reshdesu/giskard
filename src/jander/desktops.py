@@ -245,7 +245,7 @@ class Desktops:
                 if rec is not None:
                     self.runs.end(rec, "idle")       # not the script's fault: no Failure page
                 d.window_closed = True
-                d.state, d.finished, d.error = "error", time.time(), "Its Windows Sandbox window was closed"
+                d.state, d.finished, d.error = "error", time.time(), "Sandbox window closed"
                 return
             if not d.stop.is_set():
                 if rec is not None:
