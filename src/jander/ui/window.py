@@ -43,7 +43,7 @@ I_BACK = _ico('<path d="M10 3.5 5.5 8l4.5 4.5"/>', 16, 1.8)
 I_SCRIPTS = _ico('<path d="M5 4h8M5 8h8M5 12h8"/><path d="M2.5 4h.1M2.5 8h.1M2.5 12h.1"/>')
 I_DESKTOPS = _ico('<rect x="1.5" y="2.5" width="5.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="5.5" height="4.5" rx="1"/>'
                   '<rect x="1.5" y="9" width="5.5" height="4.5" rx="1"/><rect x="9" y="9" width="5.5" height="4.5" rx="1"/>')
-I_HAND = _ico('<g transform="translate(0.4 0.8)"><path d="M5.5 8V3.8a1 1 0 0 1 2 0V7.5M7.5 7V2.8a1 1 0 0 1 2 0V7.5M9.5 7.2V3.8a1 1 0 0 1 2 0v5.4c0 2.6-1.8 '
+I_HAND = _ico('<g transform="translate(0.4 0.4)"><path d="M5.5 8V3.8a1 1 0 0 1 2 0V7.5M7.5 7V2.8a1 1 0 0 1 2 0V7.5M9.5 7.2V3.8a1 1 0 0 1 2 0v5.4c0 2.6-1.8 '
               '4.6-4.3 4.6-1.6 0-2.6-.7-3.5-2L2.3 9.4a1 1 0 0 1 1.6-1.2L5.5 9.8"/></g>')
 I_COPY = _ico('<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/>', 14)
 I_RETRY = _ico('<path d="M13 8a5 5 0 1 1-1.5-3.5"/><path d="M13 2.5v3h-3"/>', 14)

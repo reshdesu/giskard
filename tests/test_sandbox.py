@@ -209,7 +209,7 @@ def test_closed_window_stops_at_its_step_and_starts_again_there(tmp_path):
     ds.new(s)
     assert wait_for(lambda: ds.status()["desktops"][0]["state"] == "error")
     d = ds.status()["desktops"][0]
-    assert d["window_closed"] and d["step"] == 3 and d["error"] == "Its Windows Sandbox window was closed"
+    assert d["window_closed"] and d["step"] == 3 and d["error"] == "Sandbox window closed"
     from jander.script import Script, Step
     Script([Step.from_dict(x) for x in [{"type": "a"}, {"type": "b"}, {"type": "c"}, {"type": "d"}]]).save(s)  # window stays open now
     ds.rerun(1, start=2)

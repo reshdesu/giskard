@@ -11,6 +11,9 @@ usage: .venv/bin/python tools/fidelity/score.py [--themes light,dark] [--out /tm
 from __future__ import annotations
 
 import argparse
+import sys as _sys
+_sys.path.insert(0, str(__import__('pathlib').Path(__file__).parent))
+import quality
 import base64
 import json
 import os
@@ -24,6 +27,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(Path(__file__).parent), str(ROOT / "tests")]
 WEIGHTS = (0.40, 0.35, 0.25)
+QUALITY: list = [[]]          # design-quality issues of the last app frame (quality.py)
 SKIP = {"jander-window", "titlebar"}
 PICTURES = {"live-view", "seen"}            # a live picture inside: no style check (fixtures have none)
 
@@ -91,7 +95,7 @@ def win_running(w, s):
 
 
 def win_closed(w, s):
-    _sandbox(w, s, state="error", step=3, window_closed=True, error="Its Windows Sandbox window was closed")
+    _sandbox(w, s, state="error", step=3, window_closed=True, error="Sandbox window closed")
 
 
 PAGES = {  # board -> [(frame index, page name, setup)]
@@ -159,6 +163,7 @@ def panel_frame(qa, theme, idx, tmp: Path):
     p.update_status(status, jobs, scripts)
     p.show(); qa.processEvents(); p.adjustSize(); qa.processEvents()
     img, regs = pixels(p), regions_of(p)
+    QUALITY[-1:] = [quality.check(p)]
     p.hide(); p.deleteLater(); qa.processEvents()
     return img, regs
 
@@ -212,6 +217,7 @@ def app_frame(qa, theme, os_, setup, size):
             continue
         p = ch.mapTo(w, ch.rect().topLeft()) if ch is not w else ch.rect().topLeft()
         regions.append({"name": n, "x": p.x(), "y": p.y(), "w": ch.width(), "h": ch.height()})
+    QUALITY[-1:] = [quality.check(w)]
     w.close(); w.deleteLater(); qa.processEvents()
     return arr, regions
 
@@ -246,6 +252,13 @@ def lin(v, full, none):
 
 
 BOTTOM = {"window-stop-key"}                  # sits at the window's foot: compare from the bottom edge
+
+
+def with_quality(res):
+    """A page scores no more than its quality cap (quality.py): defects the board shares still count."""
+    issues = QUALITY[-1]
+    q = quality.cap(issues)
+    return {**res, "match": res["score"], "quality": q, "issues": issues, "score": min(res["score"], q)}
 
 
 def compare(board_img, board_regs, app_img, app_regs):
@@ -305,7 +318,7 @@ def run(themes, out: Path, boards=None):
                 size = (int(f["w"]), int(f["h"] - top))
                 aimg, aregs = app_frame(qa, theme, f["os"], setup, size)
                 cv2.imwrite(str(out / board / theme / f"app-{idx}.png"), aimg)
-                res = compare(bimg, regs, aimg, aregs)
+                res = with_quality(compare(bimg, regs, aimg, aregs))
                 rows.append({"board": board, "frame": idx, "page": page, "os": f["os"], "theme": theme, **res})
     if not boards or "PanelModern" in boards:
         for theme in themes:
@@ -315,7 +328,7 @@ def run(themes, out: Path, boards=None):
                 bimg = cv2.imread(str(out / "PanelModern" / theme / f"frame-{idx}.png"))
                 aimg, aregs = panel_frame(qa, theme, idx, out / "PanelModern" / theme)
                 cv2.imwrite(str(out / "PanelModern" / theme / f"app-{idx}.png"), aimg)
-                res = compare(bimg, [dict(r) for r in f["regions"]], aimg, aregs)
+                res = with_quality(compare(bimg, [dict(r) for r in f["regions"]], aimg, aregs))
                 rows.append({"board": "PanelModern", "frame": idx, "page": f"Edge panel: {state}", "os": "both",
                              "theme": theme, **res})
     if not boards or "ProtectedApps" in boards:
@@ -339,6 +352,7 @@ def protected_frame(qa, theme, kind: str, tmp: Path):
     top = _confirm_dialog(w) if kind == "confirm" else w
     top.show(); qa.processEvents(); top.adjustSize(); qa.processEvents()
     img, regs = pixels(top), regions_of(top)
+    QUALITY[-1:] = [quality.check(top)]
     top.close(); w.close()
     return img, regs
 
@@ -375,16 +389,16 @@ def protected_rows(qa, themes, out: Path):
                     r["y"] -= top
             aimg, aregs = protected_frame(qa, theme, kind, d / f"app-{kind}")
             cv2.imwrite(str(d / f"app-{kind}.png"), aimg)
-            res = compare(bimg, regs, aimg, aregs)
+            res = with_quality(compare(bimg, regs, aimg, aregs))
             rows.append({"board": "ProtectedApps", "frame": f["index"], "page": f"Protected apps: {kind}", "os": "both",
                          "theme": theme, **res})
     return rows
 
 
 def table(rows) -> str:
-    lines = ["| Page | Frame | Theme | Score | Structure | Layout | Style |", "|---|---|---|---|---|---|---|"]
+    lines = ["| Page | Frame | Theme | Score | Structure | Layout | Style | Quality |", "|---|---|---|---|---|---|---|---|"]
     for r in rows:
-        lines.append(f"| {r['page']} | {r['os']} | {r['theme']} | {r['score']} | {r['structure']} | {r['layout']} | {r['style']} |")
+        lines.append(f"| {r['page']} | {r['os']} | {r['theme']} | {r['score']} | {r['structure']} | {r['layout']} | {r['style']} | {r.get('quality', '')} |")
     return "\n".join(lines)
 
 

@@ -59,7 +59,7 @@ def body_running():
 
 
 def body_closed():
-    t = ("Desktop 1", "timesheet-sign-in", "error", "Needs a look", "Its Windows Sandbox window was closed", "login", 43, "error")
+    t = ("Desktop 1", "timesheet-sign-in", "error", "Needs a look", "Sandbox window closed", "login", 43, "error")
     return (summary(f'{owl_state("error")}1 needs a look', mem_line("about 2.1 GB"), False)
             + f'<div data-ui="desktop-error" style="margin:0 32px 20px;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:10px;background:$warningSoft;font-size:13px">'
             f'<span style="font-size:15px;font-weight:600">Desktop 1 stopped at step 3: its Windows Sandbox window was closed</span>'

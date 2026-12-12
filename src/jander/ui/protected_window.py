@@ -109,6 +109,9 @@ def build_protected_window(theme: str = "light", switch=None, list_file=None, op
             super().__init__()
             self.setWindowTitle("Protected apps")
             self.setFixedWidth(640)
+            self.setAutoFillBackground(True)                          # Qt ignores a class selector on a Python subclass
+            from PySide6.QtGui import QColor
+            pal = self.palette(); pal.setColor(self.backgroundRole(), QColor(c['surface'])); self.setPalette(pal)
             self.setStyleSheet(f"ProtectedWindow{{background:{c['surface']}}} QLabel{{color:{c['text']}}}")
             v = QVBoxLayout(self); v.setContentsMargins(20, 18, 20, 18); v.setSpacing(16)
 
