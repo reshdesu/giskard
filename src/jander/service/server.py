@@ -185,6 +185,7 @@ class Service:
             script = Script.load(job.params["path"])
             self._agent_gate(job)
             bot = self.bot()
+            bot.gate = lambda: self._step_gate(job)    # also inside long waits and recorded delays
             rec = self.runs.begin(job.params["path"], len(script.steps))
             try:
                 script.run(bot, log=job.log.append, check=lambda: self._step_gate(job),

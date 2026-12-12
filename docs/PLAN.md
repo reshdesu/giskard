@@ -147,7 +147,7 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - [x] Job queue with a screen lock (one screen job per desktop) and parallel background jobs
 - [ ] Front doors as thin clients: CLI done (`jander service | submit | jobs | service-stop`); MCP and UI later
 - [x] Own-input bookkeeping and "user is back" pause (idle clock minus own input; pauses between steps)
-- [ ] Real pointer check from ScreenCast cursor metadata (with the recorder), and pausing inside a long wait step
+- [ ] Real pointer check from ScreenCast cursor metadata (with the recorder); pausing inside a long wait step done 2026-12-12 (PR 15)
 - [x] Scheduler: one YAML file per schedule (`at` + `days`, or `every`), `jander schedules`
 - [x] Login start (Linux): `jander autostart on|off|status`, systemd user unit `app-io.github.reshdesu.jander.service`;
       on on odin since 2026-12-08. Windows MSIX StartupTask comes with packaging. First-run ask comes with the UI

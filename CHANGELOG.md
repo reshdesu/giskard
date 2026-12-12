@@ -7,6 +7,7 @@ job uses the tag's section as the release notes. Versions follow SemVer in PEP 4
 
 ## Unreleased
 
+- Runs pause (and stop) inside long waits and recorded delays too, not only between steps; time paused doesn't use up a wait's timeout.
 - Typing: Windows line endings type one Enter, tab presses Tab on Windows, and emoji type correctly on Windows.
 
 ## 0.1.0b2 (2026-12-12)
