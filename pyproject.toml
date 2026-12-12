@@ -5,16 +5,44 @@ build-backend = "hatchling.build"
 [project]
 name = "jander"
 dynamic = ["version"]
-description = "Desktop automation that can see the screen: find, click, wait, type."
+description = "Desktop automation that sees the screen (Linux Wayland and Windows): find by picture or text, click, type, watch colours and gauges; record and replay, schedules and hotkeys, private desktops, and an MCP server for AI agents."
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11"
 authors = [{ name = "reshdesu" }]
+keywords = ["automation", "desktop-automation", "gui-automation", "rpa", "autohotkey", "opencv",
+            "ocr", "computer-vision", "wayland", "xdg-desktop-portal", "windows", "mcp",
+            "model-context-protocol", "ai-agents", "screen-recorder"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: X11 Applications :: Qt",
+  "Environment :: Win32 (MS Windows)",
+  "Intended Audience :: Developers",
+  "Intended Audience :: End Users/Desktop",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: Microsoft :: Windows",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Desktop Environment",
+  "Topic :: Software Development :: Testing",
+  "Topic :: Scientific/Engineering :: Image Recognition",
+  "Topic :: Utilities",
+]
 dependencies = [
   "numpy>=1.26",
   "opencv-python-headless>=4.9",
   "pyyaml>=6",
 ]
+
+[project.urls]
+Homepage = "https://github.com/reshdesu/jander"
+Documentation = "https://github.com/reshdesu/jander/blob/main/docs/SPEC.md"
+Changelog = "https://github.com/reshdesu/jander/blob/main/CHANGELOG.md"
+Issues = "https://github.com/reshdesu/jander/issues"
+Security = "https://github.com/reshdesu/jander/blob/main/SECURITY.md"
 
 [project.optional-dependencies]
 ocr = ["pytesseract>=0.3.10"]
