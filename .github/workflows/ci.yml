@@ -1,6 +1,7 @@
 name: ci
 
 on:
+  workflow_call:  # release.yml runs the same tests on the tag
   push:
     branches: [main]
   pull_request:

@@ -18,9 +18,9 @@ import sys
 from pathlib import Path
 
 from ..backends.portal import APP_ID
+from ..resources import ASSETS
 
 UNIT = f"app-{APP_ID}.service"
-ASSETS = Path(__file__).resolve().parents[3] / "assets"
 
 
 def service_command(python: str | None = None) -> list[str]:

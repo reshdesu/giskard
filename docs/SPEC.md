@@ -589,6 +589,15 @@ the real gate. No pre-push test hook: the suite runs in CI on both OSes.
 
 **On a tag** (`release.yml`):
 
+Built so far (2026-12-12): the tag must be on `main` and have notes in CHANGELOG.md (the section
+named after the version, else Unreleased; `tools/release/notes.py`). Then the CI tests, wheel and
+sdist (the wheel is installed in a clean venv outside the repo and must report the tag's version
+and find its assets), Defender and ClamAV scans, an SBOM of the wheel with its dependencies
+(CycloneDX), SHA256SUMS, build provenance, and a draft release. Actions are pinned to commit SHAs.
+The wheel carries `assets/` and `design/tokens.json` under `giskard/_data/` (`giskard.resources`
+finds them there, or in the repo). Steps 1-3 for installers and signing, and PyPI, are still to do.
+The full target:
+
 1. Build the wheel and sdist, the Windows folder and MSIX, the .deb, and the Flatpak bundle.
 2. Send Windows binaries to SignPath. Its per-release manual approval is the person's sign-off.
 3. Scan the signed files: Defender on `windows-latest`, ClamAV on Ubuntu, `signtool verify` on every PE.

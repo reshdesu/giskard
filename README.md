@@ -10,7 +10,7 @@ In the spirit of AutoHotkey, built for Linux (Wayland) first and Windows next.
 - Spec: [docs/SPEC.md](docs/SPEC.md) · Plan and status: [docs/PLAN.md](docs/PLAN.md) · Decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
 - UI mockups (review before any UI is built): https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
-> Status: early prototype. Command line only; the PySide6 UI comes after the mockups are approved.
+> Status: beta. Releases (unsigned Python package for now): https://github.com/reshdesu/giskard/releases. What changed: [CHANGELOG.md](CHANGELOG.md).
 
 ## How it works
 

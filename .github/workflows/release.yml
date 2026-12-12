@@ -1,0 +1,140 @@
+name: release
+
+# Push an annotated tag on main (v0.3.0 or v0.3.0b1) to make a DRAFT GitHub release.
+# Nothing is public until the person presses Publish on the draft.
+# Not yet here (docs/PLAN.md Phase 5): installers (MSIX, .deb, Flatpak), SignPath signing,
+# PyPI (the name "giskard" is taken there).
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: v
+        name: Tag is on main, has release notes
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
+          python3 tools/release/notes.py "$GITHUB_REF_NAME" > /dev/null
+          ver="${GITHUB_REF_NAME#v}"
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          if [[ "$ver" =~ (a|b|rc)[0-9]+$ ]]; then echo "prerelease=true" >> "$GITHUB_OUTPUT"; else echo "prerelease=false" >> "$GITHUB_OUTPUT"; fi
+
+  tests:
+    needs: check
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build wheel and sdist
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          python -m pip install -q build twine
+          python -m build
+          twine check --strict dist/*
+          ls dist
+          test -f "dist/giskard-$VERSION-py3-none-any.whl" || { echo "::error::wheel version is not $VERSION"; exit 1; }
+          test -f "dist/giskard-$VERSION.tar.gz" || { echo "::error::sdist version is not $VERSION"; exit 1; }
+      - name: Wheel works outside the repo
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          python -m venv /tmp/w && /tmp/w/bin/pip install -q "dist/giskard-$VERSION-py3-none-any.whl"
+          cd /tmp && test "$(/tmp/w/bin/giskard --version)" = "$VERSION"
+          /tmp/w/bin/python -c "import giskard.ui.drawing as d; assert '/site-packages/' in str(d.ASSETS); d.colours('light'); assert d.tab_icon_path('idle').is_file()"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  scan-windows:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: Microsoft Defender scan
+        shell: pwsh
+        run: |
+          $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
+          & $mp -SignatureUpdate | Out-Host
+          & $mp -Scan -ScanType 3 -File "$PWD\dist" -DisableRemediation | Out-Host
+          if ($LASTEXITCODE -ne 0) { Write-Error "Defender flagged dist/ (exit $LASTEXITCODE)"; exit 1 }
+
+  scan-linux:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: ClamAV scan
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq clamav
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam --quiet
+          clamscan -r --infected --scan-archive=yes dist
+
+  release:
+    needs: [check, tests, build, scan-windows, scan-linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: SBOM (the wheel and everything it installs)
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          python -m venv /tmp/sbom
+          /tmp/sbom/bin/pip install -q "dist/giskard-$VERSION-py3-none-any.whl[ui]"
+          python -m pip install -q cyclonedx-bom
+          cyclonedx-py environment /tmp/sbom/bin/python --of JSON -o "dist/giskard-$VERSION.cdx.json"
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
+        with:
+          subject-path: dist/giskard-*
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+          PRE: ${{ needs.check.outputs.prerelease }}
+        run: |
+          python3 tools/release/notes.py "$GITHUB_REF_NAME" > notes.md
+          flags=(--draft --verify-tag --title "giskard $VERSION" --notes-file notes.md)
+          if [ "$PRE" = "true" ]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" dist/* "${flags[@]}"
