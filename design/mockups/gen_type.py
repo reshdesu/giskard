@@ -3,8 +3,8 @@ from common import T, page
 L, D = T["themes"]["light"], T["themes"]["dark"]
 S = T["type"]["scale"]
 SAMPLE = {"caption": "Last run 2 min ago · 14 steps", "body-sm": "Waits until the Sign in button is visible, then clicks it.",
-          "body": "giskard finds the button on screen, clicks it, and moves on to the next step.",
-          "label": "Record new script", "title": "timesheet-sign-in", "heading": "Your stop shortcut", "display": "giskard clicks through apps for you"}
+          "body": "jander finds the button on screen, clicks it, and moves on to the next step.",
+          "label": "Record new script", "title": "timesheet-sign-in", "heading": "Your stop shortcut", "display": "jander clicks through apps for you"}
 
 def rows(t):
     out = []
@@ -40,5 +40,5 @@ body = f'''<div class="gk" data-ui="type" style="width:100%;box-sizing:border-bo
 <p style="margin:0"><strong style="color:{L["text"]}">Line height:</strong> 1.45 for text, 1.25 for headings. Minimum size 12 px.</p>
 </div>
 </div>'''
-open('' + __import__('os').path.dirname(__import__('os').path.abspath(__file__)) + '/Type.dc.html', 'w').write(page("giskard type", body, props='{"$preview":{"width":1280,"height":1100}}'))
+open('' + __import__('os').path.dirname(__import__('os').path.abspath(__file__)) + '/Type.dc.html', 'w').write(page("jander type", body, props='{"$preview":{"width":1280,"height":1100}}'))
 print("ok")

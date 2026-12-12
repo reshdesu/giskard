@@ -1,4 +1,4 @@
-"""giskard mcp: the stdio MCP front door."""
+"""jander mcp: the stdio MCP front door."""
 
 import base64
 import io
@@ -15,15 +15,15 @@ import numpy as np
 import pytest
 from conftest import make_screen
 
-from giskard import Bot
-from giskard.backends import FakeBackend
-from giskard.mcp import Consent, McpServer, run_op
+from jander import Bot
+from jander.backends import FakeBackend
+from jander.mcp import Consent, McpServer, run_op
 
 
 @pytest.fixture(autouse=True)
 def agents_file(tmp_path, monkeypatch):
     f = tmp_path / "agents.json"
-    monkeypatch.setenv("GISKARD_AGENTS_FILE", str(f))
+    monkeypatch.setenv("JANDER_AGENTS_FILE", str(f))
     return f
 
 
@@ -54,25 +54,25 @@ def test_handshake_and_tool_list():
               {"jsonrpc": "2.0", "method": "notifications/initialized"},
               {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
     assert len(r) == 2                                  # no reply to the notification
-    assert r[0]["result"]["serverInfo"]["name"] == "giskard"
+    assert r[0]["result"]["serverInfo"]["name"] == "jander"
     tools = {t["name"]: t for t in r[1]["result"]["tools"]}
-    assert {"giskard_run_script", "giskard_stop_all", "giskard_status", "giskard_screenshot",
-            "giskard_find", "giskard_click", "giskard_type", "giskard_press", "giskard_drag"} <= set(tools)
-    assert tools["giskard_click"]["annotations"]["destructiveHint"] is True
-    assert tools["giskard_screenshot"]["annotations"]["readOnlyHint"] is True
+    assert {"jander_run_script", "jander_stop_all", "jander_status", "jander_screenshot",
+            "jander_find", "jander_click", "jander_type", "jander_press", "jander_drag"} <= set(tools)
+    assert tools["jander_click"]["annotations"]["destructiveHint"] is True
+    assert tools["jander_screenshot"]["annotations"]["readOnlyHint"] is True
 
 
 def test_errors_are_reported_not_raised(tmp_path):
     Consent().set("Test Agent", True)
 
     def call(method, **p):
-        raise ConnectionError("the giskard service is not running")
+        raise ConnectionError("the jander service is not running")
     r = _talk(McpServer(call), _init(),
-              _call(1, "giskard_status"),
+              _call(1, "jander_status"),
               {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "nope"}},
-              _call(3, "giskard_run_script", path="relative.yaml"),
+              _call(3, "jander_run_script", path="relative.yaml"),
               {"jsonrpc": "2.0", "id": 4, "method": "bogus"},
-              _call(5, "giskard_click", at=[1, 2], text="Save"))
+              _call(5, "jander_click", at=[1, 2], text="Save"))
     r = r[1:]
     assert r[0]["result"]["isError"] and "not running" in _text(r[0])
     assert r[1]["error"]["code"] == -32602
@@ -85,10 +85,10 @@ def test_errors_are_reported_not_raised(tmp_path):
 def test_screen_tools_need_consent_and_say_how():
     calls = []
     r = _talk(McpServer(lambda m, **p: calls.append(m)), _init("Claude Code"),
-              _call(1, "giskard_status"), _call(2, "giskard_click", at=[5, 5]))
+              _call(1, "jander_status"), _call(2, "jander_click", at=[5, 5]))
     assert not r[1]["result"]["isError"]                # status needs no OK
     assert r[2]["result"]["isError"]
-    assert 'giskard agents allow "Claude Code"' in _text(r[2])
+    assert 'jander agents allow "Claude Code"' in _text(r[2])
     assert calls == ["status"]                          # the click never reached the service
 
 
@@ -99,10 +99,10 @@ def test_consent_asked_through_elicitation_and_remembered(agents_file):
         calls.append(method)
         return {"id": 1, "state": "done", "result": {"pressed": "enter"}} if method in ("submit", "wait") else None
 
-    inp = [_init("Claude Code", elicit=True), _call(1, "giskard_press", keys="enter"),
-           # the agent app answers giskard's question (id giskard-1) after the person clicks Accept
-           {"jsonrpc": "2.0", "id": "giskard-1", "result": {"action": "accept", "content": {"remember": True}}},
-           _call(2, "giskard_press", keys="enter")]
+    inp = [_init("Claude Code", elicit=True), _call(1, "jander_press", keys="enter"),
+           # the agent app answers jander's question (id jander-1) after the person clicks Accept
+           {"jsonrpc": "2.0", "id": "jander-1", "result": {"action": "accept", "content": {"remember": True}}},
+           _call(2, "jander_press", keys="enter")]
     r = _talk(McpServer(call), *inp)
     ask = r[1]
     assert ask["method"] == "elicitation/create" and "Claude Code" in ask["params"]["message"]
@@ -114,9 +114,9 @@ def test_consent_asked_through_elicitation_and_remembered(agents_file):
 
 
 def test_consent_declined_blocks_for_the_session():
-    r = _talk(McpServer(lambda m, **p: None), _init("Other", elicit=True), _call(1, "giskard_screenshot"),
-              {"jsonrpc": "2.0", "id": "giskard-1", "result": {"action": "decline"}},
-              _call(2, "giskard_screenshot"))
+    r = _talk(McpServer(lambda m, **p: None), _init("Other", elicit=True), _call(1, "jander_screenshot"),
+              {"jsonrpc": "2.0", "id": "jander-1", "result": {"action": "decline"}},
+              _call(2, "jander_screenshot"))
     assert r[2]["result"]["isError"] and "said no" in _text(r[2])
     assert r[3]["result"]["isError"] and "said no" in _text(r[3])
     assert len([m for m in r if m.get("method") == "elicitation/create"]) == 1
@@ -125,11 +125,11 @@ def test_consent_declined_blocks_for_the_session():
 
 def test_messages_during_a_question_are_handled_after_it():
     r = _talk(McpServer(lambda m, **p: {"id": 1, "state": "done", "result": {}}), _init("A", elicit=True),
-              _call(1, "giskard_type", text="hi"),
+              _call(1, "jander_type", text="hi"),
               {"jsonrpc": "2.0", "id": 9, "method": "ping"},          # arrives while the person decides
-              {"jsonrpc": "2.0", "id": "giskard-1", "result": {"action": "accept", "content": {"remember": False}}})
+              {"jsonrpc": "2.0", "id": "jander-1", "result": {"action": "accept", "content": {"remember": False}}})
     ids = [m.get("id") for m in r]
-    assert ids == [0, "giskard-1", 1, 9]
+    assert ids == [0, "jander-1", 1, 9]
     assert not Consent().is_allowed("A")                # accepted for this session only
 
 
@@ -199,10 +199,10 @@ def test_typing_stops_between_chunks(bot):
 # -- through the real service -------------------------------------------------------------------
 @pytest.fixture
 def service(tmp_path, monkeypatch):
-    from giskard.service import Service
-    monkeypatch.setenv("GISKARD_RUNTIME_DIR", tempfile.mkdtemp(prefix="gsk"))
-    monkeypatch.setenv("GISKARD_PIPE_TAG", "-" + uuid.uuid4().hex[:8])
-    monkeypatch.setenv("GISKARD_SCHEDULES_DIR", str(tmp_path / "schedules"))
+    from jander.service import Service
+    monkeypatch.setenv("JANDER_RUNTIME_DIR", tempfile.mkdtemp(prefix="gsk"))
+    monkeypatch.setenv("JANDER_PIPE_TAG", "-" + uuid.uuid4().hex[:8])
+    monkeypatch.setenv("JANDER_SCHEDULES_DIR", str(tmp_path / "schedules"))
     svc = Service("fake", debug_dir=os.path.join(tmp_path, "debug"))
     ready = threading.Event()
     t = threading.Thread(target=svc.serve, args=(ready,), daemon=True)
@@ -217,8 +217,8 @@ def test_run_script_through_the_real_service(service, tmp_path):
     Consent().set("Test Agent", True)
     script = tmp_path / "s.yaml"
     script.write_text("steps:\n  - click: [10, 20]\n")
-    r = _talk(McpServer(), _init(), _call(1, "giskard_run_script", path=str(script), wait=True, timeout=10),
-              _call(2, "giskard_jobs"))
+    r = _talk(McpServer(), _init(), _call(1, "jander_run_script", path=str(script), wait=True, timeout=10),
+              _call(2, "jander_jobs"))
     job = json.loads(_text(r[1]))
     assert job["state"] == "done", job
     jobs = json.loads(_text(r[2]))
@@ -226,10 +226,10 @@ def test_run_script_through_the_real_service(service, tmp_path):
 
 
 def test_screen_tools_through_the_service_and_the_stop_shortcut(service):
-    from giskard.service import Client
+    from jander.service import Client
     Consent().set("Test Agent", True)
-    r = _talk(McpServer(), _init(), _call(1, "giskard_screenshot", max_size=800),
-              _call(2, "giskard_click", at=[30, 40]), _call(3, "giskard_status"))
+    r = _talk(McpServer(), _init(), _call(1, "jander_screenshot", max_size=800),
+              _call(2, "jander_click", at=[30, 40]), _call(3, "jander_status"))
     shot = r[1]["result"]["content"]
     assert shot[0]["type"] == "image" and shot[0]["mimeType"] == "image/png"
     meta = json.loads(shot[1]["text"])
@@ -240,21 +240,21 @@ def test_screen_tools_through_the_service_and_the_stop_shortcut(service):
     assert not status["agents"]["held"]
 
     service.stop_pressed()                              # the person presses Ctrl+Alt+End
-    r = _talk(McpServer(), _init(), _call(1, "giskard_click", at=[1, 1]), _call(2, "giskard_run_script",
-              path=os.path.abspath(__file__)), _call(3, "giskard_status"))
+    r = _talk(McpServer(), _init(), _call(1, "jander_click", at=[1, 1]), _call(2, "jander_run_script",
+              path=os.path.abspath(__file__)), _call(3, "jander_status"))
     assert r[1]["result"]["isError"] and "on hold" in _text(r[1])
     assert r[2]["result"]["isError"] and "on hold" in _text(r[2])
     assert json.loads(_text(r[3]))["agents"]["held"]
     assert _talk(McpServer(), _init(), {"jsonrpc": "2.0", "id": 1, "method": "tools/list"})[1]["result"]
-    # an agent has no tool to resume; the person does it (giskard agents resume)
+    # an agent has no tool to resume; the person does it (jander agents resume)
     with Client() as c:
         assert c.call("agents_resume") is True
-    r = _talk(McpServer(), _init(), _call(1, "giskard_click", at=[2, 2]))
+    r = _talk(McpServer(), _init(), _call(1, "jander_click", at=[2, 2]))
     assert not r[1]["result"]["isError"]
 
 
 def test_stop_cancels_a_running_agent_job(service):
-    from giskard.service import Client
+    from jander.service import Client
     with Client() as c:
         job = c.call("submit", kind="agent", params={"op": "type", "text": "x" * 4000, "agent": "A"})
         c.call("wait", id=job["id"], timeout=10)      # finished before Stop (slow CI runners)
@@ -270,12 +270,12 @@ def test_stop_cancels_a_running_agent_job(service):
 
 
 def test_timings_through_the_service(service):
-    """Real round trips: agent -> giskard mcp -> service -> fake screen -> back."""
+    """Real round trips: agent -> jander mcp -> service -> fake screen -> back."""
     Consent().set("Test Agent", True)
     server = McpServer()
     server.agent = "Test Agent"
-    for op, args in (("giskard_press", {"keys": "shift"}), ("giskard_click", {"at": [5, 5]}),
-                     ("giskard_screenshot", {}), ("giskard_screenshot", {"format": "jpeg"})):
+    for op, args in (("jander_press", {"keys": "shift"}), ("jander_click", {"at": [5, 5]}),
+                     ("jander_screenshot", {}), ("jander_screenshot", {"format": "jpeg"})):
         server.tool(op, args)                           # warm up (opens the backend)
         t0 = time.perf_counter()
         for _ in range(20):

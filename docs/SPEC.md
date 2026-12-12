@@ -1,10 +1,10 @@
-# giskard spec
+# jander spec
 
-What giskard is, how it works, and how every feature is done on Ubuntu and Windows. The
+What jander is, how it works, and how every feature is done on Ubuntu and Windows. The
 phased plan with checkboxes is [PLAN.md](PLAN.md); why things were decided is
 [DECISIONS.md](DECISIONS.md). Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
-Giskard is an AutoHotkey-like desktop automation tool that can **see** the screen and act on
+jander is an AutoHotkey-like desktop automation tool that can **see** the screen and act on
 it: find a button by its picture or its text, click it, wait for a window, close a popup, type.
 It is for GUI work that a command line can't reach.
 
@@ -23,7 +23,7 @@ Project rules: mockups before any UI, KISS, performance and UX together (never o
 other), both OSes for every feature, works offline. See CLAUDE.md. All logic above the backend is
    pure Python + OpenCV and is tested against saved screenshots, so it runs in CI on both OSes.
 
-Non-goals for v1: giskard itself being an LLM agent (agents drive giskard through MCP instead), games with anti-cheat, X11.
+Non-goals for v1: jander itself being an LLM agent (agents drive jander through MCP instead), games with anti-cheat, X11.
 
 Stack (decided 2026-12-06): Python core, **PySide6 (Qt)** UI built from the approved mockups,
 OpenCV 5.x. Rust only as an optional escape hatch for the Linux PipeWire piece.
@@ -34,18 +34,18 @@ Diagram and the 8 decisions: https://claude.ai/artifact/FQ4yLY17Sw1J3W2DcTedy3 (
 `docs/architecture/index.html`). Antivirus review that shaped it:
 https://claude.ai/artifact/6M9NRudvjpvvhuoXrBKbPq
 
-- **One giskard service per user owns the screen.** The edge panel, CLI, MCP server, hotkeys, CI
+- **One jander service per user owns the screen.** The edge panel, CLI, MCP server, hotkeys, CI
   and the scheduler are front doors that send jobs over one local socket (JSON-RPC). The socket is
   the current user's only: a Unix socket with mode 0600, a named pipe with a current-user ACL.
   Only the service opens the portal session, so the user approves once and every front door
   shares the grant. Closing the UI doesn't stop jobs.
 - **Starts at login, after asking on first run.** Linux: a systemd user service named
-  `app-io.github.reshdesu.giskard.service` (tied to `graphical-session.target`), plus a `.desktop`
+  `app-io.github.reshdesu.jander.service` (tied to `graphical-session.target`), plus a `.desktop`
   file and icon with the same id; the portal reads the app id from the unit name, and every
-  giskard process also registers it (host Registry portal), so GNOME's dialog says "giskard" and
-  the screen grant is shared by the service and the CLI. `giskard autostart on | off | status`.
+  jander process also registers it (host Registry portal), so GNOME's dialog says "jander" and
+  the screen grant is shared by the service and the CLI. `jander autostart on | off | status`.
   Windows: the MSIX StartupTask (declared, visible in Settings and Task Manager), never a Run key;
-  nothing to switch on until giskard ships as an MSIX.
+  nothing to switch on until jander ships as an MSIX.
 - **Job queue and scheduler.** Screen jobs run one at a time per desktop (screen lock); deck
   builds, reports and OCR on saved shots run in parallel.
 - **Where screen jobs run.** On the user's desktop when they're idle or away, pausing the moment
@@ -68,17 +68,17 @@ https://claude.ai/artifact/6M9NRudvjpvvhuoXrBKbPq
 
 | Question | Result | What the design does |
 | --- | --- | --- |
-| Does giskard's own input count as "user activity"? | Yes on both. GNOME's idle time (Mutter IdleMonitor) went from 3.7 s to 0.13 s after one portal move; Windows' GetLastInputInfo from 1.6 s to 0.09 s after SendInput. | The runner records every input it sends. Activity within ~150 ms of our own input is ours; anything else, or the pointer not where we left it (cursor metadata / GetCursorPos), is the user, and the job pauses. |
-| Can a background process reuse the saved grant? | Yes: a detached process (no terminal) connected in 385 ms with no dialog and both screens. | The portal ties a grant to the caller's app id (taken from its systemd unit / cgroup). The service runs as its own app id (`io.github.reshdesu.giskard`, also fixing "An app" in the dialog), so the first service start asks once, then reuses its own grant. |
-| Hidden desktop on Linux? | Works. A nested `gnome-shell --headless --virtual-monitor 1920x1080` on its own D-Bus session came up in seconds; Mutter's own RemoteDesktop + ScreenCast API gave a session in 46 ms, 1920x1080 frames, and clicks and typing landed in an app. No portal dialog, because giskard owns that whole session. | Use it for scheduled jobs on Linux, but give it its **own home and config folders**: in the spike the app restored the user's own open documents and typing changed one (caught and restored, nothing saved to disk). Apps in the hidden desktop only see files the job is given. |
+| Does jander's own input count as "user activity"? | Yes on both. GNOME's idle time (Mutter IdleMonitor) went from 3.7 s to 0.13 s after one portal move; Windows' GetLastInputInfo from 1.6 s to 0.09 s after SendInput. | The runner records every input it sends. Activity within ~150 ms of our own input is ours; anything else, or the pointer not where we left it (cursor metadata / GetCursorPos), is the user, and the job pauses. |
+| Can a background process reuse the saved grant? | Yes: a detached process (no terminal) connected in 385 ms with no dialog and both screens. | The portal ties a grant to the caller's app id (taken from its systemd unit / cgroup). The service runs as its own app id (`io.github.reshdesu.jander`, also fixing "An app" in the dialog), so the first service start asks once, then reuses its own grant. |
+| Hidden desktop on Linux? | Works. A nested `gnome-shell --headless --virtual-monitor 1920x1080` on its own D-Bus session came up in seconds; Mutter's own RemoteDesktop + ScreenCast API gave a session in 46 ms, 1920x1080 frames, and clicks and typing landed in an app. No portal dialog, because jander owns that whole session. | Use it for scheduled jobs on Linux, but give it its **own home and config folders**: in the spike the app restored the user's own open documents and typing changed one (caught and restored, nothing saved to disk). Apps in the hidden desktop only see files the job is given. |
 
 ## The service (first slice, in code)
 
-`src/giskard/service/`: `transport` (where it listens and the key), `jobs` (queue), `server`,
+`src/jander/service/`: `transport` (where it listens and the key), `jobs` (queue), `server`,
 `client`. Messages are JSON over `multiprocessing.connection`:
 
-- Linux: Unix socket `$XDG_RUNTIME_DIR/giskard-<uid>/service.sock`, folder 0700, socket 0600.
-  Windows: named pipe `\\.\pipe\giskard-<user hash>-service` (default DACL: user, SYSTEM, admins).
+- Linux: Unix socket `$XDG_RUNTIME_DIR/jander-<uid>/service.sock`, folder 0700, socket 0600.
+  Windows: named pipe `\\.\pipe\jander-<user hash>-service` (default DACL: user, SYSTEM, admins).
 - Both: an HMAC handshake with a random 32-byte key in `service.key` (0600), so reaching the
   endpoint is not enough. Key and socket are removed when the service stops.
 - Methods: `ping`, `status`, `submit(kind, params, desktop)`, `jobs`, `job`, `wait`, `cancel`,
@@ -88,15 +88,15 @@ https://claude.ai/artifact/6M9NRudvjpvvhuoXrBKbPq
   cancel between steps; a failing job is recorded and the queue keeps going.
 - The screen backend opens on the first screen job and stays open, so the screen-sharing
   approval is shared by every front door.
-- "Person is back" pause (`presence.py`): every input giskard sends is stamped; if the OS idle
-  clock (Mutter IdleMonitor / GetLastInputInfo) was reset more than 150 ms after giskard's last
+- "Person is back" pause (`presence.py`): every input jander sends is stamped; if the OS idle
+  clock (Mutter IdleMonitor / GetLastInputInfo) was reset more than 150 ms after jander's last
   input, the person did it. A screen job then shows **paused** before its next step and resumes
   after 3 s of quiet. No idle source (hidden desktop) means nobody is there.
-- Scheduler (`schedule.py`): one YAML file per schedule in `~/.config/giskard/schedules/`
-  (Windows `%APPDATA%\giskard\schedules`): `job`, `params`, then `at: "08:30"` (or a list) with
+- Scheduler (`schedule.py`): one YAML file per schedule in `~/.config/jander/schedules/`
+  (Windows `%APPDATA%\jander\schedules`): `job`, `params`, then `at: "08:30"` (or a list) with
   optional `days: [mon, ...]`, or `every: 30m`. The service re-reads the folder every 10 s, so
   editing a file is enough. Runs missed while the computer was off are not replayed; broken
-  files are listed by `giskard schedules` with the reason.
+  files are listed by `jander schedules` with the reason.
 
 ## Current code (library layer)
 
@@ -130,14 +130,14 @@ captured buffer is larger than the logical size.
 
 ### Linux capture and input: one portal session
 
-GNOME 50 offers `org.freedesktop.portal.RemoteDesktop` v2 and `ScreenCast` v5. Giskard opens
+GNOME 50 offers `org.freedesktop.portal.RemoteDesktop` v2 and `ScreenCast` v5. jander opens
 **one RemoteDesktop session with screen cast attached**. The user sees one GNOME dialog that
 says exactly what is shared (which monitors, plus keyboard and pointer) and can say no. With
-`persist_mode=2` the portal returns a restore token, which Giskard stores in
-`~/.config/giskard/portal.json`; later runs pass it so the user isn't asked every time, and the
+`persist_mode=2` the portal returns a restore token, which jander stores in
+`~/.config/jander/portal.json`; later runs pass it so the user isn't asked every time, and the
 grant can be revoked in GNOME Settings at any time.
 
-- **Frames**: each shared monitor is a PipeWire stream. Giskard reads it with GStreamer
+- **Frames**: each shared monitor is a PipeWire stream. jander reads it with GStreamer
   (`pipewiresrc ! videoconvert ! appsink`), keeping the latest frame per stream.
 - **Pointer**: `NotifyPointerMotionAbsolute(stream, x, y)` places the pointer at an exact
   position in that monitor's stream coordinates. Absolute motion skips pointer acceleration
@@ -172,7 +172,7 @@ with `GetCursorPos`.
 ## Actions (the Bot)
 
 ```python
-from giskard import Bot
+from jander import Bot
 bot = Bot.connect()                     # portal on Linux, asks once
 bot.click("assets/save.png")            # find then click the centre
 bot.wait("assets/done.png", timeout=30) # poll until visible
@@ -187,13 +187,13 @@ debug screenshot with the search region and best candidate drawn on it.
 
 ## Teaching
 
-v1 is **record and replay**. `giskard record flow.yaml` watches mouse and keyboard. At each
+v1 is **record and replay**. `jander record flow.yaml` watches mouse and keyboard. At each
 click it saves a crop around the pointer (a 64x64 patch by default) and the click offset inside
 it, and writes a step. On replay each click step finds its crop on screen (so the button can
 have moved) and clicks at the same offset. Typing is collected into `type` steps. The YAML is
 meant to be edited: change thresholds, add `wait`, delete noise.
 
-The edge panel is the Recorder (record_link.py). While `giskard record` runs it sends the steps
+The edge panel is the Recorder (record_link.py). While `jander record` runs it sends the steps
 captured so far to the service every half second (`recording_sync`: verb, a short text, the crop
 path for clicks; typed text only as dots and "(hidden)"), and gets back what the panel asked
 for: Pause (captures nothing, keeps watching; the button reads Resume), Undo last step (deletes
@@ -228,7 +228,7 @@ and compare snapshots in CI, with an occasional check in real PowerPoint.
 
 ### Background jobs and scheduling
 
-A background service (`giskard daemon`, also usable from the CLI) runs a job queue with a
+A background service (`jander daemon`, also usable from the CLI) runs a job queue with a
 scheduler, for example five decks scheduled for Monday morning. Jobs that drive the screen run
 one at a time: either when the user is idle or away (pausing as soon as the user touches the
 mouse or keyboard), or on an isolated hidden desktop (Linux: a headless nested session; Windows: a
@@ -238,12 +238,12 @@ the background. The queue shows in the edge panel, with notifications when jobs 
 ### Hotkeys
 
 The person's own system-wide shortcuts start jobs. One YAML file per hotkey in the hotkeys folder
-(`~/.config/giskard/hotkeys/`, Windows `%APPDATA%\giskard\hotkeys\`): `keys` (at least one
+(`~/.config/jander/hotkeys/`, Windows `%APPDATA%\jander\hotkeys\`): `keys` (at least one
 modifier plus one key, e.g. `ctrl+alt+g`), `job` and `params` like a schedule, optional `desktop`
 and `enabled`. The service registers them at start together with the stop shortcut (Windows:
 RegisterHotKey; GNOME: one GlobalShortcuts session, so GNOME's dialog lists them all and the person
 can change any key). Clashes are reported, never silently dropped: the first file (by name) keeps a
-combo, and nothing may take the stop shortcut's. `giskard hotkeys` lists them with their state.
+combo, and nothing may take the stop shortcut's. `jander hotkeys` lists them with their state.
 Editing them in the UI comes with the edge panel and needs mockups first.
 
 ### Quick lookups
@@ -251,9 +251,9 @@ Editing them in the UI comes with the edge panel and needs mockups first.
 A hotkey takes the selected text (or a typed prompt) and opens a Google search, or a new chat on
 a chat site such as Gemini, types it and presses Enter. Shipped as ready-made templates.
 
-### App packs: teach giskard a tool or website
+### App packs: teach jander a tool or website
 
-Users teach giskard a desktop tool or website once: label its elements and name its actions
+Users teach jander a desktop tool or website once: label its elements and name its actions
 ("search product", "download image"). The pack is reusable and shareable, and scripts can loop
 over a data list (for example search each product, then download all its images), or automate
 analysis in a UI tool. Website automation respects the site's terms and rate limits.
@@ -267,26 +267,26 @@ a pass/fail exit code, and agent-driven runs through MCP.
 ### Working with agents
 
 Current agentic workflows (computer-use and browser agents, MCP tools) are a main audience:
-agents call giskard over MCP for deterministic image and text targets, saved scripts, app packs,
+agents call jander over MCP for deterministic image and text targets, saved scripts, app packs,
 test runs and deck building, instead of reasoning over raw screenshots for every click.
 
 ### To research
 
 A demand and market review: who needs screenshot decks, desktop visual testing and app packs,
 how current agent workflows (computer use, browser agents, MCP) handle these today, and where
-giskard complements them.
+jander complements them.
 
 ## Private desktops (built 2026-12-10, Linux)
 
-Invisible screens where giskard runs a script while the person keeps working (boards Desktops,
-DesktopFocus, DesktopsSetup). Opt-in (`~/.config/giskard/desktops.json`), off by default, offline.
+Invisible screens where jander runs a script while the person keeps working (boards Desktops,
+DesktopFocus, DesktopsSetup). Opt-in (`~/.config/jander/desktops.json`), off by default, offline.
 
 - **Linux:** `backends/mutter.py`. Each desktop is `mutter --headless --no-x11 --virtual-monitor WxH`
   on its own `dbus-daemon`, driven by Mutter's own RemoteDesktop + ScreenCast API (no portal
-  dialog: giskard owns that session; the person's screen and input are never touched). Frames
+  dialog: jander owns that session; the person's screen and input are never touched). Frames
   come over the person's PipeWire (needs WirePlumber to link the stream), input is absolute in
   stream pixels, apps started by a `launch:` step get a throwaway home that is deleted on close.
-  Needs the `mutter` binary; giskard never installs it (the page shows the command).
+  Needs the `mutter` binary; jander never installs it (the page shows the command).
 - **Service:** `desktops.py`, one thread per desktop. Methods `desktops`, `desktops_on`,
   `desktop_new|pause|resume|close|take_over|give_back|frame|input`. One run = one desktop; it stays
   after the run until closed. Stop (and Stop everything) ends the script and closes the desktop.
@@ -296,7 +296,7 @@ DesktopFocus, DesktopsSetup). Opt-in (`~/.config/giskard/desktops.json`), off by
   One path for both OSes.
 - **Take over:** pauses the script; mouse and keys over the live view go to the desktop (evdev
   codes, so the person's layout just works). Ctrl+Alt lets go; a click on the view takes them
-  again; Give back to giskard resumes from the same step.
+  again; Give back to jander resumes from the same step.
 - **Measured (headless container, software rendering):** 0.42 s from start to first frame, 52 fps
   while the pointer moves, 50 fps in the focus view through the service, 1.9 ms per tile frame,
   about 500 MB per desktop with gnome-calculator open (mutter alone ~265 MB on odin).
@@ -304,7 +304,7 @@ DesktopFocus, DesktopsSetup). Opt-in (`~/.config/giskard/desktops.json`), off by
   five runs in the Win 11 VM (2026-12-10):
   - Start 10.5 to 15 s, stop 1.3 s. A user session exists only after `wsb connect` (+21 to 30 s);
     before that `exec -r ExistingLogin` fails with 0x80070520.
-  - giskard's helper runs inside from mapped folders (host Python at the same path + PYTHONPATH,
+  - jander's helper runs inside from mapped folders (host Python at the same path + PYTHONPATH,
     read-only; the venv launcher doesn't work there), started with PowerShell Start-Process; up in 15 s.
     The host reaches it over TCP after a System-run firewall rule for its port.
   - Frames 50 to 95 ms round trip at 960 x 540 (grab inside 30 to 60 ms); typing lands. Both keep
@@ -313,10 +313,10 @@ DesktopFocus, DesktopsSetup). Opt-in (`~/.config/giskard/desktops.json`), off by
   - The Sandbox screen is the size of its window (1008 x 599 by default) and didn't follow a resize.
   - Memory about 2.1 GB per Sandbox (Linux desktop ~0.5 GB). Notepad isn't in the image.
 - **Windows, built (2026-12-11, DesktopsWindows board approved):** `backends/sandbox.py`
-  `SandboxDesktop`: `wsb start` with the host Python, giskard and its site-packages mapped read-only
+  `SandboxDesktop`: `wsb start` with the host Python, jander and its site-packages mapped read-only
   at the same paths plus a work folder (`C:\gk`); System-run firewall rule; `wsb connect` opens the
-  Sandbox window (its session) and giskard minimizes it right away without stealing focus; the helper
-  `giskard.sandbox_agent` starts hidden in that session and serves PNG frames and input over TCP
+  Sandbox window (its session) and jander minimizes it right away without stealing focus; the helper
+  `jander.sandbox_agent` starts hidden in that session and serves PNG frames and input over TCP
   (every connection must first send a random per-desktop token that the host writes into its own work
   folder; without it the agent hangs up, and it won't listen at all without a token) (preview polled at 4 fps; `grab()` always fresh). A helper error on capture or input means the window
   was closed: `SandboxClosed`, the desktop shows "Its Windows Sandbox window was closed" with **Start
@@ -327,10 +327,10 @@ DesktopFocus, DesktopsSetup). Opt-in (`~/.config/giskard/desktops.json`), off by
 
 ## Scripts and Failure pages (built 2026-12-10)
 
-The giskard window's other section (boards ScriptsPage, FailurePage). The panel's open button lands
+The jander window's other section (boards ScriptsPage, FailurePage). The panel's open button lands
 on Desktops while any are open, else on Scripts.
 
-- **Last runs:** `giskard/runs.py` keeps one JSON file per script under `<config>/runs` with its
+- **Last runs:** `jander/runs.py` keeps one JSON file per script under `<config>/runs` with its
   last run (running, done, error, idle) and where it ran (this screen or "Desktop N"). The
   service writes it from `play` jobs and private desktops; a record from a service that died reads
   as idle.
@@ -344,7 +344,7 @@ on Desktops while any are open, else on Scripts.
   that is still open it runs there (`desktop_rerun`).
 - **Words:** OCR (optional) names a picture by its text ("Connect"); without OCR it uses the file
   name unless that is just a number. Recorded scripts store `screen: [w, h]`.
-- **Windows:** same code; runs live under `%APPDATA%\giskard\runs`, Edit as text uses the
+- **Windows:** same code; runs live under `%APPDATA%\jander\runs`, Edit as text uses the
   default app (`os.startfile`). Covered by the offscreen UI tests on `windows-latest`.
 
 ## Both platforms, every feature
@@ -361,12 +361,12 @@ done, and how Windows is tested:
 | Stop shortcut (default Ctrl+Alt+End) | GlobalShortcuts portal (GNOME asks once, person can change the key) | RegisterHotKey | CI: send the hotkey during a run, assert it stops within 100 ms |
 | Local vision fallback | llama.cpp server (CUDA/Vulkan/CPU) | llama.cpp server (CUDA/Vulkan/CPU) | CI on CPU with the smallest model and a saved screenshot |
 | Offline mode | No network calls; offline model import | Same | CI job with networking disabled on both OSes |
-| MCP server | `giskard mcp` over stdio, portal session | Same over stdio | CI: MCP client runs screenshot/find/click against the live desktop |
+| MCP server | `jander mcp` over stdio, portal session | Same over stdio | CI: MCP client runs screenshot/find/click against the live desktop |
 | Signed, clean packages | Flathub and a .deb | SignPath-signed MSIX on GitHub Releases + winget, no one-file packer | CI: Defender scan and signature check of every PE; VM test with Smart App Control on |
 
 ## Edge panel (the always-reachable UI)
 
-Instead of a floating window, giskard lives in a panel that hides at a screen edge. Hidden,
+Instead of a floating window, jander lives in a panel that hides at a screen edge. Hidden,
 only a small arrow tab shows. Resting the pointer on the tab for 150 ms, or clicking it, slides
 the panel out in 200 ms with an ease-out; it slides back 350 ms after the pointer leaves. An
 invisible strip a few pixels wider than the tab (28 x 74 px around it, on the edge) counts as the
@@ -387,7 +387,7 @@ slide and the sweep becomes a still ring in the same colour.
 
 ## Owl states (one icon family for the whole app)
 
-Decided 2026-12-07. Every place that shows giskard's state uses the same owl from `assets/`,
+Decided 2026-12-07. Every place that shows jander's state uses the same owl from `assets/`,
 never a new drawing: full face (face line, wing swooshes) at 48 px and up, the simplified owl
 (outline, eyes, beak) below 48 px. A state changes the owl in only two ways, so it stays
 recognisable: the owl's colour, or one symbol at its top-right ear (where it goes depends on size,
@@ -400,7 +400,7 @@ never colour alone; each state also has its own shape and its own word.
 | Running | green (`success-text`) | none (the tab adds the green sweep) | Running | a job is on screen or in the background |
 | Paused | grey | pause bars | Paused: you're using the computer | a screen job waits for 3 s of quiet after the person moved the mouse or typed |
 | Waiting for permission | grey | small key | Needs your OK | the portal or Windows is waiting for the person's yes (screen sharing, input); never silent |
-| Recording | grey | REC: red dot in viewfinder corners | Recording | the person is teaching giskard |
+| Recording | grey | REC: red dot in viewfinder corners | Recording | the person is teaching jander |
 | Done | grey | green tick | Done | a run finished; stays until hovered or opened, not on a timer |
 | Needs a look | amber (`warning-text`) | tilted "!" in the same amber | Needs a look | a step failed or a target wasn't found |
 | Offline | asleep: grey outline, eyes closed, beak kept | none | Service not running | the background service isn't reachable |
@@ -409,7 +409,7 @@ Rules:
 - One symbol at a time, in one spot. Priority when several apply: Needs a look, Waiting for
   permission, Recording, Paused, Running, Done, Idle.
 - Recording and errors win over a running job; the job's own detail lives in the panel.
-- No info, play or sound-wave badges: giskard records clicks and keys, not audio, and a play
+- No info, play or sound-wave badges: jander records clicks and keys, not audio, and a play
   symbol clashes with the Run button.
 - Where each size is used: edge tab 10 px slot (symbol replaces the owl except for Needs a look,
   which keeps the owl); tray 16-24 px (simplified owl plus corner badge); notifications 48 px (full
@@ -421,10 +421,10 @@ Rules:
   64%). A bubble may come back only as a touch on big empty or Failure screens, mocked up first. The edge tab shows the same icon,
   12 px, in its upper slot in every state (approved 2026-12-09; `assets/tab/`), plus the sweep.
 - **Tray menu (approved 2026-12-09):** click the owl: a state line, Open panel, Stop everything
-  (only while something runs), Quit giskard (stops any script and the service, closes the owl and
-  the tab; autostart brings giskard back at the next login).
+  (only while something runs), Quit jander (stops any script and the service, closes the owl and
+  the tab; autostart brings jander back at the next login).
 - The Owl states board in the mockups is the drawing of record; build to it.
-- **One owl source:** body, eyes, beak and the closed eyes come from `giskard.ui.drawing`
+- **One owl source:** body, eyes, beak and the closed eyes come from `jander.ui.drawing`
   (`OWL_BODY`, `EYES`/`EYE_R`, `BEAK`, `CLOSED_EYES`); `tests/test_owl_shapes.py` fails if any
   asset or board drifts. Kept differences, on purpose: the full face (face line, wings) only at
   48 px and up. The sleeping (Offline) owl is the same filled owl with its eyes cut as closed
@@ -468,7 +468,7 @@ ligatures, tabular numbers) and JetBrains Mono for scripts and logs, both bundle
 
 ## Offline (air-gapped) use
 
-giskard works with no network at all. No telemetry and no update checks unless the user opts
+jander works with no network at all. No telemetry and no update checks unless the user opts
 in. An "Offline mode" setting blocks every network call (and turns off the API fallback). Fonts
 and everything else ship in the installer; vision models can be imported from a file or folder
 (USB drive) with a SHA-256 check. CI runs the test suite with networking disabled so this stays
@@ -476,30 +476,30 @@ true.
 
 ## Vision-model fallback (optional)
 
-When a template and OCR both fail, giskard can ask a small local vision model "where is the
+When a template and OCR both fail, jander can ask a small local vision model "where is the
 Save button?" on the current screenshot. Default: Holo2-4B; optional downloads: Qwen3-VL-2B
 (light, CPU or small GPU) and GroundGUI-8B (most accurate, 8 GB+ GPU). All are freely
 redistributable. They run through llama.cpp's `llama-server` (GGUF; CUDA, Vulkan or CPU) over
 local HTTP, with Ollama as an alternative; bringing your own Anthropic API key is a further
 option when not offline. Models are optional downloads or offline imports, never bundled. When
-the model rescues a step, giskard asks the user to confirm and offers to save a new template, so
+the model rescues a step, jander asks the user to confirm and offers to save a new template, so
 later runs stay deterministic. Skipped for licensing: OmniParser (AGPL) and Moondream (custom).
 Before fixing the default, benchmark Holo2-4B and Qwen3-VL-2B on odin.
 
 ## Agent access (MCP server)
 
-`giskard mcp` serves the Model Context Protocol on stdio (no network, no MCP library) so agents
-such as Claude can use giskard. Add it to an agent, for example Claude Code:
-`claude mcp add giskard -- giskard mcp`. It is a thin front door: each tool call becomes a job on
-the giskard service, so it reuses the one portal session (the user's own GNOME consent and restore
+`jander mcp` serves the Model Context Protocol on stdio (no network, no MCP library) so agents
+such as Claude can use jander. Add it to an agent, for example Claude Code:
+`claude mcp add jander -- jander mcp`. It is a thin front door: each tool call becomes a job on
+the jander service, so it reuses the one portal session (the user's own GNOME consent and restore
 token), waits its turn behind other screen jobs, and pauses while the person uses the computer.
 It works the same on Windows.
 
-Tools: `giskard_screenshot` (PNG, or JPEG on request; longest side 1568 px, with the mapping back to
-desktop coordinates), `giskard_find` (image template or OCR text, desktop coordinates and scores,
-best score when missing), `giskard_click` (point, image or text), `giskard_type`, `giskard_press`,
-`giskard_drag`, `giskard_scroll`, `giskard_save_template` (teach once: save a crop for scripts),
-`giskard_list_scripts`, `giskard_run_script`, plus `status`, `jobs`, `job`, `cancel`, `stop_all`,
+Tools: `jander_screenshot` (PNG, or JPEG on request; longest side 1568 px, with the mapping back to
+desktop coordinates), `jander_find` (image template or OCR text, desktop coordinates and scores,
+best score when missing), `jander_click` (point, image or text), `jander_type`, `jander_press`,
+`jander_drag`, `jander_scroll`, `jander_save_template` (teach once: save a crop for scripts),
+`jander_list_scripts`, `jander_run_script`, plus `status`, `jobs`, `job`, `cancel`, `stop_all`,
 `schedules`. Read-only and acting tools carry MCP annotations. All coordinates are desktop logical
 pixels, as in scripts.
 
@@ -508,12 +508,12 @@ Guards:
 - **Off by default:** nothing listens; it runs only when the person adds it to an agent's config.
 - **Consent per agent on first use:** the agent's name comes from the MCP handshake. Agent apps
   that support MCP elicitation ask the person there ("Let Claude Code see your screen and use your
-  mouse and keyboard through giskard?"), so the model can't answer for them; otherwise the tool
-  replies with `giskard agents allow "NAME"` for the person to run. `giskard agents` lists, allows
-  and forgets. Answers live in `agents.json` in giskard's config folder. Status and job tools need
+  mouse and keyboard through jander?"), so the model can't answer for them; otherwise the tool
+  replies with `jander agents allow "NAME"` for the person to run. `jander agents` lists, allows
+  and forgets. Answers live in `agents.json` in jander's config folder. Status and job tools need
   no consent.
 - **Stop shortcut wins:** Ctrl+Alt+End cancels the running agent job (typing stops within 16
-  characters) and holds all agent input until the person runs `giskard agents resume`. There is no
+  characters) and holds all agent input until the person runs `jander agents resume`. There is no
   tool to resume.
 - **Indicator:** the service reports `agents.driving` and `agents.last` in `status`; the edge tab
   and tray will show it (mockup first).
@@ -523,7 +523,7 @@ Measured on the fake backend (2026-12-08, cloud CPU): press 0.4 ms, click 53 ms 
 Bot's click delay), screenshot 46 ms PNG / 14 ms JPEG per call, end to end through the service.
 
 Other Linux MCP servers exist (for example wayland-mcp and computer-use-linux, which also use the
-portal or AT-SPI); giskard's angle is image and text targets that replay deterministically, saved
+portal or AT-SPI); jander's angle is image and text targets that replay deterministically, saved
 scripts, and the same tool on Linux and Windows.
 
 ## Release and antivirus
@@ -533,7 +533,7 @@ Confirmed 2026-12-07. Full review: https://claude.ai/artifact/6M9NRudvjpvvhuoXrB
 Windows: a signed MSIX downloaded from GitHub Releases is the main channel (signed MSI if MSIX
 causes trouble), the same file for connected and air-gapped machines, plus a winget manifest
 pointing at it. No Microsoft Store. Ubuntu: Flathub, plus a .deb on GitHub Releases for offline
-installs. Developers: `pipx install giskard` from PyPI.
+installs. Developers: `pipx install jander` from PyPI.
 
 Build: a folder layout inside the package (official embeddable CPython plus a small signed
 launcher, or Nuitka standalone; a spike scans both). Never a one-file self-extracting build, no
@@ -549,8 +549,8 @@ person's computer with a phone code) for the remaining third-party DLLs. No EV, 
 Release gate: Defender scan (`MpCmdRun`, fresh signatures) of the signed package on
 `windows-latest`, ClamAV on Ubuntu, signature check of every PE file; any hit blocks the release.
 Publish SHA-256 hashes, an SBOM and a build attestation. VirusTotal upload is a manual maintainer
-step, never done by giskard. Any false positive is reported the same day to Microsoft and the
-vendor. A docs page lets enterprises allow giskard by publisher. Behaviour stays transparent
+step, never done by jander. Any false positive is reported the same day to Microsoft and the
+vendor. A docs page lets enterprises allow jander by publisher. Behaviour stays transparent
 (visible tab and tray, explicit consent, no hidden input capture). The first weeks of a new
 release may show a SmartScreen prompt until reputation builds; the download page says so.
 
@@ -595,7 +595,7 @@ named after the version, else Unreleased; `tools/release/notes.py`). Then the CI
 sdist (the wheel is installed in a clean venv outside the repo and must report the tag's version
 and find its assets), Defender and ClamAV scans, an SBOM of the wheel with its dependencies
 (CycloneDX), SHA256SUMS, build provenance, and a draft release. Actions are pinned to commit SHAs.
-The wheel carries `assets/` and `design/tokens.json` under `giskard/_data/` (`giskard.resources`
+The wheel carries `assets/` and `design/tokens.json` under `jander/_data/` (`jander.resources`
 finds them there, or in the repo). Steps 1-3 for installers and signing, and PyPI, are still to do.
 The full target:
 
@@ -626,7 +626,7 @@ for air-gapped machines.
 | Capture -> find (region) -> pointer move sent | 3.8 ms |
 | Portal session open with the saved grant (no dialog) | 256-298 ms |
 
-Rule: measure, don't assume. `giskard bench` reproduces these.
+Rule: measure, don't assume. `jander bench` reproduces these.
 
 ## Mockups at real size
 
@@ -649,7 +649,7 @@ written down and approved.
 Every screen is scored in all four themes (light, dark, light high contrast, dark high contrast).
 A board with no frame for a theme, or no `data-ui` regions, leaves nothing to score against, so
 the screen **fails** for that theme (rule from the person, 2026-12-08). Boards mark each frame
-with `data-theme="light|dark|light-hc|dark-hc"`; `giskard.ui.fidelity.gaps()` lists what a board
+with `data-theme="light|dark|light-hc|dark-hc"`; `jander.ui.fidelity.gaps()` lists what a board
 still lacks, before any pixels are compared.
 
 **Built (2026-12-11): `tools/fidelity/score.py`.** For each window frame on a board (GNOME and
@@ -681,7 +681,7 @@ marks numbers (.num), no QLabel indent.
 **No extras.** Nothing goes into the app that no board shows: no widget, tooltip, menu entry,
 popup, notification, state or interaction (hover, focus) without a mockup first. Every element
 the app can show carries its board's `data-ui` name (`objectName` in Qt, or a name in
-`giskard.ui.app.inventory()` for states and interactions), and `tests/test_no_extras.py` fails on
+`jander.ui.app.inventory()` for states and interactions), and `tests/test_no_extras.py` fails on
 any name that no board has. It runs in CI on Ubuntu and Windows, and before any UI is reported as
 done. (Added 2026-12-08 after a tab tooltip and a tray menu went in without mockups.)
 
@@ -699,8 +699,8 @@ installer.
   replay and the recorder's cropping are tested without a display.
 - GitHub Actions runs the suite on `ubuntu-latest` and `windows-latest`; the Windows job also
   runs a live smoke test of the Windows backend.
-- `giskard doctor` checks the live setup on a real desktop (portal versions, PipeWire, uinput
-  access, Tesseract) and `giskard doctor --live` opens a portal session and does a round trip.
+- `jander doctor` checks the live setup on a real desktop (portal versions, PipeWire, uinput
+  access, Tesseract) and `jander doctor --live` opens a portal session and does a round trip.
 
 ## Roadmap
 
@@ -715,15 +715,15 @@ installer.
 | later | Playwright add-on |
 
 ## Protected apps (games) (decided 2026-12-09)
-giskard takes no screenshots and sends no clicks, keys or moves while a protected app runs
-(`src/giskard/protected.py`, enforced in `Bot` before every grab and input, and before recording).
-The list is `protected.txt` in giskard's config folder: the person's games (Wakfu, Dofus), any
+jander takes no screenshots and sends no clicks, keys or moves while a protected app runs
+(`src/jander/protected.py`, enforced in `Bot` before every grab and input, and before recording).
+The list is `protected.txt` in jander's config folder: the person's games (Wakfu, Dofus), any
 Steam game (`steamapps/common` in a process's path, Proton included), and anti-cheat services
 (EasyAntiCheat, BattlEye, Vanguard, FACEIT, ACE, nProtect, XIGNCODE); users add more. Detection
 only reads the running process list, like a task manager: no opening, reading or injecting into
 other processes, no drivers, so there is nothing for anti-cheat to flag. On by default in every
-build and in CI; the only override is a line `GISKARD_DEV_ALLOW_PROTECTED=1` in `.env.local` at the root of a
-git checkout (gitignored). It is read only when giskard runs from that checkout, so installed and
+build and in CI; the only override is a line `JANDER_DEV_ALLOW_PROTECTED=1` in `.env.local` at the root of a
+git checkout (gitignored). It is read only when jander runs from that checkout, so installed and
 packaged builds can never be overridden, and an environment variable alone does nothing
 (`tests/test_protected.py` also fails if `.env.local` is ever tracked). A job that hits the guard fails with a plain
 message; an on-screen "paused for a game" state needs a mockup first.

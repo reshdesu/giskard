@@ -33,7 +33,7 @@ DURATION_MS = 200
 HIDE_DELAY_MS = 350
 TAB_DWELL_MS = 120          # hovering the tab itself opens after a short dwell, so it can be dragged
 DRAG_SLOP = 6
-BYPASS = os.environ.get("GISKARD_PANEL_BYPASS", "1") == "1"
+BYPASS = os.environ.get("JANDER_PANEL_BYPASS", "1") == "1"
 
 
 def animations_enabled() -> bool:
@@ -292,7 +292,7 @@ class EdgePanel(QWidget):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--state", default=os.path.expanduser("~/.config/giskard/edge-panel.json"))
+    ap.add_argument("--state", default=os.path.expanduser("~/.config/jander/edge-panel.json"))
     ap.add_argument("--log", default="")
     ap.add_argument("--seconds", type=int, default=0)
     a = ap.parse_args()

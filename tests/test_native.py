@@ -5,7 +5,7 @@ import sys
 
 import pytest
 
-from giskard import native
+from jander import native
 
 
 def test_parse_line():

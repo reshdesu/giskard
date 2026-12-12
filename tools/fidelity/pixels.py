@@ -1,6 +1,6 @@
 """Pixel score for the parts that have no regions to measure: the edge tab (painted), the drag strips and
 hint, and the private-desktop setup cards (DesktopsSetup, Windows dialog on DesktopsWindows). The tray
-menu is drawn by the system, not by giskard, so it gets a content check instead (same rows, same words).
+menu is drawn by the system, not by jander, so it gets a content check instead (same rows, same words).
 
 Pixel score, per copy on a board and per theme:
   size    35 %: the drawn content's bounding box in both pictures (full marks within 4 px, none at 24 px)
@@ -8,7 +8,7 @@ Pixel score, per copy on a board and per theme:
                 1 px blur (anti-aliasing differs between Chromium and Qt), with the best alignment within
                 3 px: full marks within dE 3, none at dE 15
 Parts the app draws see-through (tab corners, strips, hint) are laid over what the board shows behind
-that element, so only giskard's own pixels count.
+that element, so only jander's own pixels count.
 usage: .venv/bin/python tools/fidelity/pixels.py [--themes light,dark] [--out /tmp/fidpx]
 """
 from __future__ import annotations
@@ -188,7 +188,7 @@ def compare(board, app, edge_bg=None):
 
 # -- the app side ---------------------------------------------------------------------------
 def ui_for(theme):
-    from giskard.ui import app as A
+    from jander.ui import app as A
     A._reduced_motion = lambda: True              # still pictures: the board's reduced-motion look
     _, ui = A.build(theme, "left", poll=False)
     return ui
@@ -245,8 +245,8 @@ def setup_shot(qa, theme, os_, st, then, name, width=None):
 
 
 def panel_row_shot(qa, theme, tmp):
-    from giskard.ui import panel as PM
-    from giskard.ui.drawing import colours
+    from jander.ui import panel as PM
+    from jander.ui.drawing import colours
     PM.hint_seen_path = lambda: tmp / "hint-seen"
     p = PM.build_panel(colours(theme), "left", "Ctrl+Alt+End", lambda *a, **k: None, Path("/nonexistent"), theme,
                        open_window=lambda: None)

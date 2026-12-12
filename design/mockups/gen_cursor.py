@@ -1,4 +1,4 @@
-"""Cursor board: the owl foot that shows while giskard drives the mouse (for review, 2026-12-09).
+"""Cursor board: the owl foot that shows while jander drives the mouse (for review, 2026-12-09).
 Owl foot pointer variants (round 4: three chubby toes, cute like the logo) at 24/32/48 px, light and dark desktops, colour-blind previews, Windows (system
 cursor swap) vs GNOME Wayland (a claw badge that rides beside the person's own arrow), hover and
 click feedback, reduce motion. Mockup only: nothing is built yet."""
@@ -217,7 +217,7 @@ def feedback():
           f'<div style="position:absolute;left:61px;top:79px">{badge(16)}</div></div>'
           f'<div style="font-size:12px;font-weight:600;color:{L["text"]}">GNOME click</div>{small("same ring, drawn by the badge")}</div>')
     return card("light", f'''{h2("Hover and click feedback (shown at 48 px)")}
-{p("The claw tip never leaves the click point: the grip turns the foot around that tip. Only a click and a drag move anything; hovering adds one thin ring (focus blue) so you can see what giskard is about to press.")}
+{p("The claw tip never leaves the click point: the grip turns the foot around that tip. Only a click and a drag move anything; hovering adds one thin ring (focus blue) so you can see what jander is about to press.")}
 <div style="display:flex;gap:18px;flex-wrap:wrap">{frames}</div>
 <div style="display:flex;gap:40px;align-items:flex-start;margin-top:6px">
 <div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:14px;font-weight:600">Reduce motion on (GNOME "Animations" off, Windows "Animation effects" off)</div>
@@ -225,10 +225,10 @@ def feedback():
 <div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:14px;font-weight:600">On GNOME</div><div style="display:flex;gap:18px">{gn}</div></div></div>''')
 
 def os_panel():
-    win = card("light", f'''{h2("Windows: the owl foot replaces the system pointer while giskard drives")}
+    win = card("light", f'''{h2("Windows: the owl foot replaces the system pointer while jander drives")}
 <div style="display:flex;gap:12px;align-items:flex-start">
 <div style="display:flex;flex-direction:column;gap:6px">{os_scene("light", "you")}{small("You: your own pointer")}</div>
-<div style="display:flex;flex-direction:column;gap:6px">{os_scene("light", "win")}{small("giskard drives: arrow, hand and I-beam all become the owl foot")}</div>
+<div style="display:flex;flex-direction:column;gap:6px">{os_scene("light", "win")}{small("jander drives: arrow, hand and I-beam all become the owl foot")}</div>
 <div style="display:flex;flex-direction:column;gap:6px">{os_scene("dark", "win")}{small("Same on a dark desktop")}</div></div>
 {p("How: <span class=mono>SetSystemCursor</span> with one .cur file (32, 48, 64, 96 and 128 px; Windows picks the size for the display scale and your pointer size setting). "
    "Put back with <span class=mono>SystemParametersInfo(SPI_SETCURSORS)</span> the moment a job ends, pauses because you touched the mouse, or Stop everything is pressed, "
@@ -236,10 +236,10 @@ def os_panel():
     gn = card("light", f'''{h2("GNOME Wayland: your arrow stays, a claw badge rides beside it")}
 <div style="display:flex;gap:12px;align-items:flex-start">
 <div style="display:flex;flex-direction:column;gap:6px">{os_scene("light", "gnome-you")}{small("You: your own pointer")}</div>
-<div style="display:flex;flex-direction:column;gap:6px">{os_scene("light", "gnome")}{small("giskard drives: 16 px badge below-right of the tip")}</div>
+<div style="display:flex;flex-direction:column;gap:6px">{os_scene("light", "gnome")}{small("jander drives: 16 px badge below-right of the tip")}</div>
 <div style="display:flex;flex-direction:column;gap:6px">{os_scene("dark", "gnome")}{small("Same on a dark desktop")}</div></div>
 {p("Why a badge: Wayland lets no app change the global pointer. How: a tiny click-through window (Qt under XWayland, override-redirect, empty input shape), the same trick the edge panel spike proved. "
-   "giskard already knows where the pointer is, because it puts it there with the portal's absolute moves, so the badge follows each move step with no tracking. "
+   "jander already knows where the pointer is, because it puts it there with the portal's absolute moves, so the badge follows each move step with no tracking. "
    "Feasibility: likely, needs a short spike to measure. Limits to check: about one frame of lag behind the pointer; it sits under GNOME's own top bar, menus and the overview; "
    "with fractional scaling XWayland may blur it, so it is drawn at 2x. Not chosen: a GNOME Shell extension (could swap the real pointer, but it is one more thing to install and breaks with GNOME releases).")}''')
     return win + gn
@@ -250,16 +250,16 @@ if __name__ == "__main__":
     heads = "".join(f'<div style="grid-column:span 2;font-size:12px;font-weight:600;text-align:center">{h}</div>' for h in
                     ("As drawn", "Protanopia", "Deuteranopia", "Tritanopia", "Greyscale", "Shape only (high contrast)"))
     body = f'''{FILTERS}<div class="gk" data-theme="light" style="width:1280px;box-sizing:border-box;padding:24px;background:{L["bg"]};color:{L["text"]};display:flex;flex-direction:column;gap:20px">
-<div><h1 style="font-size:22px;font-weight:600">Pointer while giskard drives: a cute little owl foot (A selected Dec 10)</h1>
-{p("While giskard has the mouse, the pointer becomes an owl foot, so you can tell at a glance who is in control. The moment you move the mouse, giskard pauses and your own pointer is back at once (no fade). "
+<div><h1 style="font-size:22px;font-weight:600">Pointer while jander drives: a cute little owl foot (A selected Dec 10)</h1>
+{p("While jander has the mouse, the pointer becomes an owl foot, so you can tell at a glance who is in control. The moment you move the mouse, jander pauses and your own pointer is back at once (no fade). "
    "Round 4: a cute cartoon bird foot in the logo's chubby filled style: three short round toes fanned forward, tiny dark claw tips, brand green #468C4E, a bold dark outline with a thin white halo so it reads on light, dark and busy desktops. The middle toe points up-left like an arrow; its claw tip is always the click point. "
    "Real sizes 24, 32 and 48 px (1 CSS px = 1 logical px).")}</div>
 <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:20px">{vcards}</div>
-{card("light", h2("Colour-blind safe: the shape carries it, colour is a bonus") + p("Each variant through colour-blindness simulations (Machado 2009) and greyscale, on light and dark. The foot shape, dark claws and white halo stay distinct in every one. With a high contrast theme on, giskard uses the shape-only version (white and black, like the system pointer).") +
+{card("light", h2("Colour-blind safe: the shape carries it, colour is a bonus") + p("Each variant through colour-blindness simulations (Machado 2009) and greyscale, on light and dark. The foot shape, dark claws and white halo stay distinct in every one. With a high contrast theme on, jander uses the shape-only version (white and black, like the system pointer).") +
       f'<div style="display:grid;grid-template-columns:130px repeat(12,1fr);gap:6px 6px;align-items:center"><div></div>{heads}{cb}</div>')}
 {os_panel()}
 {feedback()}
 </div>'''
-    html = page("giskard pointer: owl talon", body, props='{"$preview":{"width":1280,"height":2600}}')
+    html = page("jander pointer: owl talon", body, props='{"$preview":{"width":1280,"height":2600}}')
     open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "Cursor.dc.html"), "w").write(html)
     print("ok", len(html))

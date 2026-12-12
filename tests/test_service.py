@@ -1,4 +1,4 @@
-"""The giskard service: socket, job queue, screen lock, client. Runs on Linux and Windows CI."""
+"""The jander service: socket, job queue, screen lock, client. Runs on Linux and Windows CI."""
 
 import os
 import shutil
@@ -10,16 +10,16 @@ import uuid
 
 import pytest
 
-from giskard.service import Client, JobQueue, JobState, Service
-from giskard.service.client import ServiceError
+from jander.service import Client, JobQueue, JobState, Service
+from jander.service.client import ServiceError
 
 
 @pytest.fixture
 def runtime(monkeypatch):
     d = tempfile.mkdtemp(prefix="gsk")              # short path: Unix socket paths max ~107 chars
-    monkeypatch.setenv("GISKARD_RUNTIME_DIR", d)
-    monkeypatch.setenv("GISKARD_PIPE_TAG", "-" + uuid.uuid4().hex[:8])
-    monkeypatch.setenv("GISKARD_SCHEDULES_DIR", os.path.join(d, "schedules"))
+    monkeypatch.setenv("JANDER_RUNTIME_DIR", d)
+    monkeypatch.setenv("JANDER_PIPE_TAG", "-" + uuid.uuid4().hex[:8])
+    monkeypatch.setenv("JANDER_SCHEDULES_DIR", os.path.join(d, "schedules"))
     yield d
     shutil.rmtree(d, ignore_errors=True)
 
@@ -160,7 +160,7 @@ def test_wrong_key_is_refused(service, runtime):
     from multiprocessing import AuthenticationError
     from multiprocessing.connection import Client as Raw
 
-    from giskard.service.transport import endpoint
+    from jander.service.transport import endpoint
     address, family = endpoint()
     with pytest.raises((AuthenticationError, EOFError, ConnectionError, OSError)):
         Raw(address, family, authkey=b"x" * 32).send_bytes(b'{"method":"ping"}')
@@ -170,13 +170,13 @@ def test_wrong_key_is_refused(service, runtime):
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Unix permissions")
 def test_socket_and_key_are_private(service, runtime):
-    from giskard.service.transport import endpoint
+    from jander.service.transport import endpoint
     assert os.stat(endpoint()[0]).st_mode & 0o777 == 0o600
     assert os.stat(os.path.join(runtime, "service.key")).st_mode & 0o777 == 0o600
 
 
 def test_client_says_when_not_running(runtime):
-    from giskard.service import ServiceNotRunning
+    from jander.service import ServiceNotRunning
     with pytest.raises(ServiceNotRunning):
         Client(timeout=0.5)
 

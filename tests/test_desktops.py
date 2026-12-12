@@ -8,9 +8,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from giskard.backends.fake import FakeBackend
-from giskard.desktops import Desktops, describe
-from giskard.script import Script, Step
+from jander.backends.fake import FakeBackend
+from jander.desktops import Desktops, describe
+from jander.script import Script, Step
 
 
 class FakeDesktop(FakeBackend):
@@ -167,7 +167,7 @@ def test_describe_never_shows_typed_text():
 
 
 def test_service_methods_and_stop_everything(tmp_path):
-    from giskard.service.server import Service
+    from jander.service.server import Service
     svc = Service("fake", schedules=False, desktop_opener=FakeDesktop, desktops_config=tmp_path / "d.json")
     svc.desktops.avail = ready
     m = svc._methods
@@ -180,13 +180,13 @@ def test_service_methods_and_stop_everything(tmp_path):
 
 
 needs_mutter = pytest.mark.skipif(
-    not (os.environ.get("GISKARD_TEST_MUTTER") and shutil.which("mutter")),
-    reason="set GISKARD_TEST_MUTTER=1 (needs mutter, PipeWire and WirePlumber; never touches your own screen)")
+    not (os.environ.get("JANDER_TEST_MUTTER") and shutil.which("mutter")),
+    reason="set JANDER_TEST_MUTTER=1 (needs mutter, PipeWire and WirePlumber; never touches your own screen)")
 
 
 @needs_mutter
 def test_real_private_desktop_types_into_an_app(tmp_path):
-    from giskard.backends.mutter import MutterDesktop
+    from jander.backends.mutter import MutterDesktop
     d = MutterDesktop("test", (1280, 720), log_dir=tmp_path)
     try:
         # odin and a warm container: ~0.4 s. A cold CI runner (first mutter start, software
@@ -199,7 +199,7 @@ def test_real_private_desktop_types_into_an_app(tmp_path):
         time.sleep(1)
         assert np.abs(d.grab().image.astype(int) - before).sum() > 0      # the app reacted
         f0, t = d.frames, time.perf_counter()
-        from giskard.geometry import Point
+        from jander.geometry import Point
         for i in range(60):
             d.move(Point(100 + i * 10, 300))
             time.sleep(1 / 60)

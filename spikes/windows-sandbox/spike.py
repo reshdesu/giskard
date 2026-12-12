@@ -1,11 +1,11 @@
-"""Windows Sandbox as a giskard private desktop: the spike (2026-12-10).
+"""Windows Sandbox as a jander private desktop: the spike (2026-12-10).
 
 Run in the test VM's logged-on desktop session (wsb needs it; over SSH use an /it scheduled task),
-with the giskard venv:  .venv\\Scripts\\python spikes\\windows-sandbox\\spike.py
+with the jander venv:  .venv\\Scripts\\python spikes\\windows-sandbox\\spike.py
 Writes C:\\gk-spike-out\\result.json, a log and JPEGs. Questions it answers, each timed:
  1. How long does a Sandbox take to start, and to stop?
  2. Does a command run as ExistingLogin before `wsb connect`? (docs: no user session until then)
- 3. Can giskard's helper run inside from mapped folders (host Python + repo, read-only)?
+ 3. Can jander's helper run inside from mapped folders (host Python + repo, read-only)?
  4. Frames and input over TCP: frame time and rate at 960 x 540, typing into Notepad.
  5. With the Sandbox window minimized, do frames still change and input still land?
  6. After `tscon <session> /dest:console` inside and the window closed, do they still work?
@@ -153,14 +153,14 @@ def main():
             "@echo off\necho marker> C:\\gk-out\\marker.txt\n" + env
             + f'"{py}" -c "import sys; print(sys.version)" > C:\\gk-out\\py.txt 2>&1\n'
             + f'"{py}" -c "import numpy, cv2; print(numpy.__version__, cv2.__version__)" > C:\\gk-out\\cv2.txt 2>&1\n'
-            + f'"{py}" -c "import giskard.backends.windows as w; print(w.WindowsBackend().monitors())" > C:\\gk-out\\backend.txt 2>&1\n')
+            + f'"{py}" -c "import jander.backends.windows as w; print(w.WindowsBackend().monitors())" > C:\\gk-out\\backend.txt 2>&1\n')
         step("3a diag exec exit", exec_(sid, r"cmd /c C:\gk-out\diag.cmd", timeout=120))
         for name in ("marker", "py", "cv2", "backend"):
             p = OUT / f"{name}.txt"
             step(f"3a {name}", p.read_text(errors="replace").strip()[-400:] if p.exists() else "(missing)")
         (OUT / "agent.cmd").write_text("@echo off\n" + env + f'"{py}" "{REPO / "spikes" / "windows-sandbox" / "agent.py"}"'
                                        + " > C:\\gk-out\\agent.log 2>&1\n")
-        step("3 firewall rule exit", exec_(sid, f"netsh advfirewall firewall add rule name=giskard-agent dir=in "
+        step("3 firewall rule exit", exec_(sid, f"netsh advfirewall firewall add rule name=jander-agent dir=in "
                                                 f"action=allow protocol=TCP localport={PORT}", "System"))
         step("3 agent exec exit", exec_(sid, 'powershell -NoProfile -c "Start-Process cmd -ArgumentList '
                                              "'/c C:\\gk-out\\agent.cmd' -WindowStyle Hidden\""))

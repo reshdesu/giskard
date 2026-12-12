@@ -1,4 +1,4 @@
-"""Live smoke test of the Windows backend. Runs only on Windows with GISKARD_WINDOWS_LIVE=1
+"""Live smoke test of the Windows backend. Runs only on Windows with JANDER_WINDOWS_LIVE=1
 (set in CI on the windows-latest runner, which has an interactive desktop)."""
 
 import os
@@ -7,13 +7,13 @@ import sys
 import pytest
 
 pytestmark = pytest.mark.skipif(
-    sys.platform != "win32" or os.environ.get("GISKARD_WINDOWS_LIVE") != "1",
+    sys.platform != "win32" or os.environ.get("JANDER_WINDOWS_LIVE") != "1",
     reason="needs a Windows desktop session")
 
 
 def test_capture_and_exact_pointer_move():
-    from giskard.backends.windows import WindowsBackend, cursor_pos
-    from giskard.geometry import Point
+    from jander.backends.windows import WindowsBackend, cursor_pos
+    from jander.geometry import Point
 
     with WindowsBackend() as be:
         mons = be.monitors()
@@ -28,8 +28,8 @@ def test_capture_and_exact_pointer_move():
 
 
 def test_bot_finds_what_it_captured():
-    from giskard import Bot, Rect
-    from giskard.backends.windows import WindowsBackend
+    from jander import Bot, Rect
+    from jander.backends.windows import WindowsBackend
 
     with Bot(WindowsBackend(), debug_dir=None) as bot:
         f = bot.screenshot()
@@ -43,13 +43,13 @@ def test_bot_finds_what_it_captured():
 
 def test_idle_clock_and_injected_input():
     """Spike: does our own SendInput reset Windows' idle clock (GetLastInputInfo)?
-    The service needs this to tell 'user is away' from 'giskard is moving the mouse'."""
+    The service needs this to tell 'user is away' from 'jander is moving the mouse'."""
     import ctypes
     import time
     from ctypes import wintypes
 
-    from giskard.backends.windows import WindowsBackend
-    from giskard.geometry import Point
+    from jander.backends.windows import WindowsBackend
+    from jander.geometry import Point
 
     class LASTINPUTINFO(ctypes.Structure):
         _fields_ = [("cbSize", wintypes.UINT), ("dwTime", wintypes.DWORD)]
@@ -78,10 +78,10 @@ def test_recorder_hooks_record_clicks_and_typing_then_replay_finds_them(tmp_path
     import time
     import tkinter as tk
 
-    from giskard import Bot
-    from giskard.backends.windows import WindowsBackend
-    from giskard.geometry import Point
-    from giskard.record_windows import WindowsRecorder
+    from jander import Bot
+    from jander.backends.windows import WindowsBackend
+    from jander.geometry import Point
+    from jander.record_windows import WindowsRecorder
 
     root = tk.Tk()
     root.geometry("600x400+100+100")
@@ -145,14 +145,14 @@ def test_mcp_agent_sees_finds_and_clicks_on_the_real_desktop(tmp_path, monkeypat
     import threading
     import uuid
 
-    from giskard.backends.windows import cursor_pos
-    from giskard.mcp import Consent, McpServer
-    from giskard.service import Service
+    from jander.backends.windows import cursor_pos
+    from jander.mcp import Consent, McpServer
+    from jander.service import Service
 
-    monkeypatch.setenv("GISKARD_RUNTIME_DIR", tempfile.mkdtemp(prefix="gsk"))
-    monkeypatch.setenv("GISKARD_PIPE_TAG", "-" + uuid.uuid4().hex[:8])
-    monkeypatch.setenv("GISKARD_SCHEDULES_DIR", str(tmp_path / "schedules"))
-    monkeypatch.setenv("GISKARD_AGENTS_FILE", str(tmp_path / "agents.json"))
+    monkeypatch.setenv("JANDER_RUNTIME_DIR", tempfile.mkdtemp(prefix="gsk"))
+    monkeypatch.setenv("JANDER_PIPE_TAG", "-" + uuid.uuid4().hex[:8])
+    monkeypatch.setenv("JANDER_SCHEDULES_DIR", str(tmp_path / "schedules"))
+    monkeypatch.setenv("JANDER_AGENTS_FILE", str(tmp_path / "agents.json"))
     Consent().set("CI Agent", True)
     svc = Service("windows", debug_dir=str(tmp_path / "debug"))
     ready = threading.Event()
@@ -172,14 +172,14 @@ def test_mcp_agent_sees_finds_and_clicks_on_the_real_desktop(tmp_path, monkeypat
                 assert not r["isError"], r
             return res
 
-        shot = talk(("giskard_screenshot", {}))[0]
+        shot = talk(("jander_screenshot", {}))[0]
         assert shot["content"][0]["type"] == "image"
         meta = json.loads(shot["content"][1]["text"])
         cx, cy = meta["x"] + meta["width"] / 2, meta["y"] + meta["height"] / 2
         png = str(tmp_path / "centre.png")
-        r = talk(("giskard_save_template", {"region": [cx - 40, cy - 40, 80, 80], "path": png}),
-                 ("giskard_find", {"image": png}),
-                 ("giskard_click", {"at": [cx + 7, cy + 5]}))
+        r = talk(("jander_save_template", {"region": [cx - 40, cy - 40, 80, 80], "path": png}),
+                 ("jander_find", {"image": png}),
+                 ("jander_click", {"at": [cx + 7, cy + 5]}))
         found = json.loads(r[1]["content"][0]["text"])
         assert found["matches"] and found["matches"][0]["score"] > 0.95, found   # (a flat centre may match elsewhere)
         got = cursor_pos()

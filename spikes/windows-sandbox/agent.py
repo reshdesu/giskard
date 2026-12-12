@@ -1,10 +1,10 @@
-"""giskard's helper inside a Windows Sandbox (spike, 2026-12-10).
+"""jander's helper inside a Windows Sandbox (spike, 2026-12-10).
 
 Runs in the sandbox's logged-on session (wsb exec -r ExistingLogin) and serves its screen and
 input to the host over TCP, one JSON object per line:
   {"op": "ping"} | {"op": "grab", "w": 960, "h": 540, "q": 80} | {"op": "launch", "cmd": "notepad"}
   {"op": "type", "text": "hello"} | {"op": "click", "x": 100, "y": 200} | {"op": "session"}
-Answers {"ok": true, ...} or {"ok": false, "error": "..."}. Uses giskard's own Windows backend.
+Answers {"ok": true, ...} or {"ok": false, "error": "..."}. Uses jander's own Windows backend.
 """
 import base64
 import json
@@ -16,10 +16,10 @@ import time
 
 import cv2
 
-from giskard.backends.windows import WindowsBackend
-from giskard.geometry import Point
+from jander.backends.windows import WindowsBackend
+from jander.geometry import Point
 
-PORT = int(os.environ.get("GISKARD_AGENT_PORT", "47800"))
+PORT = int(os.environ.get("JANDER_AGENT_PORT", "47800"))
 BOX = {"text": None, "geom": None}     # a small text box of our own to type into (no Notepad in Sandbox)
 
 
@@ -29,7 +29,7 @@ def textbox() -> list:
     ready = threading.Event()
 
     def run():
-        root = tk.Tk(); root.title("giskard spike"); root.geometry("420x80+120+120"); root.attributes("-topmost", True)
+        root = tk.Tk(); root.title("jander spike"); root.geometry("420x80+120+120"); root.attributes("-topmost", True)
         v = tk.StringVar(); e = tk.Entry(root, textvariable=v, font=("Segoe UI", 16)); e.pack(fill="both", expand=True)
         v.trace_add("write", lambda *a: BOX.__setitem__("text", v.get()))
         BOX["text"] = ""

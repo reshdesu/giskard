@@ -1,7 +1,7 @@
 import pytest
 
-from giskard.ui.state import STATES, owl_state, tooltip
-from giskard.ui import drawing
+from jander.ui.state import STATES, owl_state, tooltip
+from jander.ui import drawing
 
 
 def st(**kw):
@@ -35,7 +35,7 @@ def test_every_state_has_a_tray_icon_and_tab_drawing(state):
 
 def test_service_reports_recording(tmp_path, monkeypatch):
     import os
-    from giskard.service.server import Service
+    from jander.service.server import Service
     s = Service("fake", schedules=False)
     assert s.status()["recording"] is None
     s.set_recording(True, pid=os.getpid())

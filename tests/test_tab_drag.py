@@ -9,7 +9,7 @@ def test_drag_snaps_to_nearest_edge_and_is_remembered(monkeypatch, tmp_path):
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     monkeypatch.setenv("APPDATA", str(tmp_path))
     from PySide6.QtCore import QPoint
-    from giskard.ui import app as appmod
+    from jander.ui import app as appmod
     app, ui = appmod.build("dark", poll=False)
     geo = app.primaryScreen().geometry()
     assert ui.tab.x() == geo.left()                       # left by default

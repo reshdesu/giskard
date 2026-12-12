@@ -1,6 +1,6 @@
 """Spike harness: drive the edge panel (edge_panel_window.py) with the real pointer and time it.
 
-Uses giskard's own portal input, like a person would: hover the edge, drag the tab to other
+Uses jander's own portal input, like a person would: hover the edge, drag the tab to other
 edges and monitors, restart to check it remembers its spot. Times come from the live screen
 capture; animation smoothness comes from the panel's own paint log.
 
@@ -20,9 +20,9 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "src"))
 
-from giskard import Bot  # noqa: E402
-from giskard.geometry import Point, Rect  # noqa: E402
-from giskard.vision import find_color  # noqa: E402
+from jander import Bot  # noqa: E402
+from jander.geometry import Point, Rect  # noqa: E402
+from jander.vision import find_color  # noqa: E402
 
 
 def boxes(bot, color: str, min_area: int) -> list[Rect]:

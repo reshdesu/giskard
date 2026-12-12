@@ -4,7 +4,7 @@
   "boards": {
     "Cursor.dc.html": {
       "h": 2280,
-      "title": "Pointer while giskard drives: little owl foot (option A selected Dec 10)",
+      "title": "Pointer while jander drives: little owl foot (option A selected Dec 10)",
       "w": 1280,
       "x": 7004,
       "y": 2200,
@@ -161,7 +161,7 @@
     },
     "TrayMenu.dc.html": {
       "h": 620,
-      "title": "Tray menu: Open panel, Stop everything, Quit giskard (approved)",
+      "title": "Tray menu: Open panel, Stop everything, Quit jander (approved)",
       "w": 1280,
       "x": 3360,
       "y": 2200,
@@ -236,7 +236,7 @@
       "y": 12410,
       "w": 1360,
       "h": 3900,
-      "title": "Scripts page in the giskard window (approved Dec 10)",
+      "title": "Scripts page in the jander window (approved Dec 10)",
       "page": "approved"
     },
     "FailurePage.dc.html": {
@@ -332,7 +332,7 @@
     "row-approved-3": {
       "kind": "title1",
       "maxW": 2800,
-      "text": "The giskard window: Scripts and Failure pages (approved Dec 10)",
+      "text": "The jander window: Scripts and Failure pages (approved Dec 10)",
       "w": 240,
       "x": 0,
       "y": 12110,
@@ -398,5 +398,5 @@
       "name": "Rejected"
     }
   ],
-  "title": "Giskard mockups"
+  "title": "jander mockups"
 }

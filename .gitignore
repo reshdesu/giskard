@@ -7,8 +7,8 @@ dist/
 build/
 /debug/
 /recordings/
-# local dev only: the protected-apps override (src/giskard/protected.py); never commit
+# local dev only: the protected-apps override (src/jander/protected.py); never commit
 .env.local
 # written by hatch-vcs from the git tag
-src/giskard/_version.py
-src/giskard/_data/
+src/jander/_version.py
+src/jander/_data/

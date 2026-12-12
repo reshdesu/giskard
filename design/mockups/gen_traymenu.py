@@ -1,4 +1,4 @@
-"""Tray menu board (for review 2026-12-08): the owl's menu, the one way to quit giskard."""
+"""Tray menu board (for review 2026-12-08): the owl's menu, the one way to quit jander."""
 import sys, os, re; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import T, page
 TRAY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "tray")
@@ -8,7 +8,7 @@ n = [0]
 
 def icon(state, panel):
     n[0] += 1
-    svg = re.sub(r"<\?xml.*?\?>", "", open(os.path.join(TRAY, f"giskard-{state}-16-{panel}.svg")).read().strip())
+    svg = re.sub(r"<\?xml.*?\?>", "", open(os.path.join(TRAY, f"jander-{state}-16-{panel}.svg")).read().strip())
     for i in re.findall(r'id="([^"]+)"', svg):
         svg = svg.replace(f'id="{i}"', f'id="m{n[0]}-{i}"').replace(f"url(#{i})", f"url(#m{n[0]}-{i})")
     return svg.replace("<svg ", '<svg aria-hidden="true" ', 1)
@@ -17,7 +17,7 @@ def icon(state, panel):
 # (data-ui, label, shortcut, shown when)
 ITEMS = [("tray-menu-open", "Open panel", "", "always"),
          ("tray-menu-stop", "Stop everything", "Ctrl+Alt+End", "only while something runs"),
-         ("tray-menu-quit", "Quit giskard", "", "always")]
+         ("tray-menu-quit", "Quit jander", "", "always")]
 
 
 def menu(os_, dark, running):
@@ -64,16 +64,16 @@ def col(title, a, b):
 
 
 body = f'''<div class="gk" data-theme="light" style="width:1280px;box-sizing:border-box;padding:24px;background:{L["bg"]};color:{L["text"]};display:flex;flex-direction:column;gap:22px">
-<div><h1 style="font-size:22px;font-weight:600">Tray menu: click (or right-click) the owl. The one way to quit giskard</h1>
+<div><h1 style="font-size:22px;font-weight:600">Tray menu: click (or right-click) the owl. The one way to quit jander</h1>
 <p style="margin:6px 0 0;font-size:14px;color:{L["text_2"]};max-width:1060px;line-height:1.45">Three items, nothing else. <b>Open panel</b> slides the edge panel out.
-<b>Stop everything</b> shows only while something runs (same as Ctrl+Alt+End). <b>Quit giskard</b> stops the service and closes the owl and the edge tab; giskard starts again at your next login
-(turn that off in Settings or with <span class="mono">giskard autostart off</span>). If a script is running, Quit stops it first. The menu itself is drawn by the system (GNOME top bar, Windows notification area),
-so it follows the system's light or dark look, not giskard's theme. The first line names the state in words.</p></div>
+<b>Stop everything</b> shows only while something runs (same as Ctrl+Alt+End). <b>Quit jander</b> stops the service and closes the owl and the edge tab; jander starts again at your next login
+(turn that off in Settings or with <span class="mono">jander autostart off</span>). If a script is running, Quit stops it first. The menu itself is drawn by the system (GNOME top bar, Windows notification area),
+so it follows the system's light or dark look, not jander's theme. The first line names the state in words.</p></div>
 <div style="display:flex;gap:40px;align-items:flex-start">
 {col("Ubuntu (GNOME top bar): ready, and while a script runs", gnome(False), gnome(True))}
 {col("Windows: light taskbar", windows(False, False), windows(False, True))}
 {col("Windows: dark taskbar", windows(True, False), windows(True, True))}
 </div></div>'''
-html = page("giskard tray menu", body, props='{"$preview":{"width":1280,"height":620}}')
+html = page("jander tray menu", body, props='{"$preview":{"width":1280,"height":620}}')
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "TrayMenu.dc.html"), "w").write(html)
 print("ok", len(html))

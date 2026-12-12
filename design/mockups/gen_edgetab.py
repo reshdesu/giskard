@@ -90,6 +90,6 @@ sticks out: the selected owl state icon from the Owl states board (approved 2026
 {compare()}{sheet("dark", "Dark")}{sheet("light", "Light")}{sheet("dark-hc", "Dark, high contrast")}{sheet("light-hc", "Light, high contrast")}</div>'''
 
 css = ES.SWEEP_CSS
-html = page("giskard edge tab states", body, css, props='{"$preview":{"width":1280,"height":6110}}')
+html = page("jander edge tab states", body, css, props='{"$preview":{"width":1280,"height":6110}}')
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "EdgeTab.dc.html"), "w").write(html)
 print("ok", len(html))

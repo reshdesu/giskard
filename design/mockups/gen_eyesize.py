@@ -30,8 +30,8 @@ def row(r, title):
             cell(icon("logo-light.svg", r, 128), L["surface"], "logo 128, light", L["text-2"])
     apps = "".join(cell(icon(f, r, s), L["surface"], f"app {s}", L["text-2"]) for f, s in
                    (("app-icon.svg", 128), ("app-icon-48.svg", 48), ("app-icon-32.svg", 32), ("app-icon-16.svg", 16)))
-    tray = "".join(icon(f"tray/giskard-{st}-24-dark.svg", r, 24) for st in ("idle", "running", "recording", "done", "error", "offline"))
-    tray16 = "".join(icon(f"tray/giskard-{st}-16-dark.svg", r, 16) for st in ("idle", "running", "recording", "done", "error", "offline"))
+    tray = "".join(icon(f"tray/jander-{st}-24-dark.svg", r, 24) for st in ("idle", "running", "recording", "done", "error", "offline"))
+    tray16 = "".join(icon(f"tray/jander-{st}-16-dark.svg", r, 16) for st in ("idle", "running", "recording", "done", "error", "offline"))
     bar = (f'<div style="display:flex;flex-direction:column;gap:6px"><div style="background:#000;border-radius:4px;padding:6px 10px;display:flex;gap:10px;align-items:center">{tray}</div>'
            f'<div style="background:#000;border-radius:4px;padding:6px 10px;display:flex;gap:10px;align-items:center">{tray16}</div>'
            f'<div style="font-size:11px;color:{L["text-2"]}">tray on the top bar, 24 and 16 px: idle, running, recording, done, needs a look, offline</div></div>')
@@ -45,5 +45,5 @@ body = (f'<div class="gk" style="width:1280px;box-sizing:border-box;padding:24px
         f'At 2x each eye (38.4 wide) is wider than the gap between centres, so the two eyes run into one shape and cut into the face line and the head. The master is unchanged until you pick.</p></div>'
         + "".join(row(r, t) for r, t in VARIANTS) + '</div>')
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rejected", "EyeSize.dc.html"), "w").write(
-    page("giskard owl eye size", body, props='{"$preview":{"width":1280,"height":880}}'))
+    page("jander owl eye size", body, props='{"$preview":{"width":1280,"height":880}}'))
 print("ok")

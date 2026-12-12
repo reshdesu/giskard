@@ -1,11 +1,11 @@
 """Every owl (logo, app icons, tray icons, every mockup board) uses the same body, eyes and beak
-from giskard.ui.drawing, so sizes and ratios never drift (person's rule, 2026-12-08)."""
+from jander.ui.drawing, so sizes and ratios never drift (person's rule, 2026-12-08)."""
 import re
 from pathlib import Path
 
 import pytest
 
-from giskard.ui import drawing as D
+from jander.ui import drawing as D
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPLORATIONS = {"EyeSize.dc.html"}   # deliberately different, for the person to compare

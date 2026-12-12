@@ -74,7 +74,7 @@ def owl(state, theme, size):
         body = (f'<mask id="{mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="128">'
                 f'<path d="{ES.OWL_BODY}" fill="white" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>{cuts}</mask>'
                 f'<rect width="140" height="128" fill="{colour}" mask="url(#{mid})"/>')
-    return (f'<svg data-ui="owl-{state}" width="{w}" height="{size}" viewBox="{vb}" role="img" aria-label="giskard: {state}" style="display:block">'
+    return (f'<svg data-ui="owl-{state}" width="{w}" height="{size}" viewBox="{vb}" role="img" aria-label="jander: {state}" style="display:block">'
             f'{body}{sym}</svg>')
 
 SIZES = [48, 32, 24, 16]
@@ -189,6 +189,6 @@ the owl's colour (green while running, amber when something needs a look) or one
 Every state also has its own shape and its own word, so colour is never the only signal. Chosen 2026-12-08 over the speech bubble (see Rejected).</p></div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">{sheet("dark", "Dark")}{sheet("light", "Light")}{sheet("dark-hc", "Dark, high contrast")}{sheet("light-hc", "Light, high contrast")}</div></div>'''
 
-    html = page("giskard owl states", body, props='{"$preview":{"width":1280,"height":1300}}')
+    html = page("jander owl states", body, props='{"$preview":{"width":1280,"height":1300}}')
     open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "OwlStates.dc.html"), "w").write(html)
     print("ok", len(html))

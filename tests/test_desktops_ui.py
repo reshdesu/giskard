@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-SHOTS = os.environ.get("GISKARD_SHOTS")       # a folder: save a screenshot of each state there
+SHOTS = os.environ.get("JANDER_SHOTS")       # a folder: save a screenshot of each state there
 
 
 def board_names() -> set[str]:
@@ -55,10 +55,10 @@ def qapp():
         else:
             os.environ["QT_QPA_PLATFORM"] = old
     from PySide6.QtGui import QFont, QFontDatabase
-    for f in sorted((ROOT / "src/giskard/ui/fonts").glob("*.ttf")):
+    for f in sorted((ROOT / "src/jander/ui/fonts").glob("*.ttf")):
         QFontDatabase.addApplicationFont(str(f))
     font = QFont("Inter Variable"); font.setPixelSize(14); font.setLetterSpacing(QFont.AbsoluteSpacing, 0.16); app.setFont(font)
-    from giskard.ui.weights import install
+    from jander.ui.weights import install
     install(app)
     return app
 
@@ -83,7 +83,7 @@ def shot(qapp, w, name):
 
 @pytest.mark.parametrize("theme", ["dark", "light"])
 def test_every_state_is_on_a_board(qapp, theme):
-    from giskard.ui.window import build_window
+    from jander.ui.window import build_window
     svc = FakeService()
     w = build_window(theme, "Ctrl+Alt+End", svc, lambda: [{"name": "timesheet-sign-in", "path": "/s/t.yaml"}])
     w.show()
@@ -124,7 +124,7 @@ def test_every_state_is_on_a_board(qapp, theme):
     w.open_desktop(7)
     check("failed-start")
     assert "didn't start" in w.error_page.title.text()
-    for need in ("giskard-window", "window-nav", "window-stop-key", "desktop-grid", "desktop-tile", "desktops-summary",
+    for need in ("jander-window", "window-nav", "window-stop-key", "desktop-grid", "desktop-tile", "desktops-summary",
                  "new-desktop", "live-view", "focus-bar", "take-over", "give-back", "takeover-hint", "turn-on",
                  "check-again", "install-command", "empty-state", "new-desktop-dialog", "desktop-error"):
         assert need in seen, need
@@ -132,7 +132,7 @@ def test_every_state_is_on_a_board(qapp, theme):
 
 
 def test_buttons_call_the_service(qapp):
-    from giskard.ui.window import build_window
+    from jander.ui.window import build_window
     svc = FakeService()
     svc.st.update(on=True, ready=True, reason=None, desktops=[desk(1)])
     w = build_window("dark", "Ctrl+Alt+End", svc, lambda: [{"name": "a", "path": "/s/a.yaml"}])
@@ -151,8 +151,8 @@ def test_buttons_call_the_service(qapp):
 
 
 def test_panel_row_only_while_desktops_are_open(qapp):
-    from giskard.ui.drawing import colours
-    from giskard.ui.panel import build_panel
+    from jander.ui.drawing import colours
+    from jander.ui.panel import build_panel
     p = build_panel(colours("dark"), "left", "Ctrl+Alt+End", lambda *a, **k: None, Path("/nonexistent"), "dark",
                     open_window=lambda: None)
     p.update_status({"desktops": {"open": 0}}, [], [])
@@ -163,7 +163,7 @@ def test_panel_row_only_while_desktops_are_open(qapp):
 
 
 def test_tab_shows_desktop_states():
-    from giskard.ui.state import owl_state
+    from jander.ui.state import owl_state
     assert owl_state({"desktops": {"open": 1, "running": 1}}) == "running"
     assert owl_state({"desktops": {"open": 2, "running": 1, "error": 1}}) == "error"
 
@@ -171,7 +171,7 @@ def test_tab_shows_desktop_states():
 def test_window_frame_follows_the_os(qapp):
     """GNOME: own header bar with a centred title. Windows: native title bar, page title in the content."""
     import sys
-    from giskard.ui.window import build_window
+    from jander.ui.window import build_window
     from PySide6.QtWidgets import QWidget
     w = build_window("light", "Ctrl+Alt+End", FakeService(), lambda: [])
     has_headerbar = w.findChild(QWidget, "headerbar") is not None
@@ -182,7 +182,7 @@ def test_window_frame_follows_the_os(qapp):
 
 def test_availability_says_why_on_this_system():
     import sys
-    from giskard.desktops import availability
+    from jander.desktops import availability
     a = availability(True)
     if sys.platform == "win32":                 # windows-latest is a Server edition without Sandbox
         assert a["reason"] in ("sandbox-off", "windows-home", None)
@@ -198,7 +198,7 @@ def test_close_button_closes_the_window(qapp):
         pytest.skip("Windows uses its own title bar")
     from PySide6.QtCore import QPoint, Qt
     from PySide6.QtTest import QTest
-    from giskard.ui.window import build_window
+    from jander.ui.window import build_window
     w = build_window("light", "Ctrl+Alt+End", FakeService(), lambda: [])
     w.show(); qapp.processEvents()
     b = w.close_b
@@ -213,7 +213,7 @@ def test_close_button_closes_the_window(qapp):
 def test_stop_footer_fits_on_one_row(qapp):
     """Stop everything and its keys on one row in the 220 px sidebar: nothing clipped or overlapping (2026-12-11)."""
     from PySide6.QtWidgets import QFrame, QLabel
-    from giskard.ui.window import build_window
+    from jander.ui.window import build_window
     w = build_window("dark", "Ctrl+Alt+End", FakeService(), lambda: [])
     w.show(); qapp.processEvents()
     f = w.findChild(QFrame, "window-stop-key")
@@ -232,7 +232,7 @@ def test_stop_footer_fits_on_one_row(qapp):
 @pytest.mark.parametrize("theme", ["dark", "light"])
 def test_windows_sandbox_states(qapp, theme):
     """DesktopsWindows board: starting (one at a time, New desktop off, note), running, window closed."""
-    from giskard.ui.window import build_window
+    from jander.ui.window import build_window
     svc = FakeService()
     svc.st.update(on=True, ready=True, reason=None, one_at_a_time=True, sizes=[], each_mb=2150, start_s=50)
     w = build_window(theme, "Ctrl+Alt+End", svc, lambda: [{"name": "timesheet-sign-in", "path": "/s/t.yaml"}])
@@ -257,7 +257,7 @@ def test_windows_sandbox_states(qapp, theme):
     assert "Windows runs one Sandbox at a time" in w.grid.note_t.text()
     t = w.grid.tiles[1]
     assert t.sub.text().startswith("Starting") and "about 50 s" in t.sub.text()
-    assert [words for _, words in __import__("giskard.ui.window", fromlist=["x"]).summary_parts(
+    assert [words for _, words in __import__("jander.ui.window", fromlist=["x"]).summary_parts(
         [{**svc.st["desktops"][0], "sandbox": True}])] == ["1 starting"]
     svc.st["desktops"][0].update(state="running")
     n = check("running")

@@ -1,5 +1,5 @@
 """Windows private desktops: the Sandbox backend and the manager's Windows rules, with a stand-in
-``wsb`` and giskard's real helper serving a fake screen over localhost (runs on any OS)."""
+``wsb`` and jander's real helper serving a fake screen over localhost (runs on any OS)."""
 import socket
 import subprocess
 import threading
@@ -8,10 +8,10 @@ import time
 import numpy as np
 import pytest
 
-from giskard import sandbox_agent
-from giskard.backends.fake import FakeBackend
-from giskard.backends.sandbox import SandboxClosed, SandboxDesktop, SandboxError, config_xml
-from giskard.geometry import Point
+from jander import sandbox_agent
+from jander.backends.fake import FakeBackend
+from jander.backends.sandbox import SandboxClosed, SandboxDesktop, SandboxError, config_xml
+from jander.geometry import Point
 
 SID = "0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0"
 TOKEN = "0123456789abcdef0123456789abcdef"
@@ -183,7 +183,7 @@ class FakeSandbox(FakeBackend):
 
 
 def sandboxes(tmp_path):
-    from giskard.desktops import Desktops
+    from jander.desktops import Desktops
     made = []
 
     def op(label, size):
@@ -210,7 +210,7 @@ def test_closed_window_stops_at_its_step_and_starts_again_there(tmp_path):
     assert wait_for(lambda: ds.status()["desktops"][0]["state"] == "error")
     d = ds.status()["desktops"][0]
     assert d["window_closed"] and d["step"] == 3 and d["error"] == "Its Windows Sandbox window was closed"
-    from giskard.script import Script, Step
+    from jander.script import Script, Step
     Script([Step.from_dict(x) for x in [{"type": "a"}, {"type": "b"}, {"type": "c"}, {"type": "d"}]]).save(s)  # window stays open now
     ds.rerun(1, start=2)
     assert wait_for(lambda: ds.status()["desktops"][0]["state"] == "done")
@@ -218,8 +218,8 @@ def test_closed_window_stops_at_its_step_and_starts_again_there(tmp_path):
     assert [e for e in made[0].events if e[0] == "type"][-2:] == [("type", "c"), ("type", "d")]
 
 
-def test_elevated_giskard_gets_a_clear_reason(monkeypatch):
-    import giskard.backends.sandbox as S
+def test_elevated_jander_gets_a_clear_reason(monkeypatch):
+    import jander.backends.sandbox as S
     monkeypatch.setattr(S, "elevated", lambda: True)
 
     def cancelled(*args, timeout=0):
@@ -268,7 +268,7 @@ def test_agent_answers_only_the_host_that_knows_the_token():
 
 
 def test_agent_refuses_to_listen_without_a_token(monkeypatch):
-    monkeypatch.delenv("GISKARD_AGENT_TOKEN", raising=False)
+    monkeypatch.delenv("JANDER_AGENT_TOKEN", raising=False)
     with pytest.raises(SystemExit, match="refusing"):
         sandbox_agent.main(backend=Screen(), port=0)
 
@@ -279,7 +279,7 @@ def test_host_puts_a_fresh_token_in_the_agent_script():
     d, *_ = open_desktop(a["port"])
     try:
         cmd = (d.work / "agent.cmd").read_text()
-        assert f'set "GISKARD_AGENT_TOKEN={TOKEN}"' in cmd
+        assert f'set "JANDER_AGENT_TOKEN={TOKEN}"' in cmd
     finally:
         d.close()
         a["srv"].close()

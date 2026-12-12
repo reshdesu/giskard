@@ -1,4 +1,4 @@
-"""Scripts page and Failure page in the giskard window (for review, 2026-12-10).
+"""Scripts page and Failure page in the jander window (for review, 2026-12-10).
 
 The window shell (sidebar with Scripts and Desktops, header bar on GNOME, title bar on Windows)
 is the approved one from the Desktops boards (gen_desktops.py); these boards fill its other two
@@ -74,7 +74,7 @@ def script_row(name, key, word, detail, see, selected=False):
 def scripts_body(os_):
     top = "16px" if os_ == "gnome" else "8px"
     head = (f'<div style="display:flex;align-items:center;gap:12px;padding:{top} 32px 16px">'
-            f'<span class="num" style="flex:1;font-size:13px;color:$text2">5 scripts in ~/giskard/scripts</span>'
+            f'<span class="num" style="flex:1;font-size:13px;color:$text2">5 scripts in ~/jander/scripts</span>'
             + btn("New script", GD.I_PLUS, "plain", ui="new-script") + btn("Record", I_REC, "primary", ui="record") + '</div>')
     rows = "".join(script_row(*s, selected=(i == 1)) for i, s in enumerate(SCRIPTS))
     return head + f'<ul data-ui="scripts-list" aria-label="Scripts" style="margin:0;padding:0 24px;display:flex;flex-direction:column;gap:2px">{rows}</ul>'
@@ -122,7 +122,7 @@ def script_body(os_):
     rows = "".join(step_row(i + 1, *s) for i, s in enumerate(STEPS))
     lst = f'<ol data-ui="script-steps" aria-label="Steps" style="margin:0;padding:0 24px 0 32px;display:flex;flex-direction:column;gap:2px">{rows}</ol>'
     note = ('<div style="display:flex;align-items:center;gap:8px;padding:14px 48px 0;font-size:12px;color:$text2">'
-            '<span>Typed text shows as dots. To change steps, edit the script as text; giskard reloads it when you save.</span></div>')
+            '<span>Typed text shows as dots. To change steps, edit the script as text; jander reloads it when you save.</span></div>')
     return bar + lst + note
 
 
@@ -147,7 +147,7 @@ def failure_body(os_, desktop=False):
             f'<dt style="color:$text2">Best seen</dt><dd style="margin:0;color:$warningText;font-weight:600">71%</dd>'
             f'<dt style="color:$text2">Recorded</dt><dd style="margin:0">Dec 9 at 1920 × 1080</dd></dl></div>')
     shot = (f'<div data-ui="seen" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">'
-            f'<span style="font-size:13px;font-weight:600">What giskard saw at 08:59</span>'
+            f'<span style="font-size:13px;font-weight:600">What jander saw at 08:59</span>'
             f'<div style="position:relative;width:560px;height:315px;border-radius:10px;overflow:hidden;background:#101317">{GD.screen("login", 1.75)}'
             f'<div style="position:absolute;left:200px;top:193px;width:156px;height:28px;border:2px dashed #E0A93B;border-radius:4px"></div>'
             f'<span class="num" style="position:absolute;left:200px;top:226px;padding:2px 7px;border-radius:6px;background:#E0A93B;color:#1E252D;font-size:11px;font-weight:600">best 71%, needs 88%</span>'
@@ -185,15 +185,15 @@ SCRIPTS_RULES = [
     ("Run here or out of sight", "Each script has Run (your screen) and Run on a new private desktop (only while private desktops are on). Open shows its steps."),
     ("One filled button", "Record is the only filled button on the list, as in the panel; New script writes an empty script and opens it as text."),
     ("Steps you can read", "Each step: number, the recorded picture, a verb and its target, and the recorded pause. Typed text shows as dots."),
-    ("Edit as text", "Changes go through the YAML file in your editor; giskard reloads it on save. No step editor yet (KISS); it can come later."),
+    ("Edit as text", "Changes go through the YAML file in your editor; jander reloads it on save. No step editor yet (KISS); it can come later."),
     ("Failures teach", "A script that failed says so in words and links to its Failure page with See why."),
 ]
 FAIL_RULES = [
     ("One page per failure", "Opened from See why on a script, a desktop tile or the panel. Back returns to where you came from."),
     ("What, why, fix", "The step and what happened in one line, the picture it wanted beside what it saw, likely reasons, then the fixes."),
-    ("One recommended fix", "giskard picks the likely fix and outlines it. Every fix changes the script and Ctrl+Z undoes it."),
+    ("One recommended fix", "jander picks the likely fix and outlines it. Every fix changes the script and Ctrl+Z undoes it."),
     ("Run again from the step", "Steps before the failure don't run again. On a private desktop the run continues on that same desktop."),
-    ("Nothing hidden", "The best match and the threshold are shown as numbers, and where giskard looked is marked on the picture."),
+    ("Nothing hidden", "The best match and the threshold are shown as numbers, and where jander looked is marked on the picture."),
     ("Same page on Windows", "Only the window frame changes; the lower copy shows a private desktop failure."),
 ]
 KICK = "Approved 2026-12-10 · window shell as approved on the Desktops boards · real size: 1 board px = 1 screen px"
@@ -205,7 +205,7 @@ def build_scripts():
          ("Windows 11 · all scripts", "themeB", "b", GD.window("windows", "Scripts", scripts_body("windows"), "scripts", "")),
          ("Windows 11 · one script", "themeB", "b", GD.window("windows", "timesheet-sign-in", script_body("windows"), "scripts", ""))]
     return page("Scripts page", GD.board("Scripts page (approved)", KICK,
-                "Your scripts in the giskard window: run one here or on a private desktop, and read what each one does.",
+                "Your scripts in the jander window: run one here or on a private desktop, and read what each one does.",
                 SCRIPTS_RULES, s), GD.CSS, GD.props(1360, 3900), GD.LOGIC)
 
 
@@ -214,7 +214,7 @@ def build_failure():
          ("Windows 11 · a script on a private desktop", "themeB", "b",
           GD.window("windows", "Desktop 4", failure_body("windows", True), "desktops", "6"))]
     return page("Failure page", GD.board("Failure page (approved)", KICK,
-                "What See why opens: the step that failed, what giskard looked for and what it saw, why, and a fix.",
+                "What See why opens: the step that failed, what jander looked for and what it saw, why, and a fix.",
                 FAIL_RULES, s), GD.CSS, GD.props(1360, 2100), GD.LOGIC)
 
 

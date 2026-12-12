@@ -4,17 +4,17 @@ from pathlib import Path
 
 import pytest
 
-from giskard.backends.portal import APP_ID
-from giskard.service import autostart as A
+from jander.backends.portal import APP_ID
+from jander.service import autostart as A
 
 
 def test_unit_and_desktop_text():
-    cmd = ["/opt/my env/bin/python", "-m", "giskard", "service"]
+    cmd = ["/opt/my env/bin/python", "-m", "jander", "service"]
     unit = A.unit_text(cmd)
-    assert 'ExecStart="/opt/my env/bin/python" -m giskard service' in unit
+    assert 'ExecStart="/opt/my env/bin/python" -m jander service' in unit
     assert "WantedBy=graphical-session.target" in unit and "PartOf=graphical-session.target" in unit
     d = A.desktop_text(cmd)
-    assert f"Icon={APP_ID}" in d and "Name=giskard" in d
+    assert f"Icon={APP_ID}" in d and "Name=jander" in d
     assert A.UNIT == f"app-{APP_ID}.service"       # the portal reads the app id from this name
 
 
@@ -31,7 +31,7 @@ def test_linux_enable_disable(tmp_path, monkeypatch):
         return R()
 
     a = A.LinuxAutostart(home=tmp_path, run=run)
-    paths = a.enable(["/usr/bin/python3", "-m", "giskard", "service"])
+    paths = a.enable(["/usr/bin/python3", "-m", "jander", "service"])
     assert a.unit.read_text().startswith("[Unit]")
     assert a.desktop.name == f"{APP_ID}.desktop" and a.desktop.exists()
     assert ["systemctl", "--user", "enable", "--now", A.UNIT] in calls

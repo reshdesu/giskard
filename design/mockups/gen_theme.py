@@ -103,5 +103,5 @@ body = f'''<div class="gk" data-ui="theme" style="width:100%;box-sizing:border-b
 </div>
 </div>'''
 open('' + __import__('os').path.dirname(__import__('os').path.abspath(__file__)) + '/Theme.dc.html', 'w').write(
-    page("giskard theme", body, css, props='{"$preview":{"width":1280,"height":1500}}'))
+    page("jander theme", body, css, props='{"$preview":{"width":1280,"height":1500}}'))
 print("ok")

@@ -1,4 +1,4 @@
-"""Spike: can a giskard window stay above other windows on GNOME Wayland?
+"""Spike: can a jander window stay above other windows on GNOME Wayland?
 
 For each variant it opens a small magenta "recorder" window with Qt's WindowStaysOnTopHint,
 then opens a big green window and clicks on it (through the portal, so it really has focus),
@@ -23,12 +23,12 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QApplication, QLabel
 app = QApplication(sys.argv)
 kind, x, y, w, h = sys.argv[1], *map(int, sys.argv[2:6])
-w_ = QLabel("giskard on top?" if kind == "top" else "other app")
+w_ = QLabel("jander on top?" if kind == "top" else "other app")
 w_.setAlignment(Qt.AlignCenter)
 w_.setStyleSheet("background:#FF00FF;color:black;font-size:20px" if kind == "top" else "background:#00C040;font-size:28px")
 if kind == "top":
     w_.setWindowFlags(w_.windowFlags() | Qt.WindowStaysOnTopHint)
-w_.setWindowTitle("giskard-spike-" + kind)
+w_.setWindowTitle("jander-spike-" + kind)
 w_.resize(w, h)
 w_.move(x, y)
 w_.show()
@@ -44,14 +44,14 @@ def launch(kind: str, platform: str, geom: tuple[int, int, int, int]) -> subproc
 
 
 def magenta(bot) -> int:
-    from giskard.vision import find_color
+    from jander.vision import find_color
     boxes = find_color(bot.backend.grab(), "#FF00FF", tolerance=12, min_area=200)
     return int(sum(b.w * b.h for b in boxes))
 
 
 def main() -> int:
     sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-    from giskard import Bot
+    from jander import Bot
 
     with Bot.connect("portal", debug_dir="debug") as bot:
         mon = bot.backend.monitors()[0].rect

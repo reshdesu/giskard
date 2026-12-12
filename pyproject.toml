@@ -3,7 +3,7 @@ requires = ["hatchling", "hatch-vcs"]
 build-backend = "hatchling.build"
 
 [project]
-name = "giskard"
+name = "jander"
 dynamic = ["version"]
 description = "Desktop automation that can see the screen: find, click, wait, type."
 readme = "README.md"
@@ -26,7 +26,7 @@ ui = ["PySide6>=6.7"]
 dev = ["pytest>=8"]
 
 [project.scripts]
-giskard = "giskard.cli:main"
+jander = "jander.cli:main"
 
 [tool.hatch.version]
 # The version comes from the git tag (v0.1.0b1 -> 0.1.0b1); untagged commits get a .devN version.
@@ -34,15 +34,15 @@ source = "vcs"
 raw-options = { fallback_version = "0.0.0" }
 
 [tool.hatch.build.hooks.vcs]
-version-file = "src/giskard/_version.py"
+version-file = "src/jander/_version.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/giskard"]
+packages = ["src/jander"]
 
 [tool.hatch.build.targets.wheel.force-include]
 # the UI reads these at run time; in a source checkout they are read from the repo
-"assets" = "giskard/_data/assets"
-"design/tokens.json" = "giskard/_data/tokens.json"
+"assets" = "jander/_data/assets"
+"design/tokens.json" = "jander/_data/tokens.json"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

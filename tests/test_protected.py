@@ -1,14 +1,14 @@
 """Protected apps: no click, key or move while a listed game runs; dev override only by env var."""
 import pytest
 
-from giskard.actions import Bot
-from giskard.backends.fake import FakeBackend
-from giskard.geometry import Point
+from jander.actions import Bot
+from jander.backends.fake import FakeBackend
+from jander.geometry import Point
 import subprocess
 from pathlib import Path
 
-import giskard.protected as P
-from giskard.protected import DEFAULTS, OVERRIDE, Guard, ProtectedAppRunning, dev_override, names
+import jander.protected as P
+from jander.protected import DEFAULTS, OVERRIDE, Guard, ProtectedAppRunning, dev_override, names
 
 
 def guard(tmp_path, procs):
@@ -97,7 +97,7 @@ def test_steam_client_allowed_until_a_game_starts(tmp_path, game):
 
 def test_process_list_works_here():
     import sys
-    from giskard.protected import processes
+    from jander.protected import processes
     procs = processes()
     assert any("python" in p for p in procs), procs[:5]
     if sys.platform == "win32":

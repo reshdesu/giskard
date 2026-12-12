@@ -5,9 +5,9 @@ import cv2
 import pytest
 
 from conftest import draw_button, make_screen
-from giskard import Bot, Frame, NotFound, Script
-from giskard.backends.fake import FakeBackend
-from giskard.runs import Runs, script_detail
+from jander import Bot, Frame, NotFound, Script
+from jander.backends.fake import FakeBackend
+from jander.runs import Runs, script_detail
 
 
 def setup(tmp_path, clock, label="Sign"):
@@ -16,7 +16,7 @@ def setup(tmp_path, clock, label="Sign"):
     (tmp_path / "crops").mkdir()
     cv2.imwrite(str(tmp_path / "crops" / "save.png"), rec[542:574, 702:788])
     path = tmp_path / "report.yaml"
-    path.write_text("giskard: 1\nscreen: [1280, 800]\nsteps:\n  - press: ctrl+n\n    delay: 0.4\n"
+    path.write_text("jander: 1\nscreen: [1280, 800]\nsteps:\n  - press: ctrl+n\n    delay: 0.4\n"
                     "  - click: crops/save.png\n    timeout: 2\n  - type: secret\n")
     now = make_screen(popup=False)
     draw_button(now, 700, 540, 90, 36, label)
@@ -36,7 +36,7 @@ def run(runs, path, bot):
     runs.end(rec, "done")
 
 
-def test_a_failed_step_keeps_what_giskard_saw(tmp_path, clock):
+def test_a_failed_step_keeps_what_jander_saw(tmp_path, clock):
     path, bot = setup(tmp_path, clock)
     runs = Runs(tmp_path / "runs")
     e = run(runs, path, bot)
@@ -83,7 +83,7 @@ def test_find_by_text_needs_the_new_word(tmp_path, clock, monkeypatch):
     path, bot = setup(tmp_path, clock)
     runs = Runs(tmp_path / "runs")
     run(runs, path, bot)
-    import giskard.runs as R
+    import jander.runs as R
     words = iter(["Save", "Sign"] * 3)            # the recorded picture, then what is there now
     monkeypatch.setattr(R, "text_in", lambda img: next(words))
     f = runs.failure(path)
@@ -127,7 +127,7 @@ def test_a_stale_running_record_reads_as_idle(tmp_path, clock):
 
 
 def test_service_scripts_methods(tmp_path, clock):
-    from giskard.service.server import Service
+    from jander.service.server import Service
     path, bot = setup(tmp_path, clock)
     svc = Service("fake", schedules=False, runs_dir=tmp_path / "runs", scripts_folder=tmp_path,
                   desktops_config=tmp_path / "d.json")
@@ -145,7 +145,7 @@ def test_service_scripts_methods(tmp_path, clock):
 
 
 def test_desktop_failure_is_recorded_and_runs_again_here(tmp_path, clock):
-    from giskard.desktops import Desktops
+    from jander.desktops import Desktops
     path, bot = setup(tmp_path, clock)
     runs = Runs(tmp_path / "runs")
     ds = Desktops(lambda label, size: bot.backend, config=tmp_path / "d.json",
@@ -170,9 +170,9 @@ def test_two_desktops_on_one_script_both_finish(tmp_path):
     """Live check on odin, 2026-12-10: both desktops wrote one .tmp file; the second thread died
     and its desktop stayed "running" forever."""
     import numpy as np
-    from giskard.desktops import Desktops
+    from jander.desktops import Desktops
     path = tmp_path / "s.yaml"
-    path.write_text("giskard: 1\nsteps:\n" + "  - press: a\n" * 30)
+    path.write_text("jander: 1\nsteps:\n" + "  - press: a\n" * 30)
     runs = Runs(tmp_path / "runs")
     ds = Desktops(lambda label, size: FakeBackend([np.zeros((72, 128, 3), np.uint8)]), config=tmp_path / "d.json",
                   avail=lambda on: {"on": True, "ready": True, "reason": None}, runs=runs)
@@ -187,13 +187,13 @@ def test_two_desktops_on_one_script_both_finish(tmp_path):
 
 def test_a_crash_in_a_desktop_run_shows_as_an_error(tmp_path):
     import numpy as np
-    from giskard.desktops import Desktops
+    from jander.desktops import Desktops
 
     class Broken(Runs):
         def begin(self, *a, **k):
             raise OSError("disk full")
     path = tmp_path / "s.yaml"
-    path.write_text("giskard: 1\nsteps:\n  - press: a\n")
+    path.write_text("jander: 1\nsteps:\n  - press: a\n")
     ds = Desktops(lambda label, size: FakeBackend([np.zeros((72, 128, 3), np.uint8)]), config=tmp_path / "d.json",
                   avail=lambda on: {"on": True, "ready": True, "reason": None}, runs=Broken(tmp_path / "runs"))
     i = ds.new(str(path), (128, 72))["id"]

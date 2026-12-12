@@ -11,7 +11,7 @@ import re
 
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
-from giskard.ui.drawing import OWL_BODY, OWL_CUTS, CLOSED_EYES, BEAK, tab_symbol  # the one owl source
+from jander.ui.drawing import OWL_BODY, OWL_CUTS, CLOSED_EYES, BEAK, tab_symbol  # the one owl source
 
 W, H = 16, 46  # drawing units; same size in every state; hover changes colour only
 SCALE = 1.25   # shown at 20 x 58 (chosen 2026-12-09)
