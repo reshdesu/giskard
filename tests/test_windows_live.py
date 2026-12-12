@@ -11,6 +11,16 @@ pytestmark = pytest.mark.skipif(
     reason="needs a Windows desktop session")
 
 
+def _tk_root():
+    """A Tk window for a test, or a skip when the runner's Tcl install is broken (GitHub's
+    Python 3.13 image sometimes ships without init.tcl): that is the runner, not jander."""
+    import tkinter as tk
+    try:
+        return tk.Tk()
+    except tk.TclError as e:
+        pytest.skip(f"Tcl/Tk not usable on this runner: {str(e).splitlines()[0]}")
+
+
 def test_capture_and_exact_pointer_move():
     from jander.backends.windows import WindowsBackend, cursor_pos
     from jander.geometry import Point
@@ -83,7 +93,7 @@ def test_recorder_hooks_record_clicks_and_typing_then_replay_finds_them(tmp_path
     from jander.geometry import Point
     from jander.record_windows import WindowsRecorder
 
-    root = tk.Tk()
+    root = _tk_root()
     root.geometry("600x400+100+100")
     root.attributes("-topmost", True)
     cv = tk.Canvas(root, width=600, height=400, bg="#EEECE5", highlightthickness=0)
@@ -199,7 +209,7 @@ def test_watch_area_sees_a_light_turn_red_and_a_bar_drain():
     from jander import Bot
     from jander.backends.windows import WindowsBackend
 
-    root = tk.Tk()
+    root = _tk_root()
     root.geometry("400x200+120+120")
     root.attributes("-topmost", True)
     cv = tk.Canvas(root, width=400, height=200, bg="#1E1E20", highlightthickness=0)
