@@ -6,6 +6,12 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
 ## Now
 
+- **Renamed giskard to jander (2026-12-12):** giskard is taken on PyPI. Package, module, command,
+  app id `io.github.reshdesu.jander`, `JANDER_*` env vars, MCP tools, config dirs, assets, docs,
+  mockups (repo and canvas) and CI renamed; GitHub repo is now reshdesu/jander (PR 11). Next: the
+  person approves the screen-share prompt again (new app id), then a new beta tag replaces the
+  giskard-named v0.1.0b1 draft.
+
 - **Security review before the first beta (2026-12-12):** gitleaks over all history clean; Sandbox
   helper now token-guarded; CI pinned and read-only; SECURITY.md added. Open for the person: commit
   author email on GitHub web merges, and whether to re-tag v0.1.0b1 with the fix.
