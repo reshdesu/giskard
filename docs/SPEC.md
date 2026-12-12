@@ -166,7 +166,7 @@ with `GetCursorPos`.
   `find_all`. Grayscale by default; colour mode when the button only differs by colour.
 - **Colours**: `pixel(x, y)` and `color_at(..., tolerance)` for state checks (a green LED, a
   disabled button).
-- **Watching an area (planned, 2026-12-12)**: act when something on screen changes colour or a
+- **Watching an area (built 2026-12-12)**: act when something on screen changes colour or a
   bar fills or empties, instead of looking for a picture. Always an area, never one pixel
   (anti-aliasing, scaling and a passing cursor make one pixel lie); a 1 x 1 box is still allowed.
   - `color_share(box, colour, tolerance)` → share of the box's pixels close to the colour,
@@ -181,6 +181,19 @@ with `GetCursorPos`.
     gauge's label or icon), so it follows the window like clicks do.
   - Same polling, pause and cancel as `wait` (the gate runs each poll); on timeout it raises
     `NotFound` with the box, the share or level seen, and a debug shot with the box drawn.
+  - Speed on a 1920 x 1080 frame (odin): share of a 12 x 12 box 0.05 ms, a 300 x 16 bar's share
+    0.07 ms and level 0.09 ms; a big 400 x 300 area 1.9 ms. Far below one poll (250 ms).
+  - Scripts (quote colours: `#` starts a YAML comment); `optional: true` makes either one an
+    "if": skipped when it doesn't happen in time. Agents use `jander_area` (measure now, poll to wait).
+    ```yaml
+    - wait_color: "#d33"           # the light turned red
+      box: 1240,600,12,12
+    - wait_gauge: "#3fae49"        # health bar below half, box follows the "HP" label
+      anchor: crops/hp-label.png
+      box: 50,2,120,12             # from the label's top-left
+      below: 0.5
+      timeout: 600
+    ```
 - **Text**: Tesseract through `pytesseract`, optional. `find_text("Save")` returns word boxes
   in desktop coordinates. Needs the `tesseract-ocr` system package.
 
