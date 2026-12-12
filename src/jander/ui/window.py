@@ -34,8 +34,7 @@ def _ico(path: str, size: int = 16, sw: float = 1.6) -> str:
 
 # the boards' icons (gen_desktops.py)
 I_PAUSE = _ico('<path d="M5.5 3.5v9M10.5 3.5v9"/>', 16, 2)
-I_PLAY = ('<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 12 12"><path d="M3 1.8v8.4c0 .5.5.8.9.5'
-          'l6.5-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg>')
+I_PLAY = _ico('<path d="M5.6 3.4v9.2c0 .5.5.8.9.5l6.3-4.6a.6.6 0 0 0 0-1L6.5 2.9c-.4-.3-.9 0-.9.5z" fill="currentColor" stroke="none"/>')  # centroid on the centre (optical)
 I_STOP = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect x="3" y="3" width="10" height="10" rx="2" fill="currentColor"/></svg>'
 I_OPEN = _ico('<path d="M9.5 2.5h4v4"/><path d="M13.5 2.5 9 7"/><path d="M6.5 13.5h-4v-4"/><path d="M2.5 13.5 7 9"/>')
 I_CLOSE = _ico('<path d="m4 4 8 8M12 4l-8 8"/>', 14, 1.7)
@@ -44,8 +43,8 @@ I_BACK = _ico('<path d="M10 3.5 5.5 8l4.5 4.5"/>', 16, 1.8)
 I_SCRIPTS = _ico('<path d="M5 4h8M5 8h8M5 12h8"/><path d="M2.5 4h.1M2.5 8h.1M2.5 12h.1"/>')
 I_DESKTOPS = _ico('<rect x="1.5" y="2.5" width="5.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="5.5" height="4.5" rx="1"/>'
                   '<rect x="1.5" y="9" width="5.5" height="4.5" rx="1"/><rect x="9" y="9" width="5.5" height="4.5" rx="1"/>')
-I_HAND = _ico('<path d="M5.5 8V3.8a1 1 0 0 1 2 0V7.5M7.5 7V2.8a1 1 0 0 1 2 0V7.5M9.5 7.2V3.8a1 1 0 0 1 2 0v5.4c0 2.6-1.8 '
-              '4.6-4.3 4.6-1.6 0-2.6-.7-3.5-2L2.3 9.4a1 1 0 0 1 1.6-1.2L5.5 9.8"/>')
+I_HAND = _ico('<g transform="translate(0.4 0.8)"><path d="M5.5 8V3.8a1 1 0 0 1 2 0V7.5M7.5 7V2.8a1 1 0 0 1 2 0V7.5M9.5 7.2V3.8a1 1 0 0 1 2 0v5.4c0 2.6-1.8 '
+              '4.6-4.3 4.6-1.6 0-2.6-.7-3.5-2L2.3 9.4a1 1 0 0 1 1.6-1.2L5.5 9.8"/></g>')
 I_COPY = _ico('<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/>', 14)
 I_RETRY = _ico('<path d="M13 8a5 5 0 1 1-1.5-3.5"/><path d="M13 2.5v3h-3"/>', 14)
 I_POWER = _ico('<path d="M8 2v5.5"/><path d="M4.6 4.2a5 5 0 1 0 6.8 0"/>')
