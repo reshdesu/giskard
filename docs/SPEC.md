@@ -660,8 +660,8 @@ layout 35 % (position and size: full marks within 4 px, none at 24 px) + style 2
 own background, a 3 px ring inside its edge, OKLab: full within dE 2, none at dE 12; live pictures
 skipped). Windows frames leave out the title bar (Windows draws it). A page's score is its lowest
 frame. `tests/test_fidelity_score.py` fails below 90 (skipped without node + Playwright). Scored:
-every window page (GNOME and Windows frames), the Windows Sandbox states and the edge panel, in all
-four themes.
+every window page (GNOME and Windows frames), the Windows Sandbox states, the edge panel and the
+Protected apps window (on, off and the confirm question; 98 to 100 on 2026-12-12), in all four themes.
 
 **Pixel score (2026-12-11, gate 90 since 2026-12-12): `tools/fidelity/pixels.py`.** For parts with
 no regions to measure: the edge tab in every state, the drag strip and hint, the private-desktop setup

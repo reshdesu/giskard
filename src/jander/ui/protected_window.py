@@ -72,8 +72,8 @@ def build_protected_window(theme: str = "light", switch=None, list_file=None, op
         f.setStyleSheet(f"#{name}{{background:{c['error_soft']};border:1px solid {c['error']};border-radius:10px}}")
         h = QHBoxLayout(f); h.setContentsMargins(14, 12, 14, 12); h.setSpacing(10)
         mark = QLabel("!"); mark.setObjectName("_mark"); mark.setFixedSize(22, 22); mark.setAlignment(Qt.AlignCenter)
-        mark.setStyleSheet(f"background:{c['error']};color:{c['bg']};border-radius:11px;font-weight:700;font-size:13px;border:none")
-        text = QLabel(html); text.setObjectName("_text"); text.setWordWrap(True); text.setTextFormat(Qt.RichText)
+        mark.setStyleSheet(f"background:{c['error_text']};color:{c['bg']};border-radius:11px;font-weight:700;font-size:13px;border:none")
+        text = QLabel(f'<div style="line-height:19.5px">{html}</div>'); text.setObjectName("_text"); text.setWordWrap(True); text.setTextFormat(Qt.RichText)
         text.setStyleSheet(f"font-size:13px;color:{c['text']};background:transparent;border:none")
         h.addWidget(mark, 0, Qt.AlignTop); h.addWidget(text, 1)
         return f
@@ -84,7 +84,7 @@ def build_protected_window(theme: str = "light", switch=None, list_file=None, op
             self.setObjectName("protected-confirm")
             self.setWindowTitle(CONFIRM_TITLE)
             self.setModal(True)
-            self.setFixedWidth(420)
+            self.setFixedWidth(460)                 # the board: 420 + 20 px padding each side
             self.setStyleSheet(f"#protected-confirm{{background:{c['surface']}}}")
             v = QVBoxLayout(self); v.setContentsMargins(20, 20, 20, 20); v.setSpacing(12)
             t = QLabel(CONFIRM_TITLE); t.setObjectName("_title"); t.setStyleSheet(f"font-size:16px;font-weight:700;color:{c['text']}")
@@ -96,7 +96,7 @@ def build_protected_window(theme: str = "light", switch=None, list_file=None, op
                                f"background:{c['surface']};color:{c['text']};font-weight:600")
             off = QPushButton("Turn off"); off.setObjectName("protected-confirm-off")
             off.setStyleSheet(f"height:36px;padding:0 14px;border-radius:6px;border:none;"
-                              f"background:{c['error']};color:{c['bg']};font-weight:700")
+                              f"background:{c['error_text']};color:{c['bg']};font-weight:700")
             keep.setDefault(True)              # Enter keeps it on: the safe choice
             keep.clicked.connect(self.reject); off.clicked.connect(self.accept)
             row.addWidget(keep); row.addWidget(off)
@@ -123,7 +123,7 @@ def build_protected_window(theme: str = "light", switch=None, list_file=None, op
             row.addLayout(words, 1); row.addWidget(self.switch, 0, Qt.AlignVCenter)
             v.addLayout(row)
 
-            listbox = QWidget(); listbox.setObjectName("protected-list")
+            listbox = QWidget(); listbox.setObjectName("protected-list"); listbox.setFixedHeight(26)
             lh = QHBoxLayout(listbox); lh.setContentsMargins(0, 0, 0, 0); lh.setSpacing(6)
             for label in chips(names(lst)):
                 chip = QLabel(label); chip.setObjectName("_chip")
@@ -142,6 +142,7 @@ def build_protected_window(theme: str = "light", switch=None, list_file=None, op
             self.caution = note("protected-caution", CAUTION)
             self.off_banner = note("protected-off-banner", OFF_NOTE)
             v.addWidget(self.caution); v.addWidget(self.off_banner)
+            v.addStretch(1)                        # content stays at the top, as on the board
 
             self.switch.setChecked(not user_switched_off(switch))
             self._show(self.switch.isChecked())
