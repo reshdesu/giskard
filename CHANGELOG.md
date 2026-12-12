@@ -7,7 +7,14 @@ job uses the tag's section as the release notes. Versions follow SemVer in PEP 4
 
 ## Unreleased
 
+## 0.1.0b3 (2026-12-12)
+
+Beta. Unsigned Python package only (wheel and source); `pip install --pre jander`.
+
 - Watch an area: `wait_color` (a light turns red) and `wait_gauge` (a bar drops below or rises above a level) in scripts and Python, boxes anchored to a picture so they follow the window; `jander_area` for agents.
+- OCR default stays Tesseract after a speed and accuracy check against RapidOCR.
+- README and PyPI page describe everything jander does, including the MCP server for agents.
+
 ## 0.1.0b2 (2026-12-12)
 
 First beta under the jander name (0.1.0b1 was built as giskard and never published). Unsigned Python
