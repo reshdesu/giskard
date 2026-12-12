@@ -241,6 +241,9 @@ def cmd_bench(args) -> int:
 
 def cmd_protected(args) -> int:
     from .protected import CAUTION, list_path, set_user_switch, user_switched_off
+    if args.action == "window":
+        from .ui.protected_window import run
+        return run(theme=args.theme)
     if args.action == "off":
         if not args.yes:
             print(CAUTION + "\n")
@@ -497,7 +500,8 @@ def main(argv: list[str] | None = None) -> int:
     s.set_defaults(fn=cmd_service)
 
     s = sub.add_parser("autostart", help="start the jander service at login (on | off | status)")
-    s.add_argument("action", choices=["on", "off", "status"], nargs="?", default="status")
+    s.add_argument("action", choices=["on", "off", "status", "window"], nargs="?", default="status")
+    s.add_argument("--theme", default="light", choices=["dark", "light", "dark-hc", "light-hc"], help="with window")
     s.add_argument("--no-start", action="store_true", help="don't start it now, only at next login")
     s.set_defaults(fn=cmd_autostart)
 
@@ -536,7 +540,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--stop-all", action="store_true", help="cancel everything (the stop shortcut)")
     s.set_defaults(fn=cmd_jobs)
 
-    s = sub.add_parser("protected", help="the protected-apps check that pauses jander while a game runs (on | off | status)")
+    s = sub.add_parser("protected", help="the protected-apps check that pauses jander while a game runs (on | off | status | window)")
     s.add_argument("action", choices=["on", "off", "status"], nargs="?", default="status")
     s.add_argument("--yes", action="store_true", help="with off: skip the caution question")
     s.set_defaults(fn=cmd_protected)

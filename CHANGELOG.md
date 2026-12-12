@@ -8,7 +8,8 @@ job uses the tag's section as the release notes. Versions follow SemVer in PEP 4
 ## Unreleased
 
 - `jander protected off | on | status`: people can turn off the protected-apps (game) check
-  themselves, after a caution about bans. On by default; `jander doctor` warns while it is off.
+  themselves, after a caution about bans. On by default; `jander doctor` warns while it is off. `jander protected window` shows the
+  same switch on screen, with the caution, a confirm step and a warning while off.
 - Tests no longer read your real protected-apps list, so a running game can't fail them.
 
 - Renamed from giskard to jander (the giskard name is taken on PyPI): package, `jander` command,

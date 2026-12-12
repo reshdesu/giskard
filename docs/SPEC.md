@@ -725,8 +725,9 @@ other processes, no drivers, so there is nothing for anti-cheat to flag. On by d
 build and in CI. People can turn it off themselves with `jander protected off` (decided 2026-12-12): it
 prints a caution (games ban automation) and asks before turning off, the choice is saved in `protection.txt`
 in the config folder, so it is remembered across restarts and logins (read by the service within 2 s), `jander protected on` turns it back on, and
-`jander doctor` warns while it is off. An on-screen switch is drawn in the mockups ("Protected apps
-switch", needs review) and is not built yet. Separately, a developer override is a line `JANDER_DEV_ALLOW_PROTECTED=1` in `.env.local` at the root of a
+`jander doctor` warns while it is off. The same switch is on screen in the Protected apps window
+(`jander protected window`, board "Protected apps switch", approved 2026-12-12): on by default with the
+caution, a question before it turns off (Keep it on is the default button), and a warning while off. Separately, a developer override is a line `JANDER_DEV_ALLOW_PROTECTED=1` in `.env.local` at the root of a
 git checkout (gitignored). It is read only when jander runs from that checkout, so installed and
 packaged builds can never be overridden, and an environment variable alone does nothing
 (`tests/test_protected.py` also fails if `.env.local` is ever tracked). A job that hits the guard fails with a plain
