@@ -162,7 +162,7 @@
       "page": "approved",
       "title": "Target editor, opened from a step",
       "w": 1280,
-      "x": 5440,
+      "x": 10880,
       "y": 300
     },
     "Main.dc.html": {
@@ -211,7 +211,7 @@
       "page": "approved",
       "title": "Recording: the edge panel is the Recorder; tray menu, notification",
       "w": 1280,
-      "x": 2720,
+      "x": 9520,
       "y": 300
     },
     "RecorderOld.dc.html": {
@@ -222,13 +222,21 @@
       "x": 8160,
       "y": 300
     },
+    "ScriptDelete.dc.html": {
+      "h": 900,
+      "page": "approved",
+      "title": "Delete a script: quiet Delete button, asks first, moves to Trash",
+      "w": 1280,
+      "x": 6800,
+      "y": 300
+    },
     "Scripts.dc.html": {
       "expand": "fill",
       "h": 800,
       "page": "approved",
       "title": "Scripts window",
       "w": 1280,
-      "x": 1360,
+      "x": 8160,
       "y": 300
     },
     "ScriptsPage.dc.html": {
@@ -262,14 +270,6 @@
       "w": 1280,
       "x": 1360,
       "y": 300
-    },
-    "ScriptDelete.dc.html": {
-      "x": 0,
-      "y": 300,
-      "w": 1280,
-      "h": 900,
-      "title": "Delete a script: quiet Delete button, asks first, moves to Trash",
-      "page": "approved"
     },
     "SystemTheme.dc.html": {
       "x": 1400,
