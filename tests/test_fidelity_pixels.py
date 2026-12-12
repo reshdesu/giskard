@@ -20,6 +20,10 @@ def _playwright() -> bool:
 @pytest.mark.skipif(not _playwright(), reason="needs node + playwright to draw the boards")
 def test_painted_parts_match_their_boards(tmp_path, monkeypatch):
     pytest.importorskip("PySide6")
+    import os
+    # Playwright finds its browsers under HOME; keep the real place before HOME moves to tmp_path
+    monkeypatch.setenv("PLAYWRIGHT_BROWSERS_PATH",
+                       os.environ.get("PLAYWRIGHT_BROWSERS_PATH") or str(Path.home() / ".cache" / "ms-playwright"))
     monkeypatch.setenv("HOME", str(tmp_path))
     sys.path.insert(0, str(ROOT / "tools" / "fidelity"))
     from pixels import run, table

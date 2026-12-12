@@ -254,6 +254,14 @@
       "h": 2760,
       "title": "Private desktops on Windows: one Sandbox, window minimized (approved Dec 11)",
       "page": "approved"
+    },
+    "ProtectedApps.dc.html": {
+      "x": 0,
+      "y": 300,
+      "w": 1280,
+      "h": 1080,
+      "title": "Protected apps switch: on by default, caution, confirm, warning while off (approved Dec 12)",
+      "page": "approved"
     }
   },
   "createdOnFiles": {
@@ -378,7 +386,8 @@
     "DesktopsSetup.dc.html",
     "ScriptsPage.dc.html",
     "FailurePage.dc.html",
-    "DesktopsWindows.dc.html"
+    "DesktopsWindows.dc.html",
+    "ProtectedApps.dc.html"
   ],
   "pages": [
     {

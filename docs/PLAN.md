@@ -6,6 +6,10 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
 ## Now
 
+- **Protected apps switch (2026-12-12):** `jander protected off|on|status` with a caution, on by
+  default, doctor warns while off. On-screen switch built to the approved board (`jander protected window`).
+  Next: decide where the window opens from (tray menu or panel), which needs a mockup first.
+
 - **Renamed giskard to jander (2026-12-12):** giskard is taken on PyPI. Package, module, command,
   app id `io.github.reshdesu.jander`, `JANDER_*` env vars, MCP tools, config dirs, assets, docs,
   mockups (repo and canvas) and CI renamed; GitHub repo is now reshdesu/jander (PR 11). Next: the

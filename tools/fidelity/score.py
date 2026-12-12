@@ -318,7 +318,66 @@ def run(themes, out: Path, boards=None):
                 res = compare(bimg, [dict(r) for r in f["regions"]], aimg, aregs)
                 rows.append({"board": "PanelModern", "frame": idx, "page": f"Edge panel: {state}", "os": "both",
                              "theme": theme, **res})
+    if not boards or "ProtectedApps" in boards:
+        rows += protected_rows(qa, themes, out)
     (out / "scores.json").write_text(json.dumps(rows, indent=1))
+    return rows
+
+
+# -- protected apps window (ProtectedApps board, approved 2026-12-12) -------------------------------
+PROTECTED_LIST = "wakfu\ndofus\nsteamapps/common\neasyanticheat\nbattleye\n"
+
+
+def protected_frame(qa, theme, kind: str, tmp: Path):
+    """kind: "on" (switch on, caution), "off" (switch off, warning) or "confirm" (the question)."""
+    from jander.ui.protected_window import build_protected_window
+    tmp.mkdir(parents=True, exist_ok=True)
+    lst, sw = tmp / "protected.txt", tmp / "protection.txt"
+    lst.write_text(PROTECTED_LIST)
+    sw.write_text("off\n" if kind == "off" else "on\n")
+    w = build_protected_window(theme, switch=sw, list_file=lst)
+    top = _confirm_dialog(w) if kind == "confirm" else w
+    top.show(); qa.processEvents(); top.adjustSize(); qa.processEvents()
+    img, regs = pixels(top), regions_of(top)
+    top.close(); w.close()
+    return img, regs
+
+
+def _confirm_dialog(w):
+    """The window's confirm dialog, built the way ask() builds it but not run modally."""
+    from PySide6.QtWidgets import QDialog
+    held = {}
+    orig = QDialog.exec
+    QDialog.exec = lambda self: held.setdefault("d", self) and 0    # keep the dialog, answer "no"
+    try:
+        w.ask()
+    finally:
+        QDialog.exec = orig
+    return held["d"]
+
+
+def protected_rows(qa, themes, out: Path):
+    from render import dump
+    rows = []
+    board = ROOT / "design/mockups/ProtectedApps.dc.html"
+    for theme in themes:
+        d = out / "ProtectedApps" / theme
+        frames = [(f, k) for f, k in zip(dump(board, theme, d / "win", "protected-window"), ("on", "off"))]
+        frames += [(f, "confirm") for f in dump(board, theme, d / "dlg", "protected-dialog")]
+        for f, kind in frames:
+            sub = d / ("dlg" if kind == "confirm" else "win")
+            bimg = cv2.imread(str(sub / f"frame-{f['index']}.png"))
+            regs = [dict(r) for r in f["regions"]]
+            top = next((r["h"] for r in regs if r["name"] == "titlebar"), 0)
+            if top:                                   # the desktop draws the title bar
+                bimg = bimg[int(round(top)):]
+                for r in regs:
+                    r["y"] -= top
+            aimg, aregs = protected_frame(qa, theme, kind, d / f"app-{kind}")
+            cv2.imwrite(str(d / f"app-{kind}.png"), aimg)
+            res = compare(bimg, regs, aimg, aregs)
+            rows.append({"board": "ProtectedApps", "frame": f["index"], "page": f"Protected apps: {kind}", "os": "both",
+                         "theme": theme, **res})
     return rows
 
 

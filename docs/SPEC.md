@@ -660,8 +660,8 @@ layout 35 % (position and size: full marks within 4 px, none at 24 px) + style 2
 own background, a 3 px ring inside its edge, OKLab: full within dE 2, none at dE 12; live pictures
 skipped). Windows frames leave out the title bar (Windows draws it). A page's score is its lowest
 frame. `tests/test_fidelity_score.py` fails below 90 (skipped without node + Playwright). Scored:
-every window page (GNOME and Windows frames), the Windows Sandbox states and the edge panel, in all
-four themes.
+every window page (GNOME and Windows frames), the Windows Sandbox states, the edge panel and the
+Protected apps window (on, off and the confirm question; 98 to 100 on 2026-12-12), in all four themes.
 
 **Pixel score (2026-12-11, gate 90 since 2026-12-12): `tools/fidelity/pixels.py`.** For parts with
 no regions to measure: the edge tab in every state, the drag strip and hint, the private-desktop setup
@@ -722,7 +722,12 @@ Steam game (`steamapps/common` in a process's path, Proton included), and anti-c
 (EasyAntiCheat, BattlEye, Vanguard, FACEIT, ACE, nProtect, XIGNCODE); users add more. Detection
 only reads the running process list, like a task manager: no opening, reading or injecting into
 other processes, no drivers, so there is nothing for anti-cheat to flag. On by default in every
-build and in CI; the only override is a line `JANDER_DEV_ALLOW_PROTECTED=1` in `.env.local` at the root of a
+build and in CI. People can turn it off themselves with `jander protected off` (decided 2026-12-12): it
+prints a caution (games ban automation) and asks before turning off, the choice is saved in `protection.txt`
+in the config folder, so it is remembered across restarts and logins (read by the service within 2 s), `jander protected on` turns it back on, and
+`jander doctor` warns while it is off. The same switch is on screen in the Protected apps window
+(`jander protected window`, board "Protected apps switch", approved 2026-12-12): on by default with the
+caution, a question before it turns off (Keep it on is the default button), and a warning while off. Separately, a developer override is a line `JANDER_DEV_ALLOW_PROTECTED=1` in `.env.local` at the root of a
 git checkout (gitignored). It is read only when jander runs from that checkout, so installed and
 packaged builds can never be overridden, and an environment variable alone does nothing
 (`tests/test_protected.py` also fails if `.env.local` is ever tracked). A job that hits the guard fails with a plain

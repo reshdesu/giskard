@@ -61,3 +61,13 @@ def clock():
 def _runs_in_tmp(tmp_path, monkeypatch):
     """Last-run records (Scripts and Failure pages) never land in the real config folder."""
     monkeypatch.setenv("JANDER_RUNS_DIR", str(tmp_path / "runs"))
+
+
+@pytest.fixture(autouse=True)
+def _own_protected_settings(tmp_path_factory, monkeypatch):
+    """Tests never read the person's real protected-apps list or switch: a game they are playing
+    (or the switch they set) must not change test results. Tests of the guard pass their own paths."""
+    d = tmp_path_factory.mktemp("protected")
+    (d / "protected.txt").write_text("# test default: nothing protected\n")
+    monkeypatch.setattr("jander.protected.list_path", lambda: d / "protected.txt")
+    monkeypatch.setattr("jander.protected.switch_path", lambda: d / "protection.txt")

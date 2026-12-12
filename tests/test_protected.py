@@ -102,3 +102,45 @@ def test_process_list_works_here():
     assert any("python" in p for p in procs), procs[:5]
     if sys.platform == "win32":
         assert all("\\" not in p or "steam" in p for p in procs)   # names only: nothing is opened
+
+
+def test_user_switch_off_lets_the_guard_through(tmp_path):
+    from jander.protected import Guard, set_user_switch, user_switched_off
+    lst, sw = tmp_path / "protected.txt", tmp_path / "protection.txt"
+    lst.write_text("wakfu\n")
+    g = lambda: Guard(lst, list_processes=lambda: ["java -jar wakfu.jar"], switch=sw)
+    assert not user_switched_off(sw)                 # on by default: no file
+    with pytest.raises(ProtectedAppRunning):
+        g().check()
+    set_user_switch(False, sw)
+    assert user_switched_off(sw)
+    g().check()                                      # off: no raise
+    set_user_switch(True, sw)
+    with pytest.raises(ProtectedAppRunning):
+        g().check()
+
+
+def test_protected_off_needs_a_yes(tmp_path, monkeypatch, capsys):
+    from jander import cli
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    monkeypatch.setattr("sys.stdin.isatty", lambda: False)
+    assert cli.main(["protected", "off"]) == 1       # no terminal to answer: stays on
+    out = capsys.readouterr().out
+    assert "Caution" in out and "left on" in out
+    assert cli.main(["protected", "off", "--yes"]) == 0
+    assert "OFF" in capsys.readouterr().out
+    assert cli.main(["protected", "on"]) == 0
+
+
+def test_the_switch_is_remembered_after_a_restart(tmp_path):
+    """Turning the check off is saved, so a new process (service restart, next login) keeps it off."""
+    import subprocess, sys
+    sw = tmp_path / "protection.txt"
+    from jander.protected import set_user_switch
+    set_user_switch(False, sw)
+    code = f"from pathlib import Path; from jander.protected import user_switched_off; print(user_switched_off(Path({str(sw)!r})))"
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout.strip()
+    assert out == "True"
+    set_user_switch(True, sw)
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout.strip()
+    assert out == "False"
