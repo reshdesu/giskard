@@ -270,6 +270,14 @@
       "h": 900,
       "title": "Delete a script: quiet Delete button, asks first, moves to Trash",
       "page": "approved"
+    },
+    "SystemTheme.dc.html": {
+      "x": 1400,
+      "y": 300,
+      "w": 1280,
+      "h": 820,
+      "title": "Follow the system light/dark and high-contrast setting",
+      "page": "review"
     }
   },
   "createdOnFiles": {
@@ -396,7 +404,8 @@
     "FailurePage.dc.html",
     "DesktopsWindows.dc.html",
     "ProtectedApps.dc.html",
-    "ScriptDelete.dc.html"
+    "ScriptDelete.dc.html",
+    "SystemTheme.dc.html"
   ],
   "pages": [
     {
