@@ -66,6 +66,16 @@ def cmd_doctor(args) -> int:
             line(n > 0 or None, "evdev input devices (for recording)", f"{n} readable")
         except ImportError:
             line(None, "python-evdev (for recording)", "not installed")
+    try:                                           # screens left out of the share dialog
+        from .service.client import Client
+        with Client(timeout=0.5) as c:
+            st = c.call("status")
+        if st.get("screen_open"):
+            gone = st.get("missed_screens") or []
+            line(not gone or None, "shared screens",
+                 "all" if not gone else f"jander can't see {', '.join(gone)} (to share it: jander forget, then jander service-stop; the next run asks again)")
+    except Exception:  # noqa: BLE001
+        pass
     has_tess = shutil.which("tesseract") is not None
     line(has_tess or None, "Tesseract OCR (optional)", "found" if has_tess else "not installed; text actions disabled")
 

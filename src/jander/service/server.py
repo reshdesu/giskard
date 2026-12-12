@@ -96,6 +96,7 @@ class Service:
         self.recording: dict | None = None        # {"since", "pid"} while `jander record` runs
         self._rec_cmds: list[str] = []            # panel asks (pause, resume, undo, stop) for the recorder
         self.asking_permission = False            # opening the screen (portal dialog may be up)
+        self.missed_screens: list[str] = []       # screens not shared in the portal dialog
         self._methods["recording"] = self.set_recording
         self._methods["recording_sync"] = self.recording_sync
         self._methods["recording_cmd"] = self.recording_cmd
@@ -170,7 +171,19 @@ class Service:
                 finally:
                     self.asking_permission = False
                 self._bot = Bot(TrackedBackend(backend, self.presence), debug_dir=self.debug_dir)
+                self.missed_screens = self._missed(backend)
             return self._bot
+
+    @staticmethod
+    def _missed(backend) -> list[str]:
+        """Screens the person didn't share in the portal dialog (Linux); named in status and doctor."""
+        if type(backend).__name__ != "PortalBackend":
+            return []
+        from ..screens import missed, os_screens
+        try:
+            return missed([m.rect for m in backend.monitors()], os_screens())
+        except Exception:  # noqa: BLE001
+            return []
 
     def _register_builtin_kinds(self) -> None:
         def sleep(job: Job):                       # for tests and demos: a cancellable wait
@@ -335,6 +348,7 @@ class Service:
                 "stops": len(self.stops),
                 "recording": self._recording_alive(),
                 "asking_permission": self.asking_permission,
+                "missed_screens": self.missed_screens,
                 "last_finished": self._last_finished(jobs),
                 "desktops": self._desktops_summary()}
 
