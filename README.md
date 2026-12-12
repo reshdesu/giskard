@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/reshdesu/jander/main/assets/logo-light.svg#gh-light-mode-only" width="96" alt="jander owl logo"><img src="https://raw.githubusercontent.com/reshdesu/jander/main/assets/logo-dark.svg#gh-dark-mode-only" width="96" alt="jander owl logo"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/reshdesu/jander/main/assets/logo.png" width="96" height="96" alt="jander owl logo"></p>
 
 # jander
 
