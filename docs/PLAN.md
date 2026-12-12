@@ -171,7 +171,9 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - [ ] OCR default chosen (Tesseract vs RapidOCR) after a quick accuracy and speed check; ask
       before any apt install
 - [ ] Missed-screen check: compare shared streams with the OS's monitors and name any screen
-      jander can't see, with a button to ask again. Accept: share one of two screens, get told
+      jander can't see, with a button to ask again. Accept: share one of two screens, get told.
+      Detection done 2026-12-12 (PR 16: `jander/screens.py`, service status, doctor); the
+      on-screen notice and "ask again" button need a board first
 - [ ] GNOME's share dialog says "An app": install a `.desktop` file and register the app id
       (host Registry portal) so it says jander. Accept: dialog names jander. Built 2026-12-08
       (`autostart on` installs the .desktop file; PortalBackend registers the id); check the dialog
