@@ -661,7 +661,7 @@ pixels, reduced motion) together with what's behind it; the app's part is drawn 
 content's bounding box: full within 4 px, none at 24 px) + pixels 65 % (every non-background pixel,
 1 px blur, OKLab: full within dE 3, none at dE 15), each row of content lined up on its own within
 3 px. Text and the 1.25x tab are anti-aliased differently by Chromium and Qt, so parts that look the
-same land in the 80s; `tests/test_fidelity_pixels.py` is a floor of 70. The tray menu is drawn by
+same can land in the 80s (high contrast most); `tests/test_fidelity_pixels.py` is a floor of 75. The tray menu is drawn by
 the system, so it is checked by its rows and words (must be 100). The setup page with a failed
 desktop is compared with its reason column at the board's 278 px (the window can't be as narrow as
 the board's card).

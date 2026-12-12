@@ -156,8 +156,9 @@ def build(theme: str = "dark", edge: str | None = None, poll: bool = True):
         def paintEvent(self, _):
             p = QPainter(self)
             p.setRenderHint(QPainter.Antialiasing)
-            p.scale(drawing.SCALE, drawing.SCALE)       # drawn in 16 x 46 units, shown at 20 x 58
-            r, rad = QRectF(0.5, 0.5, drawing.BASE_W - 1, drawing.BASE_H - 1), 4.0
+            # the shape on whole device pixels (a crisp 1 px outline, as the board's CSS border); the
+            # owl and the chevron are drawn in 16 x 46 units, shown at 20 x 58
+            r, rad = QRectF(0.5, 0.5, drawing.W - 1, drawing.H - 1), 4.0 * drawing.SCALE
             path = QPainterPath()   # square on the screen side, 4 px radius on the free side
             if edge == "left":
                 path.moveTo(r.left(), r.top()); path.lineTo(r.right() - rad, r.top())
@@ -178,6 +179,8 @@ def build(theme: str = "dark", edge: str | None = None, poll: bool = True):
                 fill = QColor.fromRgbF(fill.redF() * .88 + t.redF() * .12, fill.greenF() * .88 + t.greenF() * .12,
                                        fill.blueF() * .88 + t.blueF() * .12)
             p.fillPath(path, fill)
+            # flush with the screen edge: the half pixel left of the shape's edge side, filled too
+            p.fillRect(QRectF(0, 0.5, 0.5, r.height()) if edge == "left" else QRectF(r.right(), 0.5, 0.5, r.height()), fill)
             joined = self.open and not theme.endswith("-hc")             # open: the panel's outline colour
             edge_c, sweep = QColor(c["border" if joined else "border_strong"]), drawing.sweep_colour(self.state, c)
             if sweep and still:
@@ -205,6 +208,7 @@ def build(theme: str = "dark", edge: str | None = None, poll: bool = True):
                 outline.quadTo(r.left(), r.bottom(), r.left() + rad, r.bottom())
                 outline.lineTo(r.right(), r.bottom())
             p.strokePath(outline, pen)
+            p.scale(drawing.SCALE, drawing.SCALE)
             for svg, rect in self.parts:
                 svg.render(p, rect)
 

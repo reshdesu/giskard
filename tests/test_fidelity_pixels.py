@@ -2,7 +2,7 @@
 desktop setup cards, Desktops row) by pixels, and the tray menu by its rows and words
 (tools/fidelity/pixels.py). The pixel score is stricter than the region score: Chromium and Qt
 anti-alias text and the 20 px tab differently, so identical-looking parts land in the 80s. This gate
-is a floor against regressions (70); the table in docs/SPEC.md has the real numbers."""
+is a floor against regressions (75); the table in docs/SPEC.md has the real numbers."""
 import shutil
 import subprocess
 import sys
@@ -26,5 +26,5 @@ def test_painted_parts_match_their_boards(tmp_path, monkeypatch):
     sys.path.insert(0, str(ROOT / "tools" / "fidelity"))
     from pixels import run, table
     rows = run(["light", "dark"], tmp_path)
-    low = [r for r in rows if r["score"] < (100 if r["size"] is None else 70)]
+    low = [r for r in rows if r["score"] < (100 if r["size"] is None else 75)]
     assert not low, table(low)

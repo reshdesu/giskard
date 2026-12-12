@@ -96,6 +96,11 @@ def bands(mask, gap=4):
     return [b for b in out if b[1] > 2] or out        # a 1-2 px line on its own is an edge or a shadow
 
 
+def pieces(mask, gap=4):
+    """Columns of content in one row (words, icons, buttons): (left, width), split at gaps of ``gap`` px."""
+    return [(x, w) for x, w in bands(mask.T, gap)]
+
+
 def match(lb, la, mb, ma, pad=3):
     """Best mean pixel score of two same-size Lab crops over shifts within ``pad`` px."""
     H, W = mb.shape
@@ -150,11 +155,24 @@ def compare(board, app, edge_bg=None):
         for (L, M, y, hh, OL, OM) in ((lb, mb, yb, hb, cb_l, cb_m), (la, ma, ya, ha, ca_l, ca_m)):
             y0 = max(0, y - 3); y1 = min(L.shape[0], y + hh + 3)
             OL[:y1 - y0] = L[y0:y1]; OM[:y1 - y0] = M[y0:y1]
-        s, b = match(cb_l, ca_l, cb_m, ca_m)
-        n = int(cb_m.sum() + ca_m.sum())
-        total += s * n; weight += n; bad += b
-    rows = min(len(bands(mb)), len(bands(ma))) / max(1, len(bands(mb)), len(bands(ma)))
-    pix = (total / weight if weight else 1.0) * rows
+        # within a row, each word or icon on its own (text tracking differs by a fraction of a pixel per
+        # letter between Chromium and Qt, which adds up along a line); one block if the pieces differ
+        sb, sa = pieces(cb_m), pieces(ca_m)
+        if len(sb) != len(sa):
+            sb, sa = [(0, W)], [(0, W)]
+        for (xb, wb), (xa, wa) in zip(sb, sa):
+            w = max(wb, wa) + 6
+            def cut(L, M, x, ww):
+                ol = np.empty((h, w, 3)); ol[:] = L[0, 0]; om = np.zeros((h, w), bool)
+                x0 = max(0, x - 3); x1 = min(W, x + ww + 3)
+                ol[:, :x1 - x0] = L[:, x0:x1]; om[:, :x1 - x0] = M[:, x0:x1]
+                return ol, om
+            pb_l, pb_m = cut(cb_l, cb_m, xb, wb)
+            pa_l, pa_m = cut(ca_l, ca_m, xa, wa)
+            s, b = match(pb_l, pa_l, pb_m, pa_m)
+            n = int(pb_m.sum() + pa_m.sum())
+            total += s * n; weight += n; bad += b
+    pix = total / weight if weight else 1.0      # different rows were already lined up as one block above
     score = 0.35 * size + 0.65 * pix
     return {"score": round(100 * score), "size": round(100 * size), "pixels": round(100 * pix), "bad_px": bad,
             "rows": [len(bands(mb)), len(bands(ma))]}
