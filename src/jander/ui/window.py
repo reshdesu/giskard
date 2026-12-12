@@ -228,7 +228,7 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             super().__init__()
             self.setObjectName(name)
             self.segs: list = []
-            self.box = QHBoxLayout(self); self.box.setContentsMargins(1, 1, 1, 1); self.box.setSpacing(1)
+            self.box = QHBoxLayout(self); self.box.setContentsMargins(0, 0, 0, 0); self.box.setSpacing(1)  # segments sit on the outline, as on the boards
             self.setStyleSheet(f"#{name}{{border:1px solid {self.LINE};border-radius:8px;background:transparent}}")
 
         def add(self, b):
@@ -245,7 +245,7 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             vis = [b for b in self.segs if not b.isHidden()]
             for b in self.segs:
                 i = vis.index(b) if b in vis else -1
-                r = ("7px" if len(vis) == 1 else "7px 0 0 7px" if i == 0 else "0 7px 7px 0" if i == len(vis) - 1 else "0")
+                r = ("8px" if len(vis) == 1 else "8px 0 0 8px" if i == 0 else "0 8px 8px 0" if i == len(vis) - 1 else "0")
                 tl, tr, br, bl = (r.split() + [r] * 4)[:4] if " " in r else (r,) * 4
                 bg = c["accent"] if b.property("filled") else "transparent"
                 hov = c["accent"] if b.property("filled") else c["surface_2"]
@@ -261,7 +261,7 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             vis = [b for b in self.segs if not b.isHidden()]
             for b in vis[1:]:
                 x = b.geometry().left() - 1
-                p.drawLine(x, 1, x, self.height() - 2)
+                p.drawLine(x, 0, x, self.height() - 1)
 
     def seg(svg: str, tip: str, name: str, filled: bool = False, colour: str | None = None, size: int = 36) -> QPushButton:
         """One icon segment of a ButtonGroup, or a lone outlined icon button; its tooltip is its name."""

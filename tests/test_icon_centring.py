@@ -40,3 +40,21 @@ def test_icon_buttons_are_centred(theme):
                     off.append((b.objectName(), round(cx, 2), round(cy, 2)))
         w.close()
     assert not off, f"icons off centre (px): {off}"
+
+
+def test_groups_and_lone_buttons_line_up():
+    """Joined groups are as tall as a lone icon button (segments sit on the outline, no inset ring)."""
+    from score import app, app_window, focus, one_script, scripts
+    from PySide6.QtWidgets import QFrame, QPushButton
+    qa = app()
+    bad = []
+    for setup in (scripts, one_script, focus):
+        w = app_window(qa, "light", "gnome", setup, (1280, 800))
+        for g in w.findChildren(QFrame):
+            if g.objectName().endswith("-actions") and g.isVisible() and g.height() != 36:
+                bad.append((g.objectName(), g.height()))
+        for b in w.findChildren(QPushButton):
+            if b.property("kind") == "seg" and b.isVisible() and b.height() != 36:
+                bad.append((b.objectName(), b.height()))
+        w.close()
+    assert not bad, bad
