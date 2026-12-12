@@ -75,9 +75,9 @@ claude mcp add jander -- jander mcp       # let Claude Code use jander
 
 ## Learn more
 
-[How it works (SPEC)](https://github.com/reshdesu/jander/blob/main/docs/SPEC.md) ·
-[Plan and status](https://github.com/reshdesu/jander/blob/main/docs/PLAN.md) ·
-[Decisions](https://github.com/reshdesu/jander/blob/main/docs/DECISIONS.md) ·
+[How it works](https://github.com/reshdesu/jander/blob/main/docs/SPEC.md) ·
+[Changelog](https://github.com/reshdesu/jander/blob/main/CHANGELOG.md) ·
+[Report a problem](https://github.com/reshdesu/jander/issues) ·
 [Security](https://github.com/reshdesu/jander/blob/main/SECURITY.md)
 
 ## License
