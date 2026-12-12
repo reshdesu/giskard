@@ -182,8 +182,8 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 ## Phase 3: UI from the mockups (after sign-off)
 
 - [ ] Mockup sign-off from the person
-- [ ] Qt theme from `design/tokens.json` (light, dark, both high-contrast), follows the OS
-      setting; Inter and JetBrains Mono bundled and subset
+- [x] Qt theme from `design/tokens.json` (light, dark, both high-contrast), follows the OS
+      setting live (2026-12-12, SystemTheme board); Inter and JetBrains Mono bundled and subset
 - [ ] Edge panel (EdgePanel board): tab, panel, activity indicator, drag/snap/remember,
       reduced motion. Linux XWayland override-redirect; Windows tool window
 - [ ] First run, Scripts, Recorder, Failure, Target editor windows

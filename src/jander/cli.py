@@ -515,7 +515,8 @@ def main(argv: list[str] | None = None) -> int:
     s.set_defaults(fn=cmd_autostart)
 
     s = sub.add_parser("ui", help="tray owl and edge tab that show what jander is doing")
-    s.add_argument("--theme", default="dark", choices=["dark", "light", "dark-hc", "light-hc"])
+    s.add_argument("--theme", default="system", choices=["system", "dark", "light", "dark-hc", "light-hc"],
+                   help="default: follow the desktop's light/dark and high-contrast setting")
     s.add_argument("--edge", default=None, choices=["left", "right"], help="default: where the tab was last dragged")
     s.set_defaults(fn=cmd_ui)
 
@@ -552,7 +553,7 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("protected", help="the protected-apps check that pauses jander while a game runs (on | off | status | window)")
     s.add_argument("action", choices=["on", "off", "status", "window"], nargs="?", default="status")
     s.add_argument("--yes", action="store_true", help="with off: skip the caution question")
-    s.add_argument("--theme", default="dark", choices=["dark", "light", "dark-hc", "light-hc"], help="with window")
+    s.add_argument("--theme", default="system", choices=["system", "dark", "light", "dark-hc", "light-hc"], help="with window; default follows the desktop")
     s.set_defaults(fn=cmd_protected)
 
     s = sub.add_parser("forget", help="forget the saved screen-sharing grant")

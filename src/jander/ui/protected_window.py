@@ -171,7 +171,7 @@ def build_protected_window(theme: str = "light", switch=None, list_file=None, op
     return ProtectedWindow()
 
 
-def run(theme: str = "light") -> int:
+def run(theme: str = "system") -> int:
     import os
     import subprocess
     import sys
@@ -189,6 +189,17 @@ def run(theme: str = "light") -> int:
         else:
             subprocess.Popen(["xdg-open", path])
 
-    w = build_protected_window(theme, open_list=open_list)
-    w.show()
+    from .app import system_theme, watch_system_theme
+    follow = theme == "system"
+    holder = {"w": build_protected_window(system_theme(app) if follow else theme, open_list=open_list)}
+    holder["w"].show()
+
+    def retheme(new: str):                       # same place and size, in the desktop's new theme
+        old = holder["w"]
+        holder["w"] = build_protected_window(new, open_list=open_list)
+        holder["w"].setGeometry(old.geometry())
+        holder["w"].show()
+        old.hide(); old.deleteLater()
+    if follow:
+        watch_system_theme(app, retheme)
     return app.exec()
