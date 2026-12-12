@@ -176,3 +176,25 @@ class Script:
             bot.launch(v)
         elif a == "click_text":
             bot.click(text=str(v), timeout=timeout, **({"region": opts["region"]} if "region" in opts else {}))
+
+
+def trash_script(path: "Path") -> list:
+    """Move a script and its own pictures folder (crops/<name>, next to it) to the desktop's
+    Trash, so it can be restored. Returns the paths moved. Shared old-style crops stay."""
+    from pathlib import Path as _P
+    path = _P(path)
+    moved = []
+    for p in (path, path.parent / "crops" / path.stem):
+        if p.exists():
+            _to_trash(p)
+            moved.append(p)
+    return moved
+
+
+def _to_trash(p) -> None:
+    from PySide6.QtCore import QFile
+    ok = QFile.moveToTrash(str(p))
+    if isinstance(ok, tuple):
+        ok = ok[0]
+    if not ok:
+        raise OSError(f"could not move {p} to the Trash")

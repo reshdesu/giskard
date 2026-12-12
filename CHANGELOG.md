@@ -7,6 +7,8 @@ job uses the tag's section as the release notes. Versions follow SemVer in PEP 4
 
 ## Unreleased
 
+- Delete a script from the jander window (trash icon on the script, or the Delete key in the list). It asks first and moves the script and its pictures to the Trash.
+- Window toolbars use joined icon buttons with tooltips.
 - `jander protected off | on | status`: people can turn off the protected-apps (game) check
   themselves, after a caution about bans. On by default; `jander doctor` warns while it is off. `jander protected window` shows the
   same switch on screen, with the caution, a confirm step and a warning while off.

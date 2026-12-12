@@ -55,6 +55,7 @@ I_MEM = _ico('<rect x="3" y="3" width="10" height="10" rx="1.5"/><path d="M6 1.5
 I_MONITOR = _ico('<rect x="1.5" y="2.5" width="13" height="8.5" rx="1"/><path d="M5.5 14h5M8 11v3"/>', 14)
 I_X = _ico("<path d='m5 5 6 6M11 5l-6 6'/>", 12, 1.8)
 # Scripts and Failure pages (gen_window_pages.py)
+I_TRASH = _ico('<path d="M2.5 4.5h11"/><path d="M6 4.5V3h4v1.5"/><path d="M4 4.5l.7 9h6.6l.7-9"/><path d="M6.7 7v4.5M9.3 7v4.5"/>')
 I_TEXT = _ico('<path d="M4 2.5h5.5L12 5v8.5H4z"/><path d="M9.5 2.5V5H12"/><path d="M6 8h4M6 10.5h4"/>')
 I_NEXT = _ico('<path d="m6 3.5 4.5 4.5L6 12.5"/>', 16, 1.8)
 I_CLOCK = _ico('<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/>', 12)
@@ -217,6 +218,65 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             b.setIconSize(QSize(14, 14))
         b.setFixedHeight(36)
         b.setCursor(Qt.PointingHandCursor)
+        return b
+
+    class ButtonGroup(QFrame):
+        """Joined icon buttons (the boards' role=group): one outline, a 1 px line between the
+        visible segments, and the end segments take the outline's rounded corners."""
+        LINE = "rgba(128,128,128,0.38)"
+
+        def __init__(self, name: str = "_group"):
+            super().__init__()
+            self.setObjectName(name)
+            self.segs: list = []
+            self.box = QHBoxLayout(self); self.box.setContentsMargins(1, 1, 1, 1); self.box.setSpacing(1)
+            self.setStyleSheet(f"#{name}{{border:1px solid {self.LINE};border-radius:8px;background:transparent}}")
+
+        def add(self, b):
+            self.segs.append(b); self.box.addWidget(b); b.installEventFilter(self); self._restyle()
+            return b
+
+        def eventFilter(self, obj, ev):
+            from PySide6.QtCore import QEvent
+            if ev.type() in (QEvent.Show, QEvent.Hide):
+                self._restyle()
+            return False
+
+        def _restyle(self):
+            vis = [b for b in self.segs if not b.isHidden()]
+            for b in self.segs:
+                i = vis.index(b) if b in vis else -1
+                r = ("7px" if len(vis) == 1 else "7px 0 0 7px" if i == 0 else "0 7px 7px 0" if i == len(vis) - 1 else "0")
+                tl, tr, br, bl = (r.split() + [r] * 4)[:4] if " " in r else (r,) * 4
+                bg = c["accent"] if b.property("filled") else "transparent"
+                hov = c["accent"] if b.property("filled") else c["surface_2"]
+                b.setStyleSheet(f"QPushButton{{border:0;background:{bg};border-top-left-radius:{tl};border-top-right-radius:{tr};"
+                                f"border-bottom-right-radius:{br};border-bottom-left-radius:{bl}}}"
+                                f"QPushButton:hover{{background:{hov}}}")
+            self.update()
+
+        def paintEvent(self, e):
+            super().paintEvent(e)
+            from PySide6.QtGui import QColor, QPainter
+            p = QPainter(self); p.setPen(QColor(128, 128, 128, 97))
+            vis = [b for b in self.segs if not b.isHidden()]
+            for b in vis[1:]:
+                x = b.geometry().left() - 1
+                p.drawLine(x, 1, x, self.height() - 2)
+
+    def seg(svg: str, tip: str, name: str, filled: bool = False, colour: str | None = None, size: int = 36) -> QPushButton:
+        """One icon segment of a ButtonGroup, or a lone outlined icon button; its tooltip is its name."""
+        b = QPushButton(); b.setObjectName(name); b.setProperty("kind", "seg"); b.setProperty("filled", filled)
+        b.setFixedSize(size, size)
+        b.setIcon(svg_icon(svg, c["on_accent"] if filled else (colour or c["text"]), 16, 16)); b.setIconSize(QSize(16, 16))
+        b.setAccessibleName(tip); b.setToolTip(tip); b.setCursor(Qt.PointingHandCursor)
+        return b
+
+    def lone(svg: str, tip: str, name: str, colour: str | None = None) -> QPushButton:
+        """A single outlined icon button (the boards' Delete, New desktop, Check again)."""
+        b = seg(svg, tip, name, colour=colour)
+        b.setStyleSheet(f"QPushButton{{border:1px solid {ButtonGroup.LINE};border-radius:8px;background:transparent}}"
+                        f"QPushButton:hover{{background:{c['surface_2']}}}")
         return b
 
     def clear(box) -> None:
@@ -615,7 +675,8 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             sub.addStretch(1)
             words.addLayout(sub)
             head.addLayout(words, 1)
-            nb = button("New desktop", I_PLUS, "primary", "new-desktop")
+            nb = seg(I_PLUS, "New desktop", "new-desktop", filled=True)
+            nb.setStyleSheet(f"QPushButton{{border:0;border-radius:6px;background:{c['accent']}}}")
             nb.clicked.connect(window.new_dialog)
             head.addWidget(nb)
             self.new_b = nb
@@ -748,13 +809,15 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             self.name = label("", "font-size:14px;font-weight:600"); words.addWidget(self.name)
             self.sub = label("", f"font-size:12px;color:{c['text_2']}"); words.addWidget(self.sub)
             b.addLayout(words, 1)
-            self.pause_b = button("Pause", I_PAUSE, "plain", "_pause"); self.pause_b.clicked.connect(lambda: window.pause(window.focused))
-            self.stop_b = button("Stop", I_STOP, "danger", "stop"); self.stop_b.clicked.connect(lambda: window.close_desktop(window.focused))
-            self.take_b = button("Take over", I_HAND, "plain", "take-over"); self.take_b.clicked.connect(window.take_over)
-            self.give_b = button("Give back to jander", I_PLAY, "primary", "give-back"); self.give_b.clicked.connect(window.give_back)
-            self.resume_b = button("Resume", I_PLAY, "plain", "_resume"); self.resume_b.clicked.connect(lambda: window.resume(window.focused))
+            self.pause_b = seg(I_PAUSE, "Pause", "pause"); self.pause_b.clicked.connect(lambda: window.pause(window.focused))
+            self.stop_b = seg(I_STOP, "Stop", "stop", colour=c["error_text"]); self.stop_b.clicked.connect(lambda: window.close_desktop(window.focused))
+            self.take_b = seg(I_HAND, "Take over", "take-over"); self.take_b.clicked.connect(window.take_over)
+            self.give_b = seg(I_PLAY, "Give back to jander", "give-back", filled=True); self.give_b.clicked.connect(window.give_back)
+            self.resume_b = seg(I_PLAY, "Resume", "resume"); self.resume_b.clicked.connect(lambda: window.resume(window.focused))
+            grp = ButtonGroup("focus-actions")
             for w in (self.pause_b, self.resume_b, self.stop_b, self.take_b, self.give_b):
-                b.addWidget(w)
+                grp.add(w)
+            b.addWidget(grp)
             v.addWidget(bar)
             self.track = QFrame(); self.track.setFixedHeight(4)
             self.track.setStyleSheet(f"background:{c['surface_2']};border-radius:2px")
@@ -957,11 +1020,32 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             else:
                 super().keyPressEvent(e)
 
+    from ..script import trash_script
+
+    def confirm_delete(parent, name: str) -> bool:
+        """The boards' script-delete-confirm: Cancel is the default; Move to Trash in error red."""
+        from PySide6.QtWidgets import QDialog
+        d = QDialog(parent); d.setObjectName("script-delete-confirm"); d.setWindowTitle("Delete script")
+        d.setFixedWidth(420); d.setStyleSheet(f"#script-delete-confirm{{background:{c['surface']}}}")
+        v = QVBoxLayout(d); v.setContentsMargins(20, 20, 20, 20); v.setSpacing(12)
+        v.addWidget(label(f"Delete {name}?", "font-size:16px;font-weight:600"))
+        body = label("It moves to the Trash with its pictures, so you can restore it from there. "
+                     "Schedules and hotkeys that run it stop working.", "font-size:13px;line-height:19.5px")
+        body.setWordWrap(True); v.addWidget(body)
+        row = QHBoxLayout(); row.addStretch(1); row.setSpacing(8)
+        cancel = button("Cancel", "", "plain", "script-delete-cancel"); cancel.clicked.connect(d.reject)
+        ok = button("Move to Trash", "", "plain", "script-delete-ok"); ok.clicked.connect(d.accept)
+        ok.setStyleSheet(f"QPushButton{{background:{c['error_text']};color:{c['bg']};border:0;border-radius:6px;"
+                         f"padding:0 14px;font-weight:700}}")
+        row.addWidget(cancel); row.addWidget(ok); v.addLayout(row)
+        cancel.setDefault(True); cancel.setAutoDefault(True); ok.setAutoDefault(False); cancel.setFocus()
+        return d.exec() == QDialog.Accepted
+
     from types import SimpleNamespace
     from . import script_pages
     ScriptsList, ScriptView, FailureView = script_pages.make(SimpleNamespace(
         c=c, gnome=gnome, label=label, button=button, icon_button=icon_button, owl_state=owl_state, kbd=kbd,
-        clear=clear, svg_icon=svg_icon, icon_label=icon_label, StatusLine=StatusLine))
+        clear=clear, svg_icon=svg_icon, icon_label=icon_label, StatusLine=StatusLine, ButtonGroup=ButtonGroup, seg=seg, lone=lone))
 
     # ------------------------------------------------------------------ the window
     class Window(QWidget):
@@ -1366,6 +1450,14 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
         def edit_script(self, path: str):
             from .panel import _open_path
             _open_path(Path(path))
+
+        def delete_script(self, path: str) -> bool:
+            """Ask, then move the script and its own pictures (crops/<name>) to the Trash."""
+            if not confirm_delete(self, Path(path).stem):
+                return False
+            trash_script(Path(path))
+            self.show_scripts()
+            return True
 
         def new_script(self):
             try:
