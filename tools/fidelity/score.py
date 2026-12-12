@@ -171,10 +171,12 @@ def panel_frame(qa, theme, idx, tmp: Path):
 # -- app side -----------------------------------------------------------------------------
 def app():
     # one 1920 x 1080 screen, as the boards draw (edge strips are as tall as the screen)
-    cfg = Path(os.environ.get("TMPDIR", "/tmp")) / "jander-fidelity-screen.json"
+    import tempfile
+    cfg = Path(tempfile.gettempdir()) / "jander-fidelity-screen.json"
     cfg.write_text(json.dumps({"screens": [{"name": "fidelity", "x": 0, "y": 0, "width": 1920, "height": 1080,
                                             "logicalDpi": 96, "logicalBaseDpi": 96, "dpr": 1}]}))
-    os.environ["QT_QPA_PLATFORM"] = f"offscreen:configfile={cfg}"
+    # Qt splits platform options at ":", so a Windows drive letter would break configfile=; use its default screen there
+    os.environ["QT_QPA_PLATFORM"] = "offscreen" if os.name == "nt" else f"offscreen:configfile={cfg}"
     from PySide6.QtGui import QFont, QFontDatabase
     from PySide6.QtWidgets import QApplication
     a = QApplication.instance() or QApplication([])
