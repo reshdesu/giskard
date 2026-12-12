@@ -12,7 +12,6 @@ job uses the tag's section as the release notes. Versions follow SemVer in PEP 4
 Beta. Unsigned Python package only (wheel and source); `pip install --pre jander`.
 
 - Watch an area: `wait_color` (a light turns red) and `wait_gauge` (a bar drops below or rises above a level) in scripts and Python, boxes anchored to a picture so they follow the window; `jander_area` for agents.
-- `jander_area` MCP tool: measure an area's colour share or a bar's level for agents.
 - OCR default stays Tesseract after a speed and accuracy check against RapidOCR.
 - README and PyPI page describe everything jander does, including the MCP server for agents.
 
