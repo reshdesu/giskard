@@ -6,6 +6,9 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
 ## Now
 
+- **Security review before the first beta (2026-12-12):** gitleaks over all history clean; Sandbox
+  helper now token-guarded; CI pinned and read-only; SECURITY.md added. Open for the person: commit
+  author email on GitHub web merges, and whether to re-tag v0.1.0b1 with the fix.
 - **Release pipeline (2026-12-12):** version from the git tag (hatch-vcs), `CHANGELOG.md`,
   `release.yml` on `v*` tags: CI tests, wheel + sdist (checked outside the repo), Defender and
   ClamAV scans, SBOM, SHA256SUMS, build provenance, DRAFT release (betas marked pre-release). The

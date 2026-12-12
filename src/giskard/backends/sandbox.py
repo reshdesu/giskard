@@ -15,6 +15,7 @@ import base64
 import json
 import os
 import re
+import secrets
 import shutil
 import socket
 import subprocess
@@ -128,8 +129,9 @@ class SandboxDesktop(Backend):
 
     def __init__(self, label: str = "Desktop 1", *, run=wsb, popen=subprocess.Popen, minimize=minimize_sandbox_window,
                  folders=None, port: int = PORT, connect_timeout: float = 90, agent_timeout: float = 60,
-                 poll: float = POLL_S, on_stage=None):
+                 poll: float = POLL_S, on_stage=None, token: str | None = None):
         self.label = label
+        self.token = token or secrets.token_hex(16)            # the agent answers only this host
         self.run, self.popen, self.minimize = run, popen, minimize
         self.port, self.poll = port, poll
         self.connect_timeout, self.agent_timeout = connect_timeout, agent_timeout
@@ -202,6 +204,7 @@ class SandboxDesktop(Backend):
         (self.work / "agent.cmd").write_text(
             "@echo off\n"
             f'set "PYTHONPATH={paths}"\nset "GISKARD_AGENT_PORT={self.port}"\n'
+            f'set "GISKARD_AGENT_TOKEN={self.token}"\n'
             f'"{py}" -m giskard.sandbox_agent > C:\\gk\\agent.log 2>&1\n', encoding="utf-8")
         cmd = ('powershell -NoProfile -c "Start-Process cmd -ArgumentList '
                "'/c C:\\gk\\agent.cmd' -WindowStyle Hidden\"")
@@ -219,7 +222,7 @@ class SandboxDesktop(Backend):
                     if self.sock is not None:
                         self.sock.close()
                     self.sock, self.f = s, f
-                if self._call({"op": "ping"}).get("ok"):
+                if self._call({"op": "hello", "token": self.token}).get("ok") and self._call({"op": "ping"}).get("ok"):
                     return
             except OSError as e:
                 err = e

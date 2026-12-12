@@ -7,6 +7,11 @@ job uses the tag's section as the release notes. Versions follow SemVer in PEP 4
 
 ## Unreleased
 
+- Windows private desktops: the helper inside Windows Sandbox now answers only the giskard that
+  started it (random token per desktop), so other programs can't see or drive the Sandbox.
+- CI: actions pinned to commits and the token read-only. `SECURITY.md` says how to report a
+  vulnerability.
+
 ## 0.1.0b1 (2026-12-12)
 
 First beta. Unsigned Python package only (wheel and source); installers and signing come later.

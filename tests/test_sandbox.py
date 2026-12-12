@@ -14,6 +14,7 @@ from giskard.backends.sandbox import SandboxClosed, SandboxDesktop, SandboxError
 from giskard.geometry import Point
 
 SID = "0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0"
+TOKEN = "0123456789abcdef0123456789abcdef"
 
 
 class Screen(FakeBackend):
@@ -45,7 +46,7 @@ def agent(screen):
         got["port"] = srv.getsockname()[1]
         got["srv"] = srv
         ready.set()
-    threading.Thread(target=sandbox_agent.main, kwargs={"backend": screen, "port": 0, "ready": on}, daemon=True).start()
+    threading.Thread(target=sandbox_agent.main, kwargs={"backend": screen, "port": 0, "ready": on, "token": TOKEN}, daemon=True).start()
     assert ready.wait(5)
     return got
 
@@ -85,7 +86,7 @@ def open_desktop(port, wsb=None):
     stages = []
     d = SandboxDesktop("Desktop 1", run=wsb, popen=lambda a: procs.append(Proc(a)) or procs[-1], minimize=lambda timeout=0: True,
                        folders=[(r"C:\Py", r"C:\Py", True)], port=port, poll=0.05, connect_timeout=5,
-                       agent_timeout=5, on_stage=stages.append)
+                       agent_timeout=5, on_stage=stages.append, token=TOKEN)
     return d, wsb, procs, stages
 
 
@@ -232,7 +233,53 @@ def test_window_is_minimized_again_once_the_session_is_up():
     a = agent(screen)
     calls = []
     d = SandboxDesktop("Desktop 1", run=Wsb(), popen=Proc, minimize=lambda timeout=0: calls.append(timeout) or True,
-                       folders=[], port=a["port"], poll=0.05, connect_timeout=5, agent_timeout=5)
+                       folders=[], port=a["port"], poll=0.05, connect_timeout=5, agent_timeout=5, token=TOKEN)
     d.close()
     a["srv"].close()
     assert 5 in calls and len(calls) >= 2
+
+
+def _ask(port, *lines):
+    s = socket.create_connection(("127.0.0.1", port), timeout=5)
+    f = s.makefile("rwb")
+    for ln in lines:
+        f.write(ln + b"\n")
+    f.flush()
+    out = f.read()                      # until the agent hangs up
+    s.close()
+    return out
+
+
+def test_agent_answers_only_the_host_that_knows_the_token():
+    screen = Screen()
+    a = agent(screen)
+    try:
+        assert _ask(a["port"], b'{"op": "type", "text": "rm -rf"}') == b""
+        assert _ask(a["port"], b'{"op": "hello", "token": "wrong-token-wrong-token"}', b'{"op": "ping"}') == b""
+        assert _ask(a["port"], b'{"op": "launch", "cmd": "calc"}') == b""
+        assert ("type", "rm -rf") not in screen.events
+        s = socket.create_connection(("127.0.0.1", a["port"]), timeout=5)
+        f = s.makefile("rwb")
+        f.write(b'{"op": "hello", "token": "%s"}\n{"op": "ping"}\n' % TOKEN.encode()); f.flush()
+        assert f.readline().strip() == b'{"ok": true}' and f.readline().strip() == b'{"ok": true}'
+        s.close()
+    finally:
+        a["srv"].close()
+
+
+def test_agent_refuses_to_listen_without_a_token(monkeypatch):
+    monkeypatch.delenv("GISKARD_AGENT_TOKEN", raising=False)
+    with pytest.raises(SystemExit, match="refusing"):
+        sandbox_agent.main(backend=Screen(), port=0)
+
+
+def test_host_puts_a_fresh_token_in_the_agent_script():
+    screen = Screen()
+    a = agent(screen)
+    d, *_ = open_desktop(a["port"])
+    try:
+        cmd = (d.work / "agent.cmd").read_text()
+        assert f'set "GISKARD_AGENT_TOKEN={TOKEN}"' in cmd
+    finally:
+        d.close()
+        a["srv"].close()
