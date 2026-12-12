@@ -270,7 +270,9 @@ def _iou(a, b) -> float:
 def parse_color(c: "str | tuple[int, int, int]") -> tuple[int, int, int]:
     """'#RRGGBB' or (r, g, b)."""
     if isinstance(c, str):
-        c = c.lstrip("#")
+        c = c.strip().lstrip("#")
+        if len(c) == 3:                                   # '#d33' = '#dd3333'
+            c = "".join(ch * 2 for ch in c)
         return int(c[0:2], 16), int(c[2:4], 16), int(c[4:6], 16)
     return tuple(int(v) for v in c)  # type: ignore[return-value]
 
@@ -315,3 +317,61 @@ def annotate(frame: Frame, boxes: list[tuple[Rect, str]], region: Rect | None = 
         cv2.rectangle(img, a, b, (0, 0, 255), 2)
         cv2.putText(img, label, (a[0], max(12, a[1] - 4)), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 0, 255), 1)
     return img
+
+
+# -- watching an area: colour share and gauge level (SPEC "Watching an area") -------------------
+
+def colour_mask(image: np.ndarray, colour, tolerance: float = 20) -> np.ndarray:
+    """Pixels of a BGR image that look like ``colour``, as a bool mask. Compared in HSV, so
+    shading, a hover tint or dark mode still match. ``tolerance`` 0 (strict) to 100 (loose):
+    hue within 6 + 0.6*tolerance degrees for colours; for greys, white and black, brightness within
+    1.3*tolerance (of 255) and little saturation."""
+    r, g, b = parse_color(colour)
+    th, ts, tv = cv2.cvtColor(np.uint8([[[b, g, r]]]), cv2.COLOR_BGR2HSV)[0, 0].astype(int)
+    hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+    h, s, v = (hsv[..., i].astype(np.int16) for i in range(3))
+    t = max(0.0, min(100.0, float(tolerance)))
+    if ts < 50 or tv < 40:                                  # grey, white or black: brightness decides
+        return (s < 50 + t) & (np.abs(v - tv) <= 1.3 * t)
+    dh = np.abs(h - th)
+    dh = np.minimum(dh, 180 - dh)                           # hue wraps (OpenCV hue is 0..179)
+    return (dh <= (6 + 0.6 * t) / 2) & (s >= max(40, ts * 0.35)) & (v >= max(40, tv * 0.35))
+
+
+def colour_share(frame: Frame, box: Rect, colour, tolerance: float = 20) -> float:
+    """Share (0..1) of the box's pixels that look like ``colour``."""
+    view = frame.crop(box)
+    if view.image.size == 0:
+        return 0.0
+    return float(colour_mask(view.image, colour, tolerance).mean())
+
+
+GAUGE_DIRECTIONS = ("right", "left", "up", "down")      # the way the bar grows as it fills
+
+
+def gauge_level(frame: Frame, box: Rect, fill, direction: str = "right", tolerance: float = 20) -> float:
+    """How full a straight bar is, 0..1. ``box`` is the whole bar (empty part included); ``fill``
+    the filled part's colour; ``direction`` the way it grows ("right": fills from the left).
+    A column (row, for up/down) counts as filled when 40% of it matches; the level is where the
+    filled run from the start edge ends, bridging gaps up to 5% of the bar (at least 3 px), so a
+    label drawn over the bar doesn't cut it short and a stray mark further on doesn't stretch it."""
+    if direction not in GAUGE_DIRECTIONS:
+        raise ValueError(f"direction must be one of {GAUGE_DIRECTIONS}, not {direction!r}")
+    view = frame.crop(box)
+    m = colour_mask(view.image, fill, tolerance)
+    if m.size == 0:
+        return 0.0
+    if direction in ("up", "down"):
+        m = m.T                                            # rows become columns
+    cols = m.mean(axis=0) >= 0.4
+    if direction in ("left", "up"):                        # start edge is on the right / bottom
+        cols = cols[::-1]
+    gap_max, end, gap = max(3, round(0.05 * len(cols))), 0, 0
+    for i, on in enumerate(cols):
+        if on:
+            end, gap = i + 1, 0
+        else:
+            gap += 1
+            if gap > gap_max:
+                break
+    return end / len(cols)

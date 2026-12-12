@@ -10,6 +10,19 @@ from jander.backends.fake import FakeBackend
 from jander.runs import Runs, script_detail
 
 
+@pytest.fixture(autouse=True)
+def no_ocr(monkeypatch):
+    """These tests describe jander without OCR (step names from file names, no text fixes), so they
+    give the same answers whether or not Tesseract is installed on this computer."""
+    import jander.ocr
+    import jander.runs
+
+    def missing():
+        raise RuntimeError("OCR switched off for this test")
+    monkeypatch.setattr(jander.ocr, "_tess", missing)
+    monkeypatch.setattr(jander.runs, "_ocr_cache", {})
+
+
 def setup(tmp_path, clock, label="Sign"):
     """A script recorded on a Save button; the screen now says something else in its place."""
     rec = make_screen(popup=False)

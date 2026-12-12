@@ -39,7 +39,7 @@ from .vision import DEFAULT_THRESHOLD, NotFound
 
 VERSION = 1
 ACTIONS = ("click", "double_click", "right_click", "move", "wait", "wait_gone", "close_popup",
-           "type", "press", "scroll", "sleep", "click_text", "launch")
+           "type", "press", "scroll", "sleep", "click_text", "launch", "wait_color", "wait_gauge")
 _IMAGE_ACTIONS = {"click", "double_click", "right_click", "move", "wait", "wait_gone", "close_popup"}
 
 
@@ -62,7 +62,12 @@ class Step:
         if len(found) != 1:
             raise ScriptError(f"step {index + 1}: expected exactly one action out of {', '.join(ACTIONS)}; got {d}")
         a = found[0]
-        return cls(a, d[a], {k: v for k, v in d.items() if k != a})
+        opts = {k: v for k, v in d.items() if k != a}
+        if a in ("wait_color", "wait_gauge") and "box" not in opts:
+            raise ScriptError(f"step {index + 1}: {a} needs box: x,y,w,h (from the anchor's top-left with anchor:)")
+        if a == "wait_gauge" and ("below" in opts) == ("above" in opts):
+            raise ScriptError(f"step {index + 1}: wait_gauge needs one of below: or above: (0 to 1)")
+        return cls(a, d[a], opts)
 
 
 @dataclass
@@ -174,6 +179,16 @@ class Script:
             bot.sleep(float(v))
         elif a == "launch":
             bot.launch(v)
+        elif a in ("wait_color", "wait_gauge"):      # value: the colour; box: the area (SPEC "Watching an area")
+            watch = {"tolerance": float(opts.get("tolerance", 20)),
+                     "anchor": self._target(opts["anchor"]) if "anchor" in opts else None}
+            if a == "wait_color":
+                bot.wait_color(opts["box"], str(v), timeout, share=float(opts.get("share", 0.6)),
+                               until=str(opts.get("until", "present")), **watch)
+            else:
+                level = {k: float(opts[k]) for k in ("below", "above") if k in opts}
+                bot.wait_gauge(opts["box"], str(v), timeout, direction=str(opts.get("direction", "right")),
+                               **level, **watch)
         elif a == "click_text":
             bot.click(text=str(v), timeout=timeout, **({"region": opts["region"]} if "region" in opts else {}))
 

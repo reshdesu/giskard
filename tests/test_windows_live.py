@@ -187,3 +187,52 @@ def test_mcp_agent_sees_finds_and_clicks_on_the_real_desktop(tmp_path, monkeypat
     finally:
         svc.shutdown()
         t.join(5)
+
+
+def test_watch_area_sees_a_light_turn_red_and_a_bar_drain():
+    """A test window turns its light red and drains its bar; wait_color and wait_gauge react on
+    the real desktop within a poll or two (SPEC "Watching an area")."""
+    import threading
+    import time
+    import tkinter as tk
+
+    from jander import Bot
+    from jander.backends.windows import WindowsBackend
+
+    root = tk.Tk()
+    root.geometry("400x200+120+120")
+    root.attributes("-topmost", True)
+    cv = tk.Canvas(root, width=400, height=200, bg="#1E1E20", highlightthickness=0)
+    cv.pack()
+    light = cv.create_rectangle(40, 40, 70, 70, fill="#3FAE49", outline="")
+    cv.create_rectangle(100, 100, 340, 116, fill="#3A3A3C", outline="")
+    fill = cv.create_rectangle(100, 100, 340, 116, fill="#3FAE49", outline="")
+    for _ in range(20):
+        root.update()
+        time.sleep(0.02)
+    ox, oy = cv.winfo_rootx(), cv.winfo_rooty()
+    result, changed = {}, {}
+
+    def watch():
+        with Bot(WindowsBackend(), debug_dir=None, poll=0.05) as bot:
+            result["share"] = bot.wait_color((ox + 45, oy + 45, 20, 20), "#d33a2c", timeout=10)
+            result["red_after"] = time.monotonic() - changed["red"]
+            result["level"] = bot.wait_gauge((ox + 100, oy + 100, 240, 16), "#3FAE49", timeout=10, below=0.5)
+            result["bar_after"] = time.monotonic() - changed["bar"]
+
+    t = threading.Thread(target=watch, daemon=True)
+    t.start()
+    start = time.monotonic()
+    while t.is_alive() and time.monotonic() - start < 25:
+        el = time.monotonic() - start
+        if el > 1.0 and "red" not in changed:
+            cv.itemconfig(light, fill="#D33A2C"); changed["red"] = time.monotonic()
+        if el > 2.0 and "bar" not in changed:
+            cv.coords(fill, 100, 100, 100 + int(240 * 0.4), 116); changed["bar"] = time.monotonic()
+        root.update()
+        time.sleep(0.01)
+    root.destroy()
+    t.join(1)
+    assert result.get("share", 0) >= 0.6, result
+    assert abs(result["level"] - 0.4) < 0.03, result
+    assert result["red_after"] < 1.0 and result["bar_after"] < 1.0, result

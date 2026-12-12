@@ -72,6 +72,17 @@ TOOLS = [
            "region": _REGION, "threshold": {"type": "number", "description": "0..1, default 0.88"},
            "all": {"type": "boolean", "description": "Every match instead of the best (default false)"},
            "timeout": _WAIT}, annotations=_RO),
+    _tool("jander_area",
+          "Measure an area of the screen now: the share of its pixels that look like a colour, or, with "
+          "gauge, how full a straight bar is (0..1). Use for state changes a picture can't catch: a light "
+          "turning red, a health or progress bar draining. Poll it to wait; scripts have wait_color and wait_gauge.",
+          {"region": {**_REGION, "description": "The area [x, y, w, h] in desktop points (for a gauge: the whole bar)"},
+           "colour": {"type": "string", "description": "'#RRGGBB' (for a gauge: the filled part's colour)"},
+           "gauge": {"type": "boolean", "description": "Measure a bar's level instead of a colour share"},
+           "direction": {"type": "string", "enum": ["right", "left", "up", "down"],
+                         "description": "The way the bar grows as it fills (default right)"},
+           "tolerance": {"type": "number", "description": "0 strict .. 100 loose (default 20)"},
+           "timeout": _WAIT}, ["region", "colour"], _RO),
     _tool("jander_click",
           "Move to and click a point [x, y], an image (absolute PNG path) or text on screen. "
           "Image and text targets are waited for up to 'within' seconds.",
@@ -116,7 +127,7 @@ TOOLS = [
 ]
 TOOL_NAMES = {t["name"] for t in TOOLS}
 # tools that see or drive the screen: need the person's OK for this agent
-SCREEN_TOOLS = {"jander_screenshot", "jander_find", "jander_click", "jander_type", "jander_press",
+SCREEN_TOOLS = {"jander_screenshot", "jander_find", "jander_area", "jander_click", "jander_type", "jander_press",
                 "jander_drag", "jander_scroll", "jander_save_template", "jander_run_script"}
 
 
@@ -207,6 +218,13 @@ def run_op(bot, p: dict, check: Callable[[], None] = lambda: None) -> Any:
             score, where = best_score(bot.backend.grab(), bot._template(p["image"]), region, bot.scales, False)
             out["best"] = {"score": round(score, 3), "rect": _rect(where) if where is not None else None}
         return out
+    if op == "area":
+        if region is None:
+            raise ValueError("give region [x, y, w, h]")
+        t = float(p.get("tolerance", 20))
+        if p.get("gauge"):
+            return {"level": round(bot.gauge(region, p["colour"], direction=p.get("direction", "right"), tolerance=t), 3)}
+        return {"share": round(bot.color_share(region, p["colour"], tolerance=t), 3)}
     if op == "click":
         target = Point(*p["at"]) if p.get("at") else p.get("image")
         pt = bot.click(target, button=p.get("button", "left"), clicks=int(p.get("clicks", 1)),
@@ -341,6 +359,8 @@ class McpServer:
             if args.get("image"):
                 args = {**args, "image": str(_existing(args["image"]))}
             return self._agent_job("find", args)
+        if name == "jander_area":
+            return self._agent_job("area", args)
         if name == "jander_click":
             if sum(bool(args.get(k)) for k in ("at", "image", "text")) != 1:
                 raise ValueError("give exactly one of at, image or text")

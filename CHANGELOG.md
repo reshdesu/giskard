@@ -7,6 +7,7 @@ job uses the tag's section as the release notes. Versions follow SemVer in PEP 4
 
 ## Unreleased
 
+- Watch an area: `wait_color` (a light turns red) and `wait_gauge` (a bar drops below or rises above a level) in scripts and Python, boxes anchored to a picture so they follow the window; `jander_area` for agents.
 ## 0.1.0b2 (2026-12-12)
 
 First beta under the jander name (0.1.0b1 was built as giskard and never published). Unsigned Python

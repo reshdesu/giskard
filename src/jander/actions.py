@@ -14,7 +14,8 @@ from . import keys as K
 from .backends.base import Backend
 from .frame import Frame
 from .geometry import Point, Rect, clamp_to_desktop
-from .vision import Match, NotFound, Template, annotate, best_score, color_matches, find, find_all
+from .vision import (Match, NotFound, Template, annotate, best_score, color_matches, colour_share, find,
+                     find_all, gauge_level)
 
 Target = Union[str, Path, Template, np.ndarray, Point, tuple]
 
@@ -116,6 +117,87 @@ class Bot:
             deadline += self._hold()
             if self._clock() >= deadline:
                 raise TimeoutError(f"{_describe(target)} still visible after {timeout}s")
+            self._sleep(self.poll)
+
+    # -- watching an area (SPEC "Watching an area") ---------------------------------------------
+    def _area(self, box, anchor, frame: Frame) -> Rect | None:
+        """The box in desktop coords. With ``anchor`` (a template), ``box`` is (dx, dy, w, h) from
+        the anchor's top-left, found again in this frame so the box follows the window; None
+        while the anchor isn't on screen."""
+        b = Rect.parse(box)
+        if anchor is None:
+            return b
+        m = self.find(anchor, frame=frame)
+        return None if m is None else Rect(m.rect.x + b.x, m.rect.y + b.y, b.w, b.h)
+
+    def color_share(self, box, colour, *, tolerance: float = 20, anchor: Target | None = None) -> float:
+        """Share (0..1) of the area's pixels that look like ``colour`` ('#RRGGBB' or (r, g, b))."""
+        self._safe()
+        frame = self.backend.grab()
+        area = self._area(box, anchor, frame)
+        return 0.0 if area is None else colour_share(frame, area, colour, tolerance)
+
+    def gauge(self, box, fill, *, direction: str = "right", tolerance: float = 20,
+              anchor: Target | None = None) -> float:
+        """How full a straight bar is (0..1); ``box`` covers the whole bar, ``fill`` is its colour."""
+        self._safe()
+        frame = self.backend.grab()
+        area = self._area(box, anchor, frame)
+        return 0.0 if area is None else gauge_level(frame, area, fill, direction, tolerance)
+
+    def wait_color(self, box, colour, timeout: float = 10.0, *, share: float = 0.6, until: str = "present",
+                   tolerance: float = 20, anchor: Target | None = None) -> float:
+        """Wait until at least ``share`` of the area looks like ``colour`` (``until="gone"``: until
+        less than that does). Returns the share seen. Raises NotFound after ``timeout``."""
+        if until not in ("present", "gone"):
+            raise ValueError('until must be "present" or "gone"')
+
+        def measure(frame):
+            area = self._area(box, anchor, frame)
+            return area, (None if area is None else colour_share(frame, area, colour, tolerance))
+
+        def done(v):
+            return v is not None and (v >= share if until == "present" else v < share)
+        what = f"{colour} on {'at least' if until == 'present' else 'less than'} {share:.0%} of the area"
+        return self._watch(measure, done, timeout, what, box)
+
+    def wait_gauge(self, box, fill, timeout: float = 10.0, *, below: float | None = None,
+                   above: float | None = None, direction: str = "right", tolerance: float = 20,
+                   anchor: Target | None = None) -> float:
+        """Wait until the bar is below (or above) a level, 0..1. Returns the level seen."""
+        if (below is None) == (above is None):
+            raise ValueError("give one of below= or above=")
+
+        def measure(frame):
+            area = self._area(box, anchor, frame)
+            return area, (None if area is None else gauge_level(frame, area, fill, direction, tolerance))
+
+        def done(v):
+            return v is not None and (v < below if below is not None else v > above)
+        what = f"bar {'below' if below is not None else 'above'} {(below if below is not None else above):.0%}"
+        return self._watch(measure, done, timeout, what, box)
+
+    def _watch(self, measure, done, timeout: float, what: str, box) -> float:
+        """Poll like ``wait``: gate (pause, cancel) each round, paused time not counted."""
+        deadline = self._clock() + timeout
+        while True:
+            deadline += self._hold()
+            self._safe()
+            frame = self.backend.grab()
+            area, value = measure(frame)
+            if done(value):
+                return value
+            if self._clock() >= deadline:
+                seen = "the anchor was not on screen" if area is None else f"saw {value:.0%}"
+                path = None
+                if self.debug_dir is not None:
+                    img = annotate(frame, [(area, seen)] if area is not None else [], None)
+                    path = self.debug_dir / f"notfound-{datetime.now():%Y%m%d-%H%M%S-%f}.png"
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    cv2.imwrite(str(path), img)
+                err = NotFound(f"{what} ({seen})", None, path, frame=frame, where=area, target=box)
+                err.seen = value
+                raise err
             self._sleep(self.poll)
 
     def pixel(self, x: float, y: float) -> tuple[int, int, int]:
