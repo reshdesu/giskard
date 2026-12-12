@@ -228,8 +228,9 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             super().__init__()
             self.setObjectName(name)
             self.segs: list = []
+            self.setFixedHeight(36)
             self.box = QHBoxLayout(self); self.box.setContentsMargins(0, 0, 0, 0); self.box.setSpacing(1)  # segments sit on the outline, as on the boards
-            self.setStyleSheet(f"#{name}{{border:1px solid {self.LINE};border-radius:8px;background:transparent}}")
+            self.setStyleSheet(f"#{name}{{border:0;background:transparent}}")   # the outline is painted, under the segments
 
         def add(self, b):
             self.segs.append(b); self.box.addWidget(b); b.installEventFilter(self); self._restyle()
@@ -257,7 +258,10 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
         def paintEvent(self, e):
             super().paintEvent(e)
             from PySide6.QtGui import QColor, QPainter
-            p = QPainter(self); p.setPen(QColor(128, 128, 128, 97))
+            from PySide6.QtCore import QRectF
+            p = QPainter(self); p.setRenderHint(QPainter.Antialiasing); p.setPen(QColor(128, 128, 128, 97))
+            p.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), 8, 8)
+            p.setRenderHint(QPainter.Antialiasing, False)
             vis = [b for b in self.segs if not b.isHidden()]
             for b in vis[1:]:
                 x = b.geometry().left() - 1
