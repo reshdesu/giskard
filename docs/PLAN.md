@@ -175,7 +175,7 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - [ ] GNOME's share dialog says "An app": install a `.desktop` file and register the app id
       (host Registry portal) so it says jander. Accept: dialog names jander. Built 2026-12-08
       (`autostart on` installs the .desktop file; PortalBackend registers the id); check the dialog
-- [ ] Typing beyond US layout (keysym path on Linux, Unicode SendInput on Windows)
+- [x] Typing beyond US layout (keysym path on Linux, Unicode SendInput on Windows)
 
 ## Phase 3: UI from the mockups (after sign-off)
 

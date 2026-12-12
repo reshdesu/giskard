@@ -262,7 +262,7 @@ class MutterDesktop(Backend):
         self._notify("NotifyKeyboardKeycode", "(ub)", int(code), bool(down))
 
     def type_text(self, text: str, interval: float = 0.0) -> None:
-        for ch in text:
+        for ch in K.normalize_text(text):
             sym = K.char_to_keysym(ch)
             self._notify("NotifyKeyboardKeysym", "(ub)", sym, True)
             self._notify("NotifyKeyboardKeysym", "(ub)", sym, False)

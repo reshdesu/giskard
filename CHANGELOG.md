@@ -7,6 +7,8 @@ job uses the tag's section as the release notes. Versions follow SemVer in PEP 4
 
 ## Unreleased
 
+- Typing: Windows line endings type one Enter, tab presses Tab on Windows, and emoji type correctly on Windows.
+
 ## 0.1.0b2 (2026-12-12)
 
 First beta under the jander name (0.1.0b1 was built as giskard and never published). Unsigned Python
