@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from ..resources import ASSETS, TOKENS
+
 BASE_W, BASE_H = 16, 46       # the tab is drawn in these units (paths, slots, 12 px owl)...
 SCALE = 1.25                   # ...and shown 1.25x: 20 x 58 px, 15 px owl (person chose it 2026-12-09)
 W, H = round(BASE_W * SCALE), round(BASE_H * SCALE)
@@ -32,8 +34,6 @@ REC_FRAME = "M1 3.2 V1 H3.2 M7.8 1 H10 V3.2 M10 7.8 V10 H7.8 M3.2 10 H1 V7.8"
 INTO = {"left": "right", "right": "left"}        # hidden: the chevron points into the screen
 BACK = {"left": "left", "right": "right"}        # open: it points back at the edge (click to close)
 
-TOKENS = Path(__file__).resolve().parents[3] / "design" / "tokens.json"
-ASSETS = Path(__file__).resolve().parents[3] / "assets"
 
 
 def colours(theme: str = "dark") -> dict:

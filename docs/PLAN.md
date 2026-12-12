@@ -6,6 +6,11 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
 ## Now
 
+- **Release pipeline (2026-12-12):** version from the git tag (hatch-vcs), `CHANGELOG.md`,
+  `release.yml` on `v*` tags: CI tests, wheel + sdist (checked outside the repo), Defender and
+  ClamAV scans, SBOM, SHA256SUMS, build provenance, DRAFT release (betas marked pre-release). The
+  person presses Publish. First beta v0.1.0b1 is the Python package only. Next for releases:
+  installers (packaging spike), SignPath, and a PyPI name ("giskard" is taken on PyPI).
 - **Last done (2026-12-07):** architecture approved; three spikes done (see SPEC "Spike results");
   first slice of the giskard service: local socket, job queue with a screen lock per desktop,
   CLI client (`giskard service`, `submit`, `jobs`, `service-stop`); screen jobs pause while the
@@ -188,8 +193,9 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
 - [ ] Hooks: `.pre-commit-config.yaml` (ruff, file checks, 500 KB guard, gitleaks; SHA-pinned) + CI lint job
 - [ ] CI: offline job, pip-audit, nightly unsigned package build + Defender scan
-- [ ] Versions from tags (`hatch-vcs`), `CHANGELOG.md` with an Unreleased section
-- [ ] `release.yml` on `v*` tags: build, SignPath, rescan, draft release with checksums/SBOM/provenance,
+- [x] Versions from tags (`hatch-vcs`), `CHANGELOG.md` with an Unreleased section (2026-12-12)
+- [ ] `release.yml` on `v*` tags (first slice 2026-12-12: tests, wheel + sdist, Defender + ClamAV, SBOM,
+      checksums, provenance, draft release; still to add: installers, SignPath, PyPI): build, SignPath, rescan, draft release with checksums/SBOM/provenance,
       `release` environment approval, PyPI trusted publishing, winget + Flathub updates for stable only
 - [ ] Packaging spike: embeddable CPython + signed launcher vs Nuitka standalone (folder), scanned side by side
 - [ ] Windows: MSIX on GitHub Releases + winget manifest (no Store); Linux: Flathub + .deb; PyPI for pipx
