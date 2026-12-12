@@ -138,16 +138,15 @@ class WindowsBackend(Backend):
         _send(_key(vk=vk, flags=flags))
 
     def type_text(self, text: str, interval: float = 0.0) -> None:
-        for ch in text:
-            if ch == "\n":
-                self.key("enter", True)
-                self.key("enter", False)
+        for ch in K.normalize_text(text):
+            if ch in ("\n", "\t"):                       # real keys: a Unicode tab or newline is ignored by many apps
+                name = "enter" if ch == "\n" else "tab"
+                self.key(name, True)
+                self.key(name, False)
             else:
-                units = ch.encode("utf-16-le")
-                for j in range(0, len(units), 2):
-                    code = int.from_bytes(units[j:j + 2], "little")
-                    _send(_key(scan=code, flags=KEYEVENTF_UNICODE),
-                          _key(scan=code, flags=KEYEVENTF_UNICODE | KEYEVENTF_KEYUP))
+                units = K.utf16_units(ch)                 # a surrogate pair goes down together, then up together
+                _send(*[_key(scan=u, flags=KEYEVENTF_UNICODE) for u in units],
+                      *[_key(scan=u, flags=KEYEVENTF_UNICODE | KEYEVENTF_KEYUP) for u in units])
             if interval:
                 time.sleep(interval)
 

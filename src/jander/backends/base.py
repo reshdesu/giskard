@@ -45,7 +45,7 @@ class Backend(ABC):
     def key(self, name: str, down: bool) -> None: ...
 
     def type_text(self, text: str, interval: float = 0.0) -> None:
-        for ch in text:
+        for ch in K.normalize_text(text):
             mapped = K.char_to_us_key(ch)
             if mapped is None:
                 raise ValueError(f"{self.name} backend can't type {ch!r} (US layout only)")

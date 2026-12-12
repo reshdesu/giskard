@@ -355,7 +355,7 @@ class PortalBackend(Backend):
     def type_text(self, text: str, interval: float = 0.0) -> None:
         if not self.keysym_typing:
             return super().type_text(text, interval)
-        for ch in text:
+        for ch in K.normalize_text(text):
             sym = K.char_to_keysym(ch)
             self._notify("NotifyKeyboardKeysym", "iu", sym, 1)
             self._notify("NotifyKeyboardKeysym", "iu", sym, 0)

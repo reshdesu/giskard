@@ -98,6 +98,17 @@ def char_to_us_key(ch: str) -> tuple[str, bool] | None:
     return None
 
 
+def normalize_text(text: str) -> str:
+    """Windows and old Mac line endings type as one Enter each (\r\n would otherwise be two)."""
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def utf16_units(ch: str) -> list[int]:
+    """UTF-16 code units of one character: one, or a surrogate pair for emoji and the like."""
+    b = ch.encode("utf-16-le")
+    return [int.from_bytes(b[i:i + 2], "little") for i in range(0, len(b), 2)]
+
+
 def char_to_keysym(ch: str) -> int:
     if ch == "\n":
         return KEYSYM["enter"]
