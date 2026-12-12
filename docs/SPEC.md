@@ -317,7 +317,8 @@ DesktopFocus, DesktopsSetup). Opt-in (`~/.config/giskard/desktops.json`), off by
   at the same paths plus a work folder (`C:\gk`); System-run firewall rule; `wsb connect` opens the
   Sandbox window (its session) and giskard minimizes it right away without stealing focus; the helper
   `giskard.sandbox_agent` starts hidden in that session and serves PNG frames and input over TCP
-  (preview polled at 4 fps; `grab()` always fresh). A helper error on capture or input means the window
+  (every connection must first send a random per-desktop token that the host writes into its own work
+  folder; without it the agent hangs up, and it won't listen at all without a token) (preview polled at 4 fps; `grab()` always fresh). A helper error on capture or input means the window
   was closed: `SandboxClosed`, the desktop shows "Its Windows Sandbox window was closed" with **Start
   again from step N** (`reconnect()` runs `wsb connect` again, restarts the helper if needed) and
   **Close**. `Desktops` on Windows: one at a time (New desktop off, info note), no screen size in the

@@ -1,5 +1,5 @@
 import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
-sys.path.insert(0, '/home/reshdesu/development/giskard/design')
+sys.path.insert(0, __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..'))
 from common import T, page
 import build_theme as B
 

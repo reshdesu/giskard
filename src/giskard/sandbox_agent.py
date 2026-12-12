@@ -2,7 +2,10 @@
 
 The host starts it in the Sandbox's logged-on session (``wsb exec -r ExistingLogin``) with the host's
 own Python and giskard mapped read-only at the same paths. It serves that session's screen and input
-over TCP, one JSON object per line, one thread per connection:
+over TCP, one JSON object per line, one thread per connection. The first line of every connection
+must be {"op": "hello", "token": "..."} with the random token the host wrote into agent.cmd (the
+host's own work folder, which only the host user can read); anything else closes the connection,
+so another program that can reach the port can't see or drive the Sandbox. Then:
 
   {"op": "ping"}                                   -> {"ok": true}
   {"op": "grab"}                                   -> {"ok": true, "png": base64, "size": [w, h]}
@@ -17,6 +20,7 @@ inside the Sandbox's own network.
 from __future__ import annotations
 
 import base64
+import hmac
 import json
 import os
 import socket
@@ -25,6 +29,7 @@ import sys
 import threading
 
 PORT = int(os.environ.get("GISKARD_AGENT_PORT", "47800"))
+TOKEN_ENV = "GISKARD_AGENT_TOKEN"
 
 
 def handle(b, m: dict) -> dict:
@@ -60,9 +65,24 @@ def handle(b, m: dict) -> dict:
         return {"ok": False, "error": f"{type(e).__name__}: {e}", "closed": bool(closed)}
 
 
-def serve(b, conn: socket.socket) -> None:
+def _hello_ok(line: bytes, token: str) -> bool:
+    try:
+        m = json.loads(line)
+    except ValueError:
+        return False
+    return (isinstance(m, dict) and m.get("op") == "hello" and isinstance(m.get("token"), str)
+            and hmac.compare_digest(m["token"].encode(), token.encode()))
+
+
+def serve(b, conn: socket.socket, token: str) -> None:
     f = conn.makefile("rwb")
     try:
+        conn.settimeout(10)                                    # the hello comes at once or not at all
+        if not _hello_ok(f.readline(65536), token):
+            return
+        conn.settimeout(None)
+        f.write(b'{"ok": true}\n')
+        f.flush()
         for line in f:
             try:
                 out = handle(b, json.loads(line))
@@ -76,7 +96,10 @@ def serve(b, conn: socket.socket) -> None:
         conn.close()
 
 
-def main(backend=None, port: int = PORT, ready=None) -> None:
+def main(backend=None, port: int = PORT, ready=None, token: str | None = None) -> None:
+    token = os.environ.get(TOKEN_ENV, "") if token is None else token
+    if len(token) < 16:
+        raise SystemExit(f"giskard sandbox agent: no {TOKEN_ENV} set, refusing to listen")
     if backend is None:
         from .backends.windows import WindowsBackend
         backend = WindowsBackend()
@@ -92,7 +115,7 @@ def main(backend=None, port: int = PORT, ready=None) -> None:
             conn, _ = srv.accept()
         except OSError:
             return
-        threading.Thread(target=serve, args=(backend, conn), daemon=True).start()
+        threading.Thread(target=serve, args=(backend, conn, token), daemon=True).start()
 
 
 if __name__ == "__main__":

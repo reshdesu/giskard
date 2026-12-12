@@ -26,3 +26,5 @@ First beta. Unsigned Python package only (wheel and source); installers and sign
   headless mutter, opt-in; Windows: Windows Sandbox, one at a time).
 - MCP server so AI agents can drive giskard, off by default, asks your consent per agent.
 - Works fully offline: no network, no telemetry.
+- The helper inside Windows Sandbox answers only the giskard that started it (random token per
+  desktop). `SECURITY.md` says how to report a vulnerability privately.
