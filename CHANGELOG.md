@@ -7,6 +7,10 @@ job uses the tag's section as the release notes. Versions follow SemVer in PEP 4
 
 ## Unreleased
 
+- `jander protected off | on | status`: people can turn off the protected-apps (game) check
+  themselves, after a caution about bans. On by default; `jander doctor` warns while it is off.
+- Tests no longer read your real protected-apps list, so a running game can't fail them.
+
 - Renamed from giskard to jander (the giskard name is taken on PyPI): package, `jander` command,
   `import jander`, app id `io.github.reshdesu.jander`, `JANDER_*` environment variables, MCP tools
   `jander_*` and settings in `~/.config/jander`.

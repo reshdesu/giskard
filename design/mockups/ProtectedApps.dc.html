@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>jander protected apps switch</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{letter-spacing:0.01em;font-optical-sizing:auto;font-variant-ligatures:no-common-ligatures no-discretionary-ligatures no-contextual}
+body{margin:0}
+a{color:#2E7638}a:hover{color:#25632E}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div data-theme="{{t.name}}" data-ui="protected-board" style="width: 1280px; min-height: 1080px; box-sizing: border-box; padding: 40px 48px; background: {{t.bg}}; color: {{t.ink}}; font-family: Inter, 'Adwaita Sans', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 6px"><h1 style="margin: 0; font-size: 24px">Protected apps switch</h1><p style="margin: 0; color: {{t.muted}}; max-width: 760px">Lets people turn off the game check themselves. The check stays on by default, with a caution next to it, a question before it turns off, and a warning while it stays off. Same as <code>jander protected off</code>.</p></div>
+<section data-ui="protected-on" style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 700; color: {{t.muted}}">1. Default: on</h2>
+<div style="width: 640px; border-radius: 10px; background: {{t.surface}}; border: 1px solid {{t.border}}; overflow: hidden">
+<header style="display: flex; align-items: center; min-height: 48px; padding: 6px 12px; background: {{t.header}}; border-bottom: 1px solid {{t.border}}"><span style="flex: 1; text-align: center; font-weight: 700; font-size: 15px">Protected apps</span></header>
+<div style="padding: 18px 20px; display: flex; flex-direction: column; gap: 16px"><div style="display: flex; align-items: center; gap: 14px"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><strong>Pause jander while a protected app runs</strong><span style="font-size: 13px; color: {{t.muted}}">No screenshots, clicks or keys while one of these is running.</span></div><span role="switch" aria-checked="true" data-ui="protected-switch" style="flex: none; width: 46px; height: 26px; border-radius: 13px; background: {{t.accent}}; border: 1px solid {{t.border}}; box-sizing: border-box; display: flex; align-items: center; padding: 2px"><span style="width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF; margin-left: 22px"></span></span></div><div data-ui="protected-list" style="display: flex; flex-wrap: wrap; gap: 6px"><span style="padding: 4px 10px; border-radius: 6px; background: {{t.chip}}; font-size: 13px">Wakfu</span><span style="padding: 4px 10px; border-radius: 6px; background: {{t.chip}}; font-size: 13px">Dofus</span><span style="padding: 4px 10px; border-radius: 6px; background: {{t.chip}}; font-size: 13px">Any Steam game</span><span style="padding: 4px 10px; border-radius: 6px; background: {{t.chip}}; font-size: 13px">Anti-cheat services</span><span style="padding: 4px 10px; border-radius: 6px; border: 1px dashed {{t.border}}; font-size: 13px; color: {{t.muted}}">Edit list…</span></div><div data-ui="protected-caution" role="note" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: {{t.dangerBg}}; border: 1px solid {{t.dangerLine}}"><span aria-hidden="true" style="flex: none; width: 22px; height: 22px; border-radius: 50%; background: {{t.danger}}; color: {{t.bg}}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px">!</span><span style="font-size: 13px; line-height: 1.5"><strong>Caution:</strong> games forbid automation, and their anti-cheat or rules can ban your account. Only turn this off if you are sure no script, hotkey, schedule or agent will touch a game.</span></div></div>
+</div>
+</section>
+<section data-ui="protected-confirm" style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 700; color: {{t.muted}}">2. Turning it off asks first</h2>
+<div role="alertdialog" style="width: 420px; border-radius: 10px; background: {{t.surface}}; border: 1px solid {{t.border}}; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.18)">
+<h3 style="margin: 0; font-size: 16px">Turn off the protected-apps check?</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5">Games forbid automation, and their anti-cheat or rules can ban your account. With the check off, jander can click, type and take screenshots while a game runs.</p>
+<div style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" data-ui="protected-confirm-cancel" style="height: 36px; padding: 0 14px; border-radius: 6px; border: 1px solid {{t.border}}; background: {{t.surface}}; color: {{t.ink}}; font-weight: 600">Keep it on</button><button type="button" data-ui="protected-confirm-off" style="height: 36px; padding: 0 14px; border-radius: 6px; border: none; background: {{t.danger}}; color: {{t.bg}}; font-weight: 700">Turn off</button></div>
+</div>
+</section>
+<section data-ui="protected-off" style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 700; color: {{t.muted}}">3. Off: the warning stays visible</h2>
+<div style="width: 640px; border-radius: 10px; background: {{t.surface}}; border: 1px solid {{t.border}}; overflow: hidden">
+<header style="display: flex; align-items: center; min-height: 48px; padding: 6px 12px; background: {{t.header}}; border-bottom: 1px solid {{t.border}}"><span style="flex: 1; text-align: center; font-weight: 700; font-size: 15px">Protected apps</span></header>
+<div style="padding: 18px 20px; display: flex; flex-direction: column; gap: 16px"><div style="display: flex; align-items: center; gap: 14px"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><strong>Pause jander while a protected app runs</strong><span style="font-size: 13px; color: {{t.muted}}">No screenshots, clicks or keys while one of these is running.</span></div><span role="switch" aria-checked="false" data-ui="protected-switch" style="flex: none; width: 46px; height: 26px; border-radius: 13px; background: {{t.chip}}; border: 1px solid {{t.border}}; box-sizing: border-box; display: flex; align-items: center; padding: 2px"><span style="width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF; "></span></span></div><div data-ui="protected-list" style="display: flex; flex-wrap: wrap; gap: 6px"><span style="padding: 4px 10px; border-radius: 6px; background: {{t.chip}}; font-size: 13px">Wakfu</span><span style="padding: 4px 10px; border-radius: 6px; background: {{t.chip}}; font-size: 13px">Dofus</span><span style="padding: 4px 10px; border-radius: 6px; background: {{t.chip}}; font-size: 13px">Any Steam game</span><span style="padding: 4px 10px; border-radius: 6px; background: {{t.chip}}; font-size: 13px">Anti-cheat services</span><span style="padding: 4px 10px; border-radius: 6px; border: 1px dashed {{t.border}}; font-size: 13px; color: {{t.muted}}">Edit list…</span></div><div data-ui="protected-off-banner" role="alert" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: {{t.dangerBg}}; border: 1px solid {{t.dangerLine}}; font-size: 13px; line-height: 1.5"><span aria-hidden="true" style="flex: none; width: 22px; height: 22px; border-radius: 50%; background: {{t.danger}}; color: {{t.bg}}; display: flex; align-items: center; justify-content: center; font-weight: 700">!</span><span><strong>Off.</strong> jander will act even while Wakfu or another protected app is running. Turn it back on when you play.</span></div></div>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark","light-hc","dark-hc"],"default":"light"},"$preview":{"width":1280,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+const T = {
+'light': { name: 'light', bg: '#EEECE5', header: '#E7E4DC', surface: '#F7F5F0', chip: '#E7E4DC', thumb: '#E7E4DC', ink: '#1E252D', muted: '#4A535E', border: '#D5D1C7', danger: '#A8401A', dangerBg: '#F5E3DA', dangerLine: '#E6BFAF', warn: '#8A4B00', accent: '#2E7638', accentHover: '#25632E', onAccent: '#F7F5F0', accentRing: '#2E763866', warnFill: '#C97A00', onWarn: '#1E252D', rec: '#D52935', onRec: '#F7F5F0', info: '#004479' },
+'dark': { name: 'dark', bg: '#161B22', header: '#28303A', surface: '#1E242C', chip: '#28303A', thumb: '#28303A', ink: '#ECE9E1', muted: '#ABB2BA', border: '#37414C', danger: '#FFA67A', dangerBg: '#3E2522', dangerLine: '#6A3A30', warn: '#FFD087', accent: '#62B86F', accentHover: '#79C885', onAccent: '#141A21', accentRing: '#62B86F66', warnFill: '#FFD087', onWarn: '#141A21', rec: '#EA494F', onRec: '#F7F5F0', info: '#0076C3' },
+'light-hc': { name: 'light-hc', bg: '#FAF9F5', header: '#EEECE6', surface: '#FAF9F5', chip: '#EEECE6', thumb: '#EEECE6', ink: '#10151B', muted: '#252C34', border: '#10151B', danger: '#9A2600', dangerBg: '#FFE0D6', dangerLine: '#9A2600', warn: '#6B3A00', accent: '#145A1E', accentHover: '#0D4415', onAccent: '#FAF9F5', accentRing: '#145A1E66', warnFill: '#6B3A00', onWarn: '#10151B', rec: '#B00000', onRec: '#FAF9F5', info: '#0039A6' },
+'dark-hc': { name: 'dark-hc', bg: '#10151B', header: '#1C232B', surface: '#10151B', chip: '#1C232B', thumb: '#1C232B', ink: '#FAF9F5', muted: '#E4E2DC', border: '#FAF9F5', danger: '#FFA585', dangerBg: '#33140A', dangerLine: '#FFA585', warn: '#FFD27A', accent: '#8BE698', accentHover: '#A8F0B2', onAccent: '#10151B', accentRing: '#8BE69866', warnFill: '#FFD27A', onWarn: '#10151B', rec: '#FF7A70', onRec: '#F7F5F0', info: '#9CC4FF' }
+};
+return { t: T[this.props.theme ?? 'light'] };
+}
+}
+</script>
+</body>
+</html>

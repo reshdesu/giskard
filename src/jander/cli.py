@@ -28,6 +28,9 @@ def cmd_doctor(args) -> int:
         print(f"[{mark}] {what}" + (f": {detail}" if detail else ""))
 
     print(f"jander {__version__} on {sys.platform}, Python {sys.version.split()[0]}")
+    from .protected import user_switched_off
+    if user_switched_off():
+        print("[WARN] protected-apps check: OFF, jander can act while a game runs (jander protected on)")
     try:
         import cv2
         line(True, "OpenCV", cv2.__version__)
@@ -233,6 +236,25 @@ def cmd_bench(args) -> int:
         for i in range(n):
             t0 = time.monotonic(); bot.backend.move(c + (i % 2, 0)); moves.append(ms(t0))
         print(f"single portal pointer call: {stats(moves)}")
+    return 0
+
+
+def cmd_protected(args) -> int:
+    from .protected import CAUTION, list_path, set_user_switch, user_switched_off
+    if args.action == "off":
+        if not args.yes:
+            print(CAUTION + "\n")
+            if not sys.stdin.isatty() or input("Turn the protected-apps check off? [y/N] ").strip().lower() not in ("y", "yes"):
+                print("left on")
+                return 1
+        set_user_switch(False)
+        print("protected-apps check is OFF. jander can act while a game runs. Turn it back on with: jander protected on")
+    elif args.action == "on":
+        set_user_switch(True)
+        print("protected-apps check is on: jander pauses while a protected app runs")
+    else:
+        state = "OFF (jander can act while a game runs)" if user_switched_off() else "on"
+        print(f"protected-apps check: {state}\nlist: {list_path()}")
     return 0
 
 
@@ -513,6 +535,11 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--cancel", type=int, metavar="ID")
     s.add_argument("--stop-all", action="store_true", help="cancel everything (the stop shortcut)")
     s.set_defaults(fn=cmd_jobs)
+
+    s = sub.add_parser("protected", help="the protected-apps check that pauses jander while a game runs (on | off | status)")
+    s.add_argument("action", choices=["on", "off", "status"], nargs="?", default="status")
+    s.add_argument("--yes", action="store_true", help="with off: skip the caution question")
+    s.set_defaults(fn=cmd_protected)
 
     s = sub.add_parser("forget", help="forget the saved screen-sharing grant")
     s.set_defaults(fn=cmd_forget)

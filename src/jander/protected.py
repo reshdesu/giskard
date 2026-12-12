@@ -7,6 +7,12 @@ default, in every build and in CI. The list is ``protected.txt`` in jander's con
 name per line (matched, case ignored, against running process names and command lines); it is
 created with the defaults below the first time it is read.
 
+User switch (decided 2026-12-12): ``jander protected off`` turns the guard off for everyone on
+this computer until ``jander protected on``. It is off by default and prints a caution first:
+games ban automation, and with the guard off a script or agent can act on a running game. The
+choice is the file ``protection.txt`` in jander's config folder (``off`` or ``on``); the running
+service reads it within a couple of seconds, and ``jander doctor`` warns while it is off.
+
 Dev override, for the local dev setup only: a line ``JANDER_DEV_ALLOW_PROTECTED=1`` in
 ``.env.local`` at the root of a git checkout of jander (gitignored, never committed). It is read
 only when jander runs from that checkout, so installed and packaged builds can't be overridden,
@@ -37,6 +43,31 @@ DEFAULTS = (
 )
 OVERRIDE = "JANDER_DEV_ALLOW_PROTECTED"
 CACHE_S = 2.0
+
+
+CAUTION = ("Caution: games forbid automation, and their anti-cheat or rules can ban your account.\n"
+           "With the protected-apps check off, a script, hotkey, schedule or agent can click, type or\n"
+           "take screenshots while a game runs. Turn it back on with: jander protected on")
+
+
+def switch_path() -> Path:
+    from .mcp import config_dir
+    return config_dir() / "protection.txt"
+
+
+def user_switched_off(path: Path | None = None) -> bool:
+    """True when the person turned the guard off with ``jander protected off``."""
+    try:
+        return (path or switch_path()).read_text(encoding="utf-8").strip().lower() == "off"
+    except OSError:
+        return False
+
+
+def set_user_switch(on: bool, path: Path | None = None) -> Path:
+    path = path or switch_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("on\n" if on else "off\n", encoding="utf-8")
+    return path
 
 
 class ProtectedAppRunning(RuntimeError):
@@ -128,8 +159,9 @@ def _windows_processes() -> list[str]:
 class Guard:
     """Call ``check()`` before any input. Raises ProtectedAppRunning while a protected app runs."""
 
-    def __init__(self, path: Path | None = None, list_processes=processes, clock=time.monotonic):
-        self.path, self._list, self._clock = path, list_processes, clock
+    def __init__(self, path: Path | None = None, list_processes=processes, clock=time.monotonic,
+                 switch: Path | None = None):
+        self.path, self._list, self._clock, self._switch = path, list_processes, clock, switch
         self._at, self._hit = -CACHE_S, None
 
     def running(self) -> str | None:
@@ -143,6 +175,8 @@ class Guard:
 
     def check(self) -> None:
         if dev_override():
+            return
+        if user_switched_off(self._switch):
             return
         hit = self.running()
         if hit:
