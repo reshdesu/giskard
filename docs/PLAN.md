@@ -178,6 +178,21 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
       (host Registry portal) so it says jander. Accept: dialog names jander. Built 2026-12-08
       (`autostart on` installs the .desktop file; PortalBackend registers the id); check the dialog
 - [x] Typing beyond US layout (keysym path on Linux, Unicode SendInput on Windows)
+- [ ] Colour and gauge watches (SPEC "Watching an area"; asked 2026-12-12). Steps, all both OSes,
+      no UI needed until the last one:
+      1. `vision.py`: `color_share` (HSV, tolerance) and `gauge` (straight bars, 4 directions)
+         on a `Frame` + box. Tests on synthetic frames: shading, dark/HC themes, text over the bar,
+         scaled 125/150 %.
+      2. `actions.py` (Bot): `color_share`, `wait_color`, `gauge`, `wait_gauge`; anchored boxes
+         (`anchor=` template + `box=` offset); gate, pause and timeout as `wait`; `NotFound`
+         with the value seen and a debug shot.
+      3. `script.py` YAML steps `wait_color` / `wait_gauge` (and `if_color` / `if_gauge` to skip
+         a step), plus the MCP tools `jander_wait_color` / `jander_gauge`.
+      4. Speed: measure a poll on a 1920 x 1080 frame (target under 2 ms per box; numbers in SPEC).
+      5. Windows CI: a test window that turns red and drains a bar; replay must react within one poll.
+      6. UI, board first: pick a box and colour in the Target editor (Labeler board), and a
+         "Watch this area" step in the recorder. Not built before the person approves the board.
+      Later, with Visual testing: the same checks as assertions (`expect_color`, `expect_gauge`).
 
 ## Phase 3: UI from the mockups (after sign-off)
 

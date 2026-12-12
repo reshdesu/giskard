@@ -166,6 +166,21 @@ with `GetCursorPos`.
   `find_all`. Grayscale by default; colour mode when the button only differs by colour.
 - **Colours**: `pixel(x, y)` and `color_at(..., tolerance)` for state checks (a green LED, a
   disabled button).
+- **Watching an area (planned, 2026-12-12)**: act when something on screen changes colour or a
+  bar fills or empties, instead of looking for a picture. Always an area, never one pixel
+  (anti-aliasing, scaling and a passing cursor make one pixel lie); a 1 x 1 box is still allowed.
+  - `color_share(box, colour, tolerance)` → share of the box's pixels close to the colour,
+    compared in HSV (hue and saturation weigh most), so shading and dark mode still match.
+    `wait_color(box, colour, share=0.6)` waits until that share is reached;
+    `until="gone"` waits until it drops below.
+  - `gauge(box, fill, direction="right")` → how full a straight bar is, 0.0 to 1.0: the
+    longest run of fill-coloured columns (rows for vertical bars) from the start edge, so a
+    label drawn over the bar doesn't break it. `wait_gauge(box, fill, below=0.5)` or
+    `above=`. Round gauges later, if asked for.
+  - The box is either screen coordinates or **anchored**: relative to a template match (the
+    gauge's label or icon), so it follows the window like clicks do.
+  - Same polling, pause and cancel as `wait` (the gate runs each poll); on timeout it raises
+    `NotFound` with the box, the share or level seen, and a debug shot with the box drawn.
 - **Text**: Tesseract through `pytesseract`, optional. `find_text("Save")` returns word boxes
   in desktop coordinates. Needs the `tesseract-ocr` system package.
 
