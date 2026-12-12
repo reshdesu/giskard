@@ -500,8 +500,7 @@ def main(argv: list[str] | None = None) -> int:
     s.set_defaults(fn=cmd_service)
 
     s = sub.add_parser("autostart", help="start the jander service at login (on | off | status)")
-    s.add_argument("action", choices=["on", "off", "status", "window"], nargs="?", default="status")
-    s.add_argument("--theme", default="light", choices=["dark", "light", "dark-hc", "light-hc"], help="with window")
+    s.add_argument("action", choices=["on", "off", "status"], nargs="?", default="status")
     s.add_argument("--no-start", action="store_true", help="don't start it now, only at next login")
     s.set_defaults(fn=cmd_autostart)
 
@@ -541,8 +540,9 @@ def main(argv: list[str] | None = None) -> int:
     s.set_defaults(fn=cmd_jobs)
 
     s = sub.add_parser("protected", help="the protected-apps check that pauses jander while a game runs (on | off | status | window)")
-    s.add_argument("action", choices=["on", "off", "status"], nargs="?", default="status")
+    s.add_argument("action", choices=["on", "off", "status", "window"], nargs="?", default="status")
     s.add_argument("--yes", action="store_true", help="with off: skip the caution question")
+    s.add_argument("--theme", default="dark", choices=["dark", "light", "dark-hc", "light-hc"], help="with window")
     s.set_defaults(fn=cmd_protected)
 
     s = sub.add_parser("forget", help="forget the saved screen-sharing grant")
