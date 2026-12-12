@@ -44,7 +44,34 @@ def saved_edge() -> str:
     return e if e in ("left", "right") else "left"
 
 
-def run(theme: str = "dark", edge: str | None = None) -> int:
+def system_theme(app) -> str:
+    """The desktop's own choice (GNOME Appearance / Windows Colors, plus their high-contrast
+    switch). Dark when the desktop says nothing, as before."""
+    from PySide6.QtCore import Qt
+    hints = app.styleHints()
+    base = "light" if hints.colorScheme() == Qt.ColorScheme.Light else "dark"
+    try:
+        hc = hints.accessibility().contrastPreference() == Qt.ContrastPreference.HighContrast
+    except AttributeError:                                  # Qt before 6.10
+        hc = False
+    return base + ("-hc" if hc else "")
+
+
+def watch_system_theme(app, changed) -> None:
+    """Call ``changed(theme)`` when the desktop's light/dark or high-contrast setting changes.
+    One call per change: a burst of signals (GNOME sends several) is merged within 300 ms."""
+    from PySide6.QtCore import QTimer
+    timer = QTimer(app, singleShot=True, interval=300)
+    timer.timeout.connect(lambda: changed(system_theme(app)))
+    hints = app.styleHints()
+    hints.colorSchemeChanged.connect(lambda *_: timer.start())
+    try:
+        hints.accessibility().contrastPreferenceChanged.connect(lambda *_: timer.start())
+    except AttributeError:
+        pass
+
+
+def run(theme: str = "system", edge: str | None = None) -> int:
     app, _ui = build(theme, edge)
     return app.exec()
 
@@ -76,7 +103,7 @@ def inventory(app, ui) -> list[str]:
     return sorted(names)
 
 
-def build(theme: str = "dark", edge: str | None = None, poll: bool = True):
+def build(theme: str = "system", edge: str | None = None, poll: bool = True):
     edge = edge or saved_edge()
     if sys.platform.startswith("linux"):
         os.environ.setdefault("QT_QPA_PLATFORM", "xcb")
@@ -105,6 +132,9 @@ def build(theme: str = "dark", edge: str | None = None, poll: bool = True):
     app.setFont(font)
     from .weights import install as real_weights
     real_weights(app)
+    follow = theme == "system"                  # the desktop's setting, live (SystemTheme board, 2026-12-12)
+    if follow:
+        theme = system_theme(app)
     c = drawing.colours(theme)
     still = _reduced_motion()
 
@@ -565,8 +595,48 @@ def build(theme: str = "dark", edge: str | None = None, poll: bool = True):
             self.tab.set_state(state)
             if state != self.state:
                 self.state = state
-                self.tray.setIcon(QIcon(str(drawing.tray_icon_path(state))))
+                self.tray.setIcon(QIcon(str(drawing.tray_icon_path(state, panel=tray_panel()))))
 
+        def retheme(self, new: str):
+            """Switch every surface to ``new`` in place: tab, panel, window, tray. The window
+            comes back on the same page, place and size; an open panel stays open."""
+            nonlocal theme
+            if new == theme:
+                return
+            theme = new
+            c.clear()
+            c.update(drawing.colours(new))
+            self.tab._load(); self.tab.update()
+            was_open = self.panel.is_open
+            self.build_panel()
+            if was_open:
+                self.panel.slide(True, edge_screen(), True)
+                self.tab.place(self.panel.x()); self.tab.raise_()
+            self.strip.update()
+            if self.window is not None:
+                old = self.window
+                shown, geo = old.isVisible(), old.geometry()
+                where = (old.section, getattr(old, "sview", "list"), getattr(old, "script_path", None))
+                self.window = None
+                if shown:
+                    self.open_window()
+                    self.window.setGeometry(geo)
+                    section, sview, path = where
+                    if section == "scripts" and sview == "script" and path:
+                        self.window.open_script(path)
+                    elif section == "scripts":
+                        self.window.show_scripts()
+                    else:
+                        self.window.show_desktops()
+                old.hide(); old.deleteLater()
+            state, self.state = self.state, None
+            self.apply(state)                           # the tray owl for the new theme
+
+    def tray_panel() -> str:
+        """Tray owl variant. Windows' taskbar follows the theme; GNOME's top bar is dark in both."""
+        return "light" if sys.platform == "win32" and theme.startswith("light") else "dark"
 
     ui = UI(poll)
+    if follow:
+        watch_system_theme(app, ui.retheme)
     return app, ui

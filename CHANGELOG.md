@@ -46,6 +46,7 @@ New since the giskard build:
 - `jander doctor` names any screen left out of GNOME's share dialog (the service reports it as `missed_screens`).
 - Runs pause (and stop) inside long waits and recorded delays too, not only between steps; time paused doesn't use up a wait's timeout.
 - Typing: Windows line endings type one Enter, tab presses Tab on Windows, and emoji type correctly on Windows.
+- jander follows the desktop's light/dark and high-contrast setting, live: window, edge panel, tab and tray owl switch within a second without a restart. Dark when the desktop says nothing; `--theme` still forces one.
 - Published to PyPI when the GitHub release is published (trusted publishing, no stored token).
 
 ## 0.1.0b1 (2026-12-12, not published)

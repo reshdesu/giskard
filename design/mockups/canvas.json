@@ -272,12 +272,12 @@
       "y": 300
     },
     "SystemTheme.dc.html": {
-      "x": 1400,
+      "x": 12280,
       "y": 300,
       "w": 1280,
       "h": 820,
-      "title": "Follow the system light/dark and high-contrast setting",
-      "page": "review"
+      "title": "Follow the system light/dark and high-contrast setting (approved Dec 12)",
+      "page": "approved"
     }
   },
   "createdOnFiles": {
@@ -318,7 +318,7 @@
     },
     "row-approved-0": {
       "kind": "title1",
-      "maxW": 5360,
+      "maxW": 13560,
       "page": "approved",
       "text": "Theme, type and brand",
       "w": 240,
