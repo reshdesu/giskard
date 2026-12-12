@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from giskard.service import hotkeys as H
+from jander.service import hotkeys as H
 
 
 def test_parse_and_formats():
@@ -19,12 +19,12 @@ def test_parse_and_formats():
             H.parse_combo(bad)
 
 
-live = pytest.mark.skipif(sys.platform != "win32" or os.environ.get("GISKARD_WINDOWS_LIVE") != "1",
+live = pytest.mark.skipif(sys.platform != "win32" or os.environ.get("JANDER_WINDOWS_LIVE") != "1",
                           reason="needs a Windows desktop session")
 
 
 def _press(combo):
-    from giskard.backends.windows import WindowsBackend
+    from jander.backends.windows import WindowsBackend
     mods, key = H.parse_combo(combo)
     be = WindowsBackend()
     names = [m for m in ("ctrl", "alt", "shift") if m in mods]
@@ -58,8 +58,8 @@ def test_windows_hotkey_fires_fast():
 
 @live
 def test_service_stop_shortcut_cancels_running_job():
-    from giskard.service import Service
-    from giskard.service.jobs import JobState
+    from jander.service import Service
+    from jander.service.jobs import JobState
     svc = Service("fake", schedules=False)
     svc.start_stop_shortcut(H.DEFAULT_STOP, wait=5)
     try:
@@ -96,7 +96,7 @@ def test_hotkey_files(tmp_path):
 
 @live
 def test_windows_custom_hotkey_starts_a_job(tmp_path):
-    from giskard.service import Service
+    from jander.service import Service
     (tmp_path / "nap.yaml").write_text("keys: ctrl+alt+f9\njob: sleep\nparams: {seconds: 0.05}\n")
     svc = Service("fake", schedules=False)
     sc = svc.start_shortcuts(H.DEFAULT_STOP, folder=tmp_path, wait=5)

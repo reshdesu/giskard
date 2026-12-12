@@ -63,14 +63,14 @@ def body_closed():
     return (summary(f'{owl_state("error")}1 needs a look', mem_line("about 2.1 GB"), False)
             + f'<div data-ui="desktop-error" style="margin:0 32px 20px;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:10px;background:$warningSoft;font-size:13px">'
             f'<span style="font-size:15px;font-weight:600">Desktop 1 stopped at step 3: its Windows Sandbox window was closed</span>'
-            f'<span style="color:$text2">giskard can only see and type in a Sandbox while its window is open. Minimized is fine. '
+            f'<span style="color:$text2">jander can only see and type in a Sandbox while its window is open. Minimized is fine. '
             f'Steps 1 and 2 ran; your own screen wasn’t touched.</span>'
             f'<div style="display:flex;gap:8px">{btn("Start again from step 3", GD.I_PLAY, "primary", ui="run-again")}{btn("Close Desktop 1", GD.I_CLOSE, "plain")}</div></div>'
             + one_tile(t).replace(' · <a href="Failure.dc.html" style="color:$warningText;font-weight:600;text-decoration:none">See why ›</a>', ''))   # the banner says why
 
 
 def taskbar(sandbox=True, label=""):
-    """The Windows 11 taskbar under the window: giskard, and the minimized Windows Sandbox window."""
+    """The Windows 11 taskbar under the window: jander, and the minimized Windows Sandbox window."""
     def app(icon, name, open_=True, hi=False):
         dot = f'<span style="position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:6px;height:3px;border-radius:2px;background:{"#5A9BE6" if hi else "#9AA3AD"}"></span>' if open_ else ""
         ring = "box-shadow:0 0 0 2px #E0A93B;" if hi else ""
@@ -78,7 +78,7 @@ def taskbar(sandbox=True, label=""):
     start = ('<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="6.5" height="6.5" fill="#3A8FE8"/>'
              '<rect x="8.5" y="1" width="6.5" height="6.5" fill="#3A8FE8"/><rect x="1" y="8.5" width="6.5" height="6.5" fill="#3A8FE8"/>'
              '<rect x="8.5" y="8.5" width="6.5" height="6.5" fill="#3A8FE8"/></svg>')
-    icons = app(start, "Start", False) + app(GD.owl_brand(20), "giskard") + (app(I_SANDBOX, "Windows Sandbox", True, True) if sandbox else "")
+    icons = app(start, "Start", False) + app(GD.owl_brand(20), "jander") + (app(I_SANDBOX, "Windows Sandbox", True, True) if sandbox else "")
     call = (f'<span style="position:absolute;left:calc(50% + 56px);bottom:52px;padding:4px 10px;border-radius:6px;background:#E0A93B;color:#1E252D;'
             f'font-size:12px;font-weight:600;white-space:nowrap">{label}</span>') if label else ""
     return (f'<div style="position:relative;width:1280px;height:48px;background:#1F2329;border-radius:0 0 8px 8px;display:flex;align-items:center;justify-content:center;gap:4px">'
@@ -98,7 +98,7 @@ def p_new():
 
 RULES = [
     ("One Sandbox at a time", "Windows runs a single Sandbox, so New desktop waits until the open desktop is closed, and says why."),
-    ("Its window stays open", "The Sandbox's own window sits minimized in the taskbar. giskard can only see and type in it while that window is open."),
+    ("Its window stays open", "The Sandbox's own window sits minimized in the taskbar. jander can only see and type in it while that window is open."),
     ("Honest start", "Starting a Sandbox takes about 50 s and 2.1 GB (measured in the spike); the dialog says so up front and the tile says Starting."),
     ("Closing it stops it", "If the Sandbox window is closed, the desktop says what happened and where it stopped, and can start again from that step."),
     ("No screen size on Windows", "The Sandbox screen is the size of its window, so the dialog asks only for the script (the size question is still open)."),

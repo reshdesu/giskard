@@ -1,4 +1,4 @@
-"""UI fidelity score: the built giskard window against its approved boards (docs/SPEC.md "UI fidelity score").
+"""UI fidelity score: the built jander window against its approved boards (docs/SPEC.md "UI fidelity score").
 
 For every window frame on a board (GNOME and Windows) and every theme, the app is built offscreen in the
 same state and frame, at the board's size, and compared region by region (data-ui name = objectName):
@@ -24,7 +24,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(Path(__file__).parent), str(ROOT / "tests")]
 WEIGHTS = (0.40, 0.35, 0.25)
-SKIP = {"giskard-window", "titlebar"}
+SKIP = {"jander-window", "titlebar"}
 PICTURES = {"live-view", "seen"}            # a live picture inside: no style check (fixtures have none)
 
 
@@ -149,8 +149,8 @@ def pixels(widget):
 
 def panel_frame(qa, theme, idx, tmp: Path):
     from pathlib import Path as P
-    from giskard.ui import panel as PM
-    from giskard.ui.drawing import colours
+    from jander.ui import panel as PM
+    from jander.ui.drawing import colours
     _, status, jobs, scripts = PANEL[idx]
     seen = tmp / "hint-seen"
     PM.hint_seen_path = lambda: seen                       # the tip shows on first run only
@@ -166,24 +166,24 @@ def panel_frame(qa, theme, idx, tmp: Path):
 # -- app side -----------------------------------------------------------------------------
 def app():
     # one 1920 x 1080 screen, as the boards draw (edge strips are as tall as the screen)
-    cfg = Path(os.environ.get("TMPDIR", "/tmp")) / "giskard-fidelity-screen.json"
+    cfg = Path(os.environ.get("TMPDIR", "/tmp")) / "jander-fidelity-screen.json"
     cfg.write_text(json.dumps({"screens": [{"name": "fidelity", "x": 0, "y": 0, "width": 1920, "height": 1080,
                                             "logicalDpi": 96, "logicalBaseDpi": 96, "dpr": 1}]}))
     os.environ["QT_QPA_PLATFORM"] = f"offscreen:configfile={cfg}"
     from PySide6.QtGui import QFont, QFontDatabase
     from PySide6.QtWidgets import QApplication
     a = QApplication.instance() or QApplication([])
-    for f in sorted((ROOT / "src/giskard/ui/fonts").glob("*.ttf")):
+    for f in sorted((ROOT / "src/jander/ui/fonts").glob("*.ttf")):
         QFontDatabase.addApplicationFont(str(f))
     font = QFont("Inter Variable"); font.setPixelSize(14); font.setLetterSpacing(QFont.AbsoluteSpacing, 0.16); a.setFont(font)
-    from giskard.ui.weights import install
+    from jander.ui.weights import install
     install(a)
     return a
 
 
 def app_window(qa, theme, os_, setup, size):
     """The main window offscreen in one board state (``os_`` picks the GNOME or Windows frame)."""
-    from giskard.ui.window import build_window
+    from jander.ui.window import build_window
     s = _svc()
     real = sys.platform
     sys.platform = "win32" if os_ == "windows" else "linux"

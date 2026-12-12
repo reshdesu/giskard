@@ -3,7 +3,7 @@ name: release
 # Push an annotated tag on main (v0.3.0 or v0.3.0b1) to make a DRAFT GitHub release.
 # Nothing is public until the person presses Publish on the draft.
 # Not yet here (docs/PLAN.md Phase 5): installers (MSIX, .deb, Flatpak), SignPath signing,
-# PyPI (the name "giskard" is taken there).
+# PyPI (the name "jander" is taken there).
 
 on:
   push:
@@ -53,15 +53,15 @@ jobs:
           python -m build
           twine check --strict dist/*
           ls dist
-          test -f "dist/giskard-$VERSION-py3-none-any.whl" || { echo "::error::wheel version is not $VERSION"; exit 1; }
-          test -f "dist/giskard-$VERSION.tar.gz" || { echo "::error::sdist version is not $VERSION"; exit 1; }
+          test -f "dist/jander-$VERSION-py3-none-any.whl" || { echo "::error::wheel version is not $VERSION"; exit 1; }
+          test -f "dist/jander-$VERSION.tar.gz" || { echo "::error::sdist version is not $VERSION"; exit 1; }
       - name: Wheel works outside the repo
         env:
           VERSION: ${{ needs.check.outputs.version }}
         run: |
-          python -m venv /tmp/w && /tmp/w/bin/pip install -q "dist/giskard-$VERSION-py3-none-any.whl"
-          cd /tmp && test "$(/tmp/w/bin/giskard --version)" = "$VERSION"
-          /tmp/w/bin/python -c "import giskard.ui.drawing as d; assert '/site-packages/' in str(d.ASSETS); d.colours('light'); assert d.tab_icon_path('idle').is_file()"
+          python -m venv /tmp/w && /tmp/w/bin/pip install -q "dist/jander-$VERSION-py3-none-any.whl"
+          cd /tmp && test "$(/tmp/w/bin/jander --version)" = "$VERSION"
+          /tmp/w/bin/python -c "import jander.ui.drawing as d; assert '/site-packages/' in str(d.ASSETS); d.colours('light'); assert d.tab_icon_path('idle').is_file()"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: dist
@@ -120,14 +120,14 @@ jobs:
           VERSION: ${{ needs.check.outputs.version }}
         run: |
           python -m venv /tmp/sbom
-          /tmp/sbom/bin/pip install -q "dist/giskard-$VERSION-py3-none-any.whl[ui]"
+          /tmp/sbom/bin/pip install -q "dist/jander-$VERSION-py3-none-any.whl[ui]"
           python -m pip install -q cyclonedx-bom
-          cyclonedx-py environment /tmp/sbom/bin/python --of JSON -o "dist/giskard-$VERSION.cdx.json"
+          cyclonedx-py environment /tmp/sbom/bin/python --of JSON -o "dist/jander-$VERSION.cdx.json"
       - name: Checksums
         run: cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
         with:
-          subject-path: dist/giskard-*
+          subject-path: dist/jander-*
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -135,6 +135,6 @@ jobs:
           PRE: ${{ needs.check.outputs.prerelease }}
         run: |
           python3 tools/release/notes.py "$GITHUB_REF_NAME" > notes.md
-          flags=(--draft --verify-tag --title "giskard $VERSION" --notes-file notes.md)
+          flags=(--draft --verify-tag --title "jander $VERSION" --notes-file notes.md)
           if [ "$PRE" = "true" ]; then flags+=(--prerelease); fi
           gh release create "$GITHUB_REF_NAME" dist/* "${flags[@]}"

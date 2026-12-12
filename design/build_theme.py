@@ -1,4 +1,4 @@
-"""Build giskard's theme tokens (design/tokens.json) and check them.
+"""Build jander's theme tokens (design/tokens.json) and check them.
 
 One palette for everyone: light, dark and two high-contrast variants. The script checks WCAG
 contrast for every text/background pair it uses, and simulates protanopia, deuteranopia,

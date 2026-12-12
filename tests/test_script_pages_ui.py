@@ -62,7 +62,7 @@ class Svc(FakeService):
     def __call__(self, method, **kw):
         if method == "scripts_list":
             self.calls.append((method, kw))
-            return {"folder": "/home/x/giskard/scripts", "scripts": SCRIPTS}
+            return {"folder": "/home/x/jander/scripts", "scripts": SCRIPTS}
         if method == "script_detail":
             self.calls.append((method, kw))
             return {**DETAIL, "last": SCRIPTS[1]["last"]}
@@ -81,7 +81,7 @@ class Svc(FakeService):
 
 
 def test_every_scripts_state_is_on_a_board(qapp):
-    from giskard.ui.window import build_window
+    from jander.ui.window import build_window
     allowed, seen = board_names(), set()
     for theme in ("dark", "light"):
         svc = Svc()
@@ -97,9 +97,9 @@ def test_every_scripts_state_is_on_a_board(qapp):
 
         assert w.section == "scripts" and w.stack.currentWidget() is w.scripts_page
         check("scripts")
-        assert w.scripts_page.count.text() == "5 scripts in /home/x/giskard/scripts"
+        assert w.scripts_page.count.text() == "5 scripts in /home/x/jander/scripts"
         subs = [r.sub.text() for r in w.scripts_page.rows.values()]
-        from giskard.ui.script_pages import when_words          # by the clock, so midnight can't flip it
+        from jander.ui.script_pages import when_words          # by the clock, so midnight can't flip it
         assert "Step 4 of 12 · Type text" in subs[0] and "See why" in subs[1]
         assert f"8 steps in 41 s · {when_words(NOW - 59)}" in subs[2]
         assert f"6 steps · ran {when_words(NOW - 89990)}" in subs[3] and subs[4] == "9 steps · never run"
@@ -131,7 +131,7 @@ def test_scripts_buttons_call_the_service(qapp):
     from PySide6.QtCore import QEvent, Qt
     from PySide6.QtGui import QKeyEvent
     from PySide6.QtWidgets import QPushButton
-    from giskard.ui.window import build_window
+    from jander.ui.window import build_window
     svc = Svc()
     w = build_window("dark", "Ctrl+Alt+End", svc, lambda: [])
     w.show(); qapp.processEvents()
@@ -154,7 +154,7 @@ def test_scripts_buttons_call_the_service(qapp):
 
 
 def test_desktop_tile_see_why_opens_the_failure_page(qapp):
-    from giskard.ui.window import build_window
+    from jander.ui.window import build_window
     svc = Svc()
     svc.st["desktops"] = [desk(4, "error", script="/s/timesheet-sign-in.yaml", error="“Connect” not found")]
     svc.fail = failure("Desktop 4")
@@ -172,7 +172,7 @@ def test_desktop_tile_see_why_opens_the_failure_page(qapp):
 
 
 def test_row_words():
-    from giskard.ui.script_pages import causes, row_text, when_words
+    from jander.ui.script_pages import causes, row_text, when_words
     assert when_words(time.time()).startswith("today ")
     assert row_text({"steps": 1, "last": None}) == ("idle", "", "1 step · never run", False)
     assert causes({"verb": "Click", "best": 0.3, "target": "“X”"})[0][0] == "It isn’t on the screen."

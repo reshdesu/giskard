@@ -1,10 +1,10 @@
-// Render a board HTML file (already templated for one theme) and dump each giskard window frame:
+// Render a board HTML file (already templated for one theme) and dump each jander window frame:
 // a screenshot of the window and every data-ui region inside it, relative to the window.
 // usage: node board_dump.cjs board.html outdir
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 (async () => {
-  const [src, out, root = 'giskard-window'] = process.argv.slice(2);
+  const [src, out, root = 'jander-window'] = process.argv.slice(2);
   fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1400, height: 1000 }, deviceScaleFactor: 1 });

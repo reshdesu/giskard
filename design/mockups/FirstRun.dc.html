@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Giskard first run</title>
+<title>jander first run</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -20,7 +20,7 @@ button{font:inherit;cursor:pointer}
 <div data-ui="firstrun-window" style="width: 100%; max-width: 640px; border-radius: 10px; background: {{t.surface}}; border: 1px solid {{t.border}}; box-shadow: 0 12px 40px rgba(0,0,0,0.25); overflow: hidden">
 
 <div data-ui="headerbar" style="display: flex; align-items: center; height: 48px; padding: 0 8px 0 16px; background: {{t.header}}; border-bottom: 1px solid {{t.border}}">
-<span style="flex: 1; text-align: center; font-weight: 700; font-size: 15px; padding-left: 36px">Welcome to giskard</span>
+<span style="flex: 1; text-align: center; font-weight: 700; font-size: 15px; padding-left: 36px">Welcome to jander</span>
 <button type="button" aria-label="Close" style="width: 36px; height: 36px; border-radius: 50%; border: none; background: {{t.chip}}; color: {{t.ink}}; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"></path></svg></button>
 </div>
 
@@ -34,7 +34,7 @@ button{font:inherit;cursor:pointer}
 <sc-if value="{{isWelcome}}" hint-placeholder-val="{{ false }}">
 <div data-ui="welcome" style="display: flex; flex-direction: column; gap: 16px">
 <div style="width: 72px; height: 72px; border-radius: 17px; background: linear-gradient(#33413A, #2A3630); display: flex; align-items: center; justify-content: center"><svg width="60" height="60" aria-hidden="true" viewBox="0 0 128 128"><defs><mask id="gk617" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><path d="M20.5 14 L40 27.5 C48 22.5 56 21 64 21 C72 21 80 22.5 88 27.5 L107 14 V106.5 Q107 113 100.5 113 H60 C38 113 20.5 92 20.5 66 Z" fill="white" stroke="white" stroke-width="2.5" stroke-linejoin="round"></path><path d="M64 38 C59 31.5 52.5 29.5 46 30 C35 31 28 41.5 28 56 C28 74 44.5 86.5 64 86.5 C83.5 86.5 99.5 74 99.5 56 C99.5 41.5 93 31 82 30 C75.5 29.5 69 31.5 64 38 Z" fill="none" stroke="black" stroke-width="1.75" stroke-linejoin="round"></path><path d="M20.5 76 C27 88 42 95 54 99 C62 102 67 107 69 114" fill="none" stroke="black" stroke-width="1.75" stroke-linecap="round"></path><path d="M61 86.4 C67.5 87.6 74 92 77 98 C80 104 81 108 81.5 114" fill="none" stroke="black" stroke-width="1.75" stroke-linecap="round"></path><circle cx="48.7" cy="53" r="9.6" fill="black"></circle><circle cx="78.7" cy="53" r="9.6" fill="black"></circle><path d="M64 73.5 L60 64.6 A4.3 4.3 0 1 1 68 64.6 Z" fill="black"></path></mask></defs><rect width="128" height="128" fill="#468C4E" mask="url(#gk617)"></rect></svg></div>
-<h1 data-text style="margin: 0; font-size: 26px; font-weight: 700">giskard clicks through apps for you</h1>
+<h1 data-text style="margin: 0; font-size: 26px; font-weight: 700">jander clicks through apps for you</h1>
 <p style="margin: 0; line-height: 1.55; color: {{t.muted}}">You show it what to look for on screen, like a button or a popup, and what to do: click, type, wait. To do that it needs to see your screens and control the keyboard and mouse. Your desktop will ask you first, and you can take that back any time.</p>
 <ul style="margin: 0; padding-left: 20px; line-height: 1.7; color: {{t.muted}}">
 <li>Everything stays on this computer. Nothing is uploaded.</li>
@@ -46,7 +46,7 @@ button{font:inherit;cursor:pointer}
 <sc-if value="{{isPrompt}}" hint-placeholder-val="{{ true }}">
 <div data-ui="pre-prompt" style="display: flex; flex-direction: column; gap: 16px">
 <h1 data-text style="margin: 0; font-size: 24px; font-weight: 700">Next, GNOME will ask you to share</h1>
-<p style="margin: 0; line-height: 1.55; color: {{t.muted}}">A system window like this one will open. It belongs to GNOME, not giskard, so giskard can't see or change your choice.</p>
+<p style="margin: 0; line-height: 1.55; color: {{t.muted}}">A system window like this one will open. It belongs to GNOME, not jander, so jander can't see or change your choice.</p>
 <div data-ui="gnome-dialog-preview" aria-hidden="true" style="border-radius: 14px; background: #2E2E2E; color: #F2F2F2; padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.25)">
 <div style="display: flex; align-items: center; justify-content: space-between"><span style="padding: 6px 12px; border-radius: 6px; background: #444; font-size: 13px; font-weight: 600">Cancel</span><span style="font-size: 14px; font-weight: 700">Remote Desktop</span><span style="padding: 6px 12px; border-radius: 6px; background: #D83A5E; font-size: 13px; font-weight: 600">Share</span></div>
 <span style="align-self: center; display: flex; align-items: center; gap: 8px; font-size: 13px"><span style="width: 16px; height: 16px; border-radius: 4px; background: #D83A5E; display: inline-flex; align-items: center; justify-content: center; font-size: 11px">✓</span>Remember This Selection</span>
@@ -61,8 +61,8 @@ button{font:inherit;cursor:pointer}
 <ul style="margin: 0; padding-left: 20px; line-height: 1.7; color: {{t.muted}}">
 <li>Click <strong style="color: {{t.ink}}">every screen</strong> so each one has a coloured outline. GNOME has no "all screens" button.</li>
 <li>Keep <strong style="color: {{t.ink}}">Remember This Selection</strong> ticked and <strong style="color: {{t.ink}}">Allow Remote Interaction</strong> on, then press <strong style="color: {{t.ink}}">Share</strong>. You're only asked once.</li>
-<li>Missed a screen? giskard tells you which one it can't see and offers to ask again.</li>
-<li>While giskard can see the screen, GNOME shows a sharing icon in the top bar.</li>
+<li>Missed a screen? jander tells you which one it can't see and offers to ask again.</li>
+<li>While jander can see the screen, GNOME shows a sharing icon in the top bar.</li>
 </ul>
 </div>
 </sc-if>
@@ -76,14 +76,14 @@ button{font:inherit;cursor:pointer}
 <input id="stopkey" type="text" value="Ctrl + Alt + Q" readonly style="width: 200px; height: 44px; padding: 0 14px; border-radius: 6px; border: 2px solid {{t.accent}}; outline: 2px solid {{t.accentRing}}; outline-offset: 2px; background: {{t.surface}}; color: {{t.ink}}; font-family: 'JetBrains Mono', monospace; font-size: 14px">
 <span style="font-size: 13px; color: {{t.muted}}">Press a new combo to change it</span>
 </div>
-<p style="margin: 0; line-height: 1.55; color: {{t.muted}}">giskard keeps running in the background when scripts are watching the screen. It shows up under Background Apps in Quick Settings, and in the top bar on Ubuntu.</p>
+<p style="margin: 0; line-height: 1.55; color: {{t.muted}}">jander keeps running in the background when scripts are watching the screen. It shows up under Background Apps in Quick Settings, and in the top bar on Ubuntu.</p>
 </div>
 </sc-if>
 
 <sc-if value="{{isDenied}}" hint-placeholder-val="{{ false }}">
 <div data-ui="access-denied" style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 12px 0">
 <svg width="64" height="64" aria-hidden="true" viewBox="0 0 16 16"><defs><mask id="gk618" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16"><g transform="translate(8 8) scale(0.1475) translate(-63.75 -63.5)"><path d="M20.5 14 L40 27.5 C48 22.5 56 21 64 21 C72 21 80 22.5 88 27.5 L107 14 V106.5 Q107 113 100.5 113 H60 C38 113 20.5 92 20.5 66 Z" fill="white" stroke="white" stroke-width="2.5" stroke-linejoin="round"></path><circle cx="48.7" cy="53" r="9.6" fill="black"></circle><circle cx="78.7" cy="53" r="9.6" fill="black"></circle><path d="M64 73.5 L60 64.6 A4.3 4.3 0 1 1 68 64.6 Z" fill="black"></path></g></mask></defs><rect width="16" height="16" fill="{{t.muted}}" mask="url(#gk618)"></rect></svg>
-<h1 data-text style="margin: 0; font-size: 22px; font-weight: 700">giskard can't see the screen yet</h1>
+<h1 data-text style="margin: 0; font-size: 22px; font-weight: 700">jander can't see the screen yet</h1>
 <p style="margin: 0; line-height: 1.55; color: {{t.muted}}; max-width: 440px">Sharing was turned off or not allowed. Your scripts are safe; they'll run again once you share. Nothing else needs fixing.</p>
 </div>
 </sc-if>
@@ -111,7 +111,7 @@ const order = ['welcome', 'prompt', 'shortcut'];
 const idx = step === 'denied' ? 1 : order.indexOf(step);
 const labels = ['Welcome', 'Share screens', 'Stop shortcut'];
 const steps = labels.map((label, i) => ({ label, bar: i <= idx ? t.accent : t.todo, color: i === idx ? t.ink : t.muted, weight: i === idx ? 700 : 400 }));
-const copy = { welcome: ['Get started', 'Not now'], prompt: ['Share screens…', 'Back'], shortcut: ['Done', 'Back'], denied: ['Try again', 'Why does giskard need this?'] };
+const copy = { welcome: ['Get started', 'Not now'], prompt: ['Share screens…', 'Back'], shortcut: ['Done', 'Back'], denied: ['Try again', 'Why does jander need this?'] };
 return { t, steps, isWelcome: step === 'welcome', isPrompt: step === 'prompt', isShortcut: step === 'shortcut', isDenied: step === 'denied', primary: copy[step][0], secondary: copy[step][1] };
 }
 }

@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from giskard.service.schedule import Schedule, ScheduleError, Scheduler, load_all
+from jander.service.schedule import Schedule, ScheduleError, Scheduler, load_all
 
 MON = datetime(2026, 12, 7, 9, 0)        # a Monday
 

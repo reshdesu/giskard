@@ -20,7 +20,7 @@ def board_names() -> set[str]:
 def test_ui_shows_nothing_the_mockups_dont():
     pytest.importorskip("PySide6")
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
-    from giskard.ui.app import build, inventory
+    from jander.ui.app import build, inventory
     app, ui = build(poll=False)
     extras = [n for n in inventory(app, ui) if n not in board_names()]
     assert not extras, f"in the app but on no mockup board (mock it up first): {extras}"

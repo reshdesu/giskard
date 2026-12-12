@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-FONTS = ROOT / "src/giskard/ui/fonts"
+FONTS = ROOT / "src/jander/ui/fonts"
 FACE = (f"<style>@font-face{{font-family:Inter;src:url('file://{FONTS}/InterVariable.ttf');font-weight:100 900}}"
         f"@font-face{{font-family:'JetBrains Mono';src:url('file://{FONTS}/JetBrainsMono-Variable.ttf');font-weight:100 900}}</style>")
 
@@ -20,7 +20,7 @@ def render(board: Path, theme: str, out: Path, **props) -> Path:
     return out
 
 
-def dump(board: Path, theme: str, workdir: Path, root: str = "giskard-window") -> list[dict]:
+def dump(board: Path, theme: str, workdir: Path, root: str = "jander-window") -> list[dict]:
     workdir.mkdir(parents=True, exist_ok=True)
     html = render(board, theme, workdir / "board.html")
     subprocess.run(["node", str(Path(__file__).with_name("board_dump.cjs")), str(html), str(workdir), root], check=True)

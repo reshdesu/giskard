@@ -1,12 +1,12 @@
-"""Own-input bookkeeping: giskard's input must not look like the person coming back."""
+"""Own-input bookkeeping: jander's input must not look like the person coming back."""
 
 import threading
 import time
 
-from giskard.backends.fake import FakeBackend
-from giskard.geometry import Point
-from giskard.service import Client, JobState, Service
-from giskard.service.presence import Presence, TrackedBackend
+from jander.backends.fake import FakeBackend
+from jander.geometry import Point
+from jander.service import Client, JobState, Service
+from jander.service.presence import Presence, TrackedBackend
 
 
 class World:
@@ -30,7 +30,7 @@ def test_own_input_is_not_the_person():
     w = World()
     p = Presence(w.idle, clock=w.clock, quiet=3.0)
     assert p.person_active() is False            # idle for 100 s
-    p.mark_own_input(); w.input()                 # giskard moves the mouse
+    p.mark_own_input(); w.input()                 # jander moves the mouse
     w.now += 0.05
     assert p.user_input_ago() is None
     assert p.person_active() is False
@@ -88,9 +88,9 @@ def test_wait_until_away_pauses_then_resumes():
 def test_play_job_pauses_while_the_person_is_active(tmp_path, monkeypatch):
     import tempfile
     import uuid
-    monkeypatch.setenv("GISKARD_RUNTIME_DIR", tempfile.mkdtemp(prefix="gsk"))
-    monkeypatch.setenv("GISKARD_PIPE_TAG", "-" + uuid.uuid4().hex[:8])
-    monkeypatch.setenv("GISKARD_SCHEDULES_DIR", str(tmp_path / "schedules"))
+    monkeypatch.setenv("JANDER_RUNTIME_DIR", tempfile.mkdtemp(prefix="gsk"))
+    monkeypatch.setenv("JANDER_PIPE_TAG", "-" + uuid.uuid4().hex[:8])
+    monkeypatch.setenv("JANDER_SCHEDULES_DIR", str(tmp_path / "schedules"))
     active = [True]
     pres = Presence(None)
     pres.person_active = lambda: active[0]
@@ -124,7 +124,7 @@ def test_platform_idle_source_reads_a_number():
 
     import pytest
 
-    from giskard.service.presence import mutter_idle, windows_idle
+    from jander.service.presence import mutter_idle, windows_idle
     if sys.platform == "win32":
         v = windows_idle()
     else:

@@ -1,15 +1,15 @@
-"""The panel is the Recorder: steps go from `giskard record` to the service, presses come back."""
+"""The panel is the Recorder: steps go from `jander record` to the service, presses come back."""
 
 from pathlib import Path
 
 import numpy as np
 
-from giskard.frame import Frame
-from giskard.geometry import Point, Rect
-from giskard.record import StepBuilder
-from giskard.record_link import RecordLink, describe
-from giskard.script import Step
-from giskard.service import Service
+from jander.frame import Frame
+from jander.geometry import Point, Rect
+from jander.record import StepBuilder
+from jander.record_link import RecordLink, describe
+from jander.script import Step
+from jander.service import Service
 
 
 def _frame():

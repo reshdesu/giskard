@@ -149,6 +149,6 @@ return {{
   arrow_right: 'M1 1 L7 5 L1 9 Z', arrow_left: 'M7 1 L1 5 L7 9 Z', arrow_up: 'M1 7 L5 1 L9 7 Z', arrow_down: 'M1 1 L5 7 L9 1 Z'
 }};
 }}'''
-html = page("giskard edge panel", body, css, props=props, logic=logic)
+html = page("jander edge panel", body, css, props=props, logic=logic)
 open('' + __import__('os').path.dirname(__import__('os').path.abspath(__file__)) + '/EdgePanel.dc.html', 'w').write(html)
 print("ok", len(html))

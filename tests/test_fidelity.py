@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from giskard.ui.fidelity import THEMES, gaps
+from jander.ui.fidelity import THEMES, gaps
 
 BOARDS = Path(__file__).resolve().parents[1] / "design" / "mockups"
 

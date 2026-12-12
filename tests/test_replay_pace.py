@@ -4,12 +4,12 @@ import time
 
 import numpy as np
 
-from giskard.actions import Bot
-from giskard.backends.fake import FakeBackend
-from giskard.frame import Frame
-from giskard.geometry import Point, Rect
-from giskard.record import StepBuilder
-from giskard.script import Script, Step
+from jander.actions import Bot
+from jander.backends.fake import FakeBackend
+from jander.frame import Frame
+from jander.geometry import Point, Rect
+from jander.record import StepBuilder
+from jander.script import Script, Step
 
 
 class Clock:

@@ -43,9 +43,9 @@ def header(p, sub, owl_c, uid, sub_c=None):
     tag = ' data-ui="idle-status"' if sub.startswith("Ready") else ""
     return (f'<div data-ui="panel-header" style="display:flex;align-items:center;gap:10px;padding:4px 4px 4px 6px">'
             + OWL.format(s=28, id=uid, c=owl_c) +
-            f'<div style="flex:1;display:flex;flex-direction:column;line-height:1.25"><span style="font-size:15px;font-weight:600">giskard</span>'
+            f'<div style="flex:1;display:flex;flex-direction:column;line-height:1.25"><span style="font-size:15px;font-weight:600">jander</span>'
             f'<span{tag} style="font-size:12px;color:{sc}">{sub}</span></div>'
-            + btn_icon(I_OPEN, "Open giskard window", p) + '</div>')
+            + btn_icon(I_OPEN, "Open jander window", p) + '</div>')
 
 def record_btn(p, disabled=False):
     return f'<div data-ui="actions" style="display:flex;flex-direction:column">{_record(p, disabled)}</div>'
@@ -101,7 +101,7 @@ def first_run(p, uid):
     empty = (f'<div data-ui="empty-state" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:20px 12px 16px">'
              + OWL.format(s=48, id=uid + "e", c="#468C4E") +
              f'<span style="font-size:15px;font-weight:600;margin-top:4px">No scripts yet</span>'
-             f'<span style="font-size:13px;color:{{{{{p}.text2}}}};max-width:240px">Press Record and do the task once. giskard turns it into a script you can run again.</span>'
+             f'<span style="font-size:13px;color:{{{{{p}.text2}}}};max-width:240px">Press Record and do the task once. jander turns it into a script you can run again.</span>'
              f'<button type="button" style="margin-top:4px;border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;color:{{{{{p}.accent}}}};padding:6px 8px;border-radius:6px">Write a script instead</button>'
              f'</div>'
              f'<div data-ui="panel-hint" style="display:flex;gap:8px;align-items:flex-start;padding:10px;border-radius:8px;background:{{{{{p}.infoSoft}}}};font-size:12px;color:{{{{{p}.text}}}}">'
@@ -170,7 +170,7 @@ def failed_start():
     return (f'<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:600">If Record can\'t start</span>'
             f'<div data-ui="panel-header" class="gk" style="width:296px;box-sizing:border-box;background:{{{{a.surface}}}};color:{{{{a.text}}}};border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px">'
             + OWL.format(s=28, id="fail", c="#468C4E") +
-            f'<div style="flex:1;display:flex;flex-direction:column;line-height:1.25"><span style="font-size:15px;font-weight:600">giskard</span>'
+            f'<div style="flex:1;display:flex;flex-direction:column;line-height:1.25"><span style="font-size:15px;font-weight:600">jander</span>'
             f'<span style="font-size:12px;color:{{{{a.errorText}}}}">Recording didn\'t start: the screen share sent no picture. Press Record to try again.</span></div></div>'
             f'<span style="font-size:13px;color:#4A535E">The reason replaces Ready until the next Record. Nothing fails silently.</span></div>')
 

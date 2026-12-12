@@ -9,7 +9,7 @@ STATES = [("idle", "Idle"), ("running", "Running"), ("paused", "Paused"), ("perm
 
 
 def icon(state, size, panel, tag):
-    svg = open(os.path.join(TRAY, f"giskard-{state}-{size}-{panel}.svg"), encoding="utf-8").read().strip()
+    svg = open(os.path.join(TRAY, f"jander-{state}-{size}-{panel}.svg"), encoding="utf-8").read().strip()
     svg = re.sub(r"<\?xml.*?\?>", "", svg)
     old = re.findall(r'id="([^"]+)"', svg)
     for i in old:

@@ -188,7 +188,7 @@ def nav(sel="desktops", count="6"):
         num = f'<span class="num" style="font-size:12px;color:$text2">{n}</span>' if n else ""
         return (f'<a href="#"{cur} style="display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:6px;color:$text;text-decoration:none;font-size:14px;{bg}">'
                 f'<span style="color:$text2;display:flex">{icon}</span><span style="flex:1">{label}</span>{num}</a>')
-    return (f'<nav data-ui="window-nav" aria-label="giskard" style="display:flex;flex-direction:column;gap:2px">'
+    return (f'<nav data-ui="window-nav" aria-label="jander" style="display:flex;flex-direction:column;gap:2px">'
             + item(I_SCRIPTS, "Scripts", "scripts", "") + item(I_DESKTOPS, "Desktops", "desktops", count) + '</nav>')
 
 def stop_footer():
@@ -202,29 +202,29 @@ def stop_footer():
             f'<span style="display:flex;gap:3px;flex:none">{keys}</span></div>')
 
 def window(os_, title, body, sel="desktops", count="6", h=800):
-    """Main giskard window, 1280 x h, real size. os_ = gnome | windows."""
+    """Main jander window, 1280 x h, real size. os_ = gnome | windows."""
     border = "1px solid $windowBorder"
     if os_ == "gnome":
         side = (f'<aside style="width:240px;flex:none;box-sizing:border-box;background:$surface;border-right:1px solid $border;display:flex;flex-direction:column;padding:0 10px 12px">'
-                f'<div style="height:48px;display:flex;align-items:center;gap:10px;padding:0 6px">{owl_brand(20)}<span style="font-size:15px;font-weight:600">giskard</span></div>'
+                f'<div style="height:48px;display:flex;align-items:center;gap:10px;padding:0 6px">{owl_brand(20)}<span style="font-size:15px;font-weight:600">jander</span></div>'
                 f'{nav(sel, count)}<span style="flex:1"></span>{stop_footer()}</aside>')
         head = (f'<header data-ui="headerbar" style="height:48px;flex:none;display:flex;align-items:center;padding:0 10px;position:relative">'
                 f'<span style="position:absolute;left:0;right:0;text-align:center;font-size:15px;font-weight:600;pointer-events:none">{title}</span><span style="flex:1"></span>'
                 f'<button type="button" aria-label="Close window" style="position:relative;width:24px;height:24px;border:0;border-radius:50%;background:$surface2;color:$text;display:flex;align-items:center;justify-content:center;padding:0">{ico("<path d=\'m5 5 6 6M11 5l-6 6\'/>", 12, 1.8)}</button></header>')
         main = f'<main style="flex:1;min-width:0;display:flex;flex-direction:column;background:$bg">{head}<div style="flex:1;min-height:0;display:flex;flex-direction:column">{body}</div></main>'
         inner = side + main
-        return (f'<div data-ui="giskard-window" class="gk" style="width:1280px;height:{h}px;box-sizing:border-box;border-radius:12px;overflow:hidden;border:{border};'
+        return (f'<div data-ui="jander-window" class="gk" style="width:1280px;height:{h}px;box-sizing:border-box;border-radius:12px;overflow:hidden;border:{border};'
                 f'box-shadow:$shadow;background:$bg;color:$text;display:flex">{inner}</div>')
     # Windows 11: title bar across the top, caption buttons right, navigation pane left, page title in the content
     cap = "".join(f'<button type="button" aria-label="{l}" style="width:46px;height:32px;border:0;background:transparent;color:$text;display:flex;align-items:center;justify-content:center;padding:0">{g}</button>'
                   for l, g in [("Minimize", ico('<path d="M4 8h8"/>', 12, 1)), ("Maximize", ico('<rect x="4" y="4" width="8" height="8" rx="1"/>', 12, 1)), ("Close", ico('<path d="m4 4 8 8M12 4l-8 8"/>', 12, 1))])
     bar = (f'<div data-ui="titlebar" style="height:32px;flex:none;display:flex;align-items:center;gap:10px;padding-left:12px;background:$surface">'
-           f'{owl_brand(16)}<span style="font-size:12px;flex:1">giskard</span>{cap}</div>')
+           f'{owl_brand(16)}<span style="font-size:12px;flex:1">jander</span>{cap}</div>')
     side = (f'<aside style="width:240px;flex:none;box-sizing:border-box;background:$surface;display:flex;flex-direction:column;padding:8px 10px 12px">'
             f'{nav(sel, count)}<span style="flex:1"></span>{stop_footer()}</aside>')
     main = (f'<main style="flex:1;min-width:0;display:flex;flex-direction:column;background:$bg;border-top-left-radius:8px;border-top:1px solid $border;border-left:1px solid $border">'
             f'<h1 style="font-size:20px;font-weight:600;padding:20px 32px 0">{title}</h1><div style="flex:1;min-height:0;display:flex;flex-direction:column">{body}</div></main>')
-    return (f'<div data-ui="giskard-window" class="gk" style="width:1280px;height:{h}px;box-sizing:border-box;border-radius:8px;overflow:hidden;border:{border};'
+    return (f'<div data-ui="jander-window" class="gk" style="width:1280px;height:{h}px;box-sizing:border-box;border-radius:8px;overflow:hidden;border:{border};'
             f'box-shadow:$shadow;background:$surface;color:$text;display:flex;flex-direction:column">{bar}<div style="flex:1;display:flex;min-height:0">{side}{main}</div></div>')
 
 # ---------------------------------------------------------------- page bodies
@@ -244,7 +244,7 @@ def focus_body(os_, takeover=False):
     if takeover:
         state = (f'<span style="flex:none">{owl_state("paused")}</span><div style="flex:1;display:flex;flex-direction:column;line-height:1.3">'
                  f'<span style="font-size:14px;font-weight:600">timesheet-sign-in</span><span style="font-size:12px;color:$text2"><b style="font-weight:600;color:$text">Paused</b> · you\'re in control of this desktop</span></div>')
-        acts = btn("Give back to giskard", I_PLAY, "primary", ui="give-back")
+        acts = btn("Give back to jander", I_PLAY, "primary", ui="give-back")
     else:
         state = (f'<span style="flex:none">{owl_state("running")}</span><div style="flex:1;display:flex;flex-direction:column;line-height:1.3">'
                  f'<span style="font-size:14px;font-weight:600">timesheet-sign-in</span><span class="num" style="font-size:12px;color:$text2"><b style="font-weight:600;color:$successText">Running</b> · Step 3 of 7 · Click “Sign in”</span></div>')
@@ -284,14 +284,14 @@ def code_line(cmd):
             + icon_btn(I_COPY, "Copy command") + '</div>')
 
 def p_off():
-    return centred(owl_brand(48, True), "Let giskard work out of sight",
-                   "A private desktop is an invisible screen with its own mouse and keyboard. giskard runs a script there while you keep working on yours.",
+    return centred(owl_brand(48, True), "Let jander work out of sight",
+                   "A private desktop is an invisible screen with its own mouse and keyboard. jander runs a script there while you keep working on yours.",
                    btn("Turn on private desktops", I_POWER, "primary", ui="turn-on"),
                    '<span class="num" style="font-size:12px;color:$text2">Each open desktop uses about 265 MB of memory. Works offline.</span>')
 
 def p_mutter():
     return centred(owl_state("idle", 48), "Private desktops need mutter",
-                   "giskard starts each desktop with GNOME's mutter, which isn't installed. Install it in a terminal, then check again. giskard never installs it for you.",
+                   "jander starts each desktop with GNOME's mutter, which isn't installed. Install it in a terminal, then check again. jander never installs it for you.",
                    btn("Check again", I_RETRY, "plain", ui="check-again"), code_line("sudo apt install mutter"))
 
 def p_empty():
@@ -306,8 +306,8 @@ def p_sandbox():
 
 def p_home():
     return centred(owl_state("idle", 48), "Private desktops need Windows Pro",
-                   "Windows Home has no Sandbox. Give giskard a monitor of its own instead: it works there while you use the others.",
-                   btn("Choose giskard's monitor", I_MONITOR, "plain", ui="choose-monitor"))
+                   "Windows Home has no Sandbox. Give jander a monitor of its own instead: it works there while you use the others.",
+                   btn("Choose jander's monitor", I_MONITOR, "plain", ui="choose-monitor"))
 
 def p_error():
     t = ("Desktop 7", "timesheet-sign-in")
@@ -385,7 +385,7 @@ def board(title, kicker, lede, rule_items, sections, w=1360):
 KICK = "Approved 2026-12-10 · use icons wherever possible · real size: 1 board px = 1 screen px"
 
 GRID_RULES = [
-    ("Lives in the giskard window", "A Desktops page beside Scripts. The panel's open-window button and a Desktops row in the panel lead here."),
+    ("Lives in the jander window", "A Desktops page beside Scripts. The panel's open-window button and a Desktops row in the panel lead here."),
     ("One run, one desktop", "New desktop starts a script on its own invisible screen. The desktop stays after the run until you close it."),
     ("Cheap previews", "Thumbnails at 2 frames a second, about 480 × 270, and none while the window is hidden. Only an open desktop runs at full rate."),
     ("State is never colour alone", "Each tile has the approved owl badge, a bold word and the step it's on."),
@@ -395,15 +395,15 @@ GRID_RULES = [
 FOCUS_RULES = [
     ("Watch it live", "Click a tile to see that desktop large, at full rate. Back, or Esc, returns to the grid."),
     ("Take over", "Pauses the script and sends your mouse and keys to that desktop while the pointer is over it. A blue frame shows that you're in control."),
-    ("Let go the familiar way", "Ctrl+Alt releases your mouse and keys, as in virtual machine viewers. Give back to giskard resumes from the same step."),
-    ("Windows", "The same page. Each desktop is a Windows Sandbox; a small giskard helper inside sends frames and takes input over a local channel, all offline."),
-    ("Never silent", "Only apps giskard starts open in a private desktop, so no screen-share prompt is involved. Your own screen still needs your yes."),
+    ("Let go the familiar way", "Ctrl+Alt releases your mouse and keys, as in virtual machine viewers. Give back to jander resumes from the same step."),
+    ("Windows", "The same page. Each desktop is a Windows Sandbox; a small jander helper inside sends frames and takes input over a local channel, all offline."),
+    ("Never silent", "Only apps jander starts open in a private desktop, so no screen-share prompt is involved. Your own screen still needs your yes."),
     ("Nothing extra", "No zoom, no recording of the view, no chat. Pause, Stop and Take over are the only actions."),
 ]
 SETUP_RULES = [
-    ("Opt-in", "Off until you turn it on. Every other giskard feature works without it."),
-    ("You install, giskard checks", "If mutter is missing, giskard shows the one command and a Check again button. It never runs apt. The Flathub build leaves the feature out."),
-    ("Windows Pro and Home", "Pro: turn on Windows Sandbox once. Home: no Sandbox, so giskard offers its own monitor instead."),
+    ("Opt-in", "Off until you turn it on. Every other jander feature works without it."),
+    ("You install, jander checks", "If mutter is missing, jander shows the one command and a Check again button. It never runs apt. The Flathub build leaves the feature out."),
+    ("Windows Pro and Home", "Pro: turn on Windows Sandbox once. Home: no Sandbox, so jander offers its own monitor instead."),
     ("Failures teach", "A desktop that doesn't start says why, says nothing ran, and offers Try again and Copy details."),
     ("Small dialog", "New desktop asks only for the script and the screen size, with the memory cost up front."),
     ("Panel row", "One Desktops row in the edge panel, only while desktops are open, with the most urgent owl state."),
@@ -433,7 +433,7 @@ def setup_section(os_):
                  pane("Panel row", "Edge panel, under the run card, only while desktops are open.", p_panel(), h=400)]
     else:
         panes = [pane("Windows Sandbox off", "Windows Pro, Enterprise or Education.", p_sandbox(), h=400),
-                 pane("Windows Home", "No Sandbox. Shown once; the page then lists giskard's monitor.", p_home(), h=400),
+                 pane("Windows Home", "No Sandbox. Shown once; the page then lists jander's monitor.", p_home(), h=400),
                  pane("New desktop", "Same dialog; the desktop is a Windows Sandbox.", p_new(), h=400)]
     return f'<div style="display:grid;grid-template-columns:repeat(2,596px);gap:28px 40px;padding:24px;border-radius:12px;background:$surface">{"".join(panes)}</div>'
 

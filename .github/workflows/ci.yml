@@ -30,7 +30,7 @@ jobs:
           if [ "$RUNNER_OS" = "Linux" ]; then sudo apt-get update -qq && sudo apt-get install -y -qq libpipewire-0.3-dev libegl1 libxkbcommon0 libgl1; fi
       - name: Tests
         env:
-          GISKARD_WINDOWS_LIVE: ${{ runner.os == 'Windows' && '1' || '0' }}
+          JANDER_WINDOWS_LIVE: ${{ runner.os == 'Windows' && '1' || '0' }}
         run: pytest -q -rs
       - name: Upload screenshots
         if: always() && runner.os == 'Windows'
@@ -57,4 +57,4 @@ jobs:
           export XDG_RUNTIME_DIR=$(mktemp -d) && chmod 700 $XDG_RUNTIME_DIR
           export DBUS_SESSION_BUS_ADDRESS=$(dbus-daemon --session --fork --print-address=1)
           pipewire & sleep 1; wireplumber & sleep 2
-          GISKARD_TEST_MUTTER=1 .venv/bin/pytest -q -rs -W always tests/test_desktops.py
+          JANDER_TEST_MUTTER=1 .venv/bin/pytest -q -rs -W always tests/test_desktops.py

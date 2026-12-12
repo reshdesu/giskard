@@ -1,5 +1,5 @@
 """Export the tray state icons (Owl states board, corner badge) to assets/tray/ as plain SVGs.
-One file per state, size and theme: giskard-<state>-<size>-<dark|light>.svg. "dark" means for a
+One file per state, size and theme: jander-<state>-<size>-<dark|light>.svg. "dark" means for a
 dark panel (light owl), as GNOME's top bar."""
 import os
 import sys
@@ -15,18 +15,18 @@ for theme in ("dark", "light"):
             html = G.decided(key, theme, size)
             svg = html[html.index("<svg"):html.rindex("</svg>") + 6]
             svg = svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1)
-            with open(os.path.join(OUT, f"giskard-{key}-{size}-{theme}.svg"), "w") as f:
+            with open(os.path.join(OUT, f"jander-{key}-{size}-{theme}.svg"), "w") as f:
                 f.write(svg + "\n")
             n += 1
 print("wrote", n, "icons to", os.path.normpath(OUT))
 
-# the edge tab's status icon (EdgeTab board, approved 2026-12-09): 12 px, one per giskard theme
+# the edge tab's status icon (EdgeTab board, approved 2026-12-09): 12 px, one per jander theme
 TAB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "tab")
 os.makedirs(TAB, exist_ok=True)
 for theme in ("dark", "light", "dark-hc", "light-hc"):
     for key, _label, _word in G.STATES:
         html = G.decided(key, theme, 12)
         svg = html[html.index("<svg"):html.rindex("</svg>") + 6].replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1)
-        with open(os.path.join(TAB, f"giskard-{key}-{theme}.svg"), "w") as f:
+        with open(os.path.join(TAB, f"jander-{key}-{theme}.svg"), "w") as f:
             f.write(svg + "\n")
 print("wrote", 4 * len(G.STATES), "tab icons to", os.path.normpath(TAB))

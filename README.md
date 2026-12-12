@@ -1,16 +1,16 @@
-<p align="center"><img src="assets/logo-light.svg#gh-light-mode-only" width="96" alt="giskard owl logo"><img src="assets/logo-dark.svg#gh-dark-mode-only" width="96" alt="giskard owl logo"></p>
+<p align="center"><img src="assets/logo-light.svg#gh-light-mode-only" width="96" alt="jander owl logo"><img src="assets/logo-dark.svg#gh-dark-mode-only" width="96" alt="jander owl logo"></p>
 
-# giskard
+# jander
 
 Desktop automation that can **see** the screen: find a button by its picture or its text,
 click it, wait for a window, close a popup, type. For the GUI work a command line can't reach.
 In the spirit of AutoHotkey, built for Linux (Wayland) first and Windows next.
 
-- Repository: https://github.com/reshdesu/giskard
+- Repository: https://github.com/reshdesu/jander
 - Spec: [docs/SPEC.md](docs/SPEC.md) · Plan and status: [docs/PLAN.md](docs/PLAN.md) · Decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
 - UI mockups (review before any UI is built): https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 
-> Status: beta. Releases (unsigned Python package for now): https://github.com/reshdesu/giskard/releases. What changed: [CHANGELOG.md](CHANGELOG.md).
+> Status: beta. Releases (unsigned Python package for now): https://github.com/reshdesu/jander/releases. What changed: [CHANGELOG.md](CHANGELOG.md).
 
 ## How it works
 
@@ -19,10 +19,10 @@ In the spirit of AutoHotkey, built for Linux (Wayland) first and Windows next.
 - **Acting**: absolute pointer moves through the same portal session, in each monitor's own
   coordinates, so display scaling and pointer acceleration never shift a click.
 - **Finding**: OpenCV template matching (multi-scale, regions), colour checks, optional OCR.
-- **Scripts**: a small YAML step format, or Python with `from giskard import Bot`.
+- **Scripts**: a small YAML step format, or Python with `from jander import Bot`.
 
 ```python
-from giskard import Bot
+from jander import Bot
 
 with Bot.connect() as bot:            # GNOME asks to share screens + input the first time
     bot.close_popup("assets/update_later.png")
@@ -36,8 +36,8 @@ with Bot.connect() as bot:            # GNOME asks to share screens + input the 
 ```bash
 uv venv --python /usr/bin/python3 --system-site-packages .venv   # needs system python3-gi
 uv pip install --python .venv -e ".[dev]"
-.venv/bin/giskard doctor            # checks portals, PipeWire, OCR
-.venv/bin/giskard doctor --live     # opens a session (GNOME asks), measures capture and click
+.venv/bin/jander doctor            # checks portals, PipeWire, OCR
+.venv/bin/jander doctor --live     # opens a session (GNOME asks), measures capture and click
 .venv/bin/pytest
 ```
 

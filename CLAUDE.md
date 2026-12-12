@@ -1,8 +1,8 @@
-# giskard: notes for Claude Code
+# jander: notes for Claude Code
 
-giskard is an AutoHotkey-like desktop automation tool that sees the screen (OpenCV, OCR) and
+jander is an AutoHotkey-like desktop automation tool that sees the screen (OpenCV, OCR) and
 acts (portal input). Solo project by Resh (GitHub `reshdesu`), Apache-2.0.
-Repo: https://github.com/reshdesu/giskard
+Repo: https://github.com/reshdesu/jander
 
 ## Read first
 - `docs/PLAN.md`: **Now** (last done, waiting on, next step), how to resume, and the phases
@@ -32,10 +32,10 @@ Repo: https://github.com/reshdesu/giskard
 - Keep logic testable without a display: `FakeBackend` + saved or synthetic screenshots.
 
 ## Layout
-- `src/giskard/`: `geometry`, `frame`, `vision`, `keys`, `actions` (Bot), `script` (YAML steps),
+- `src/jander/`: `geometry`, `frame`, `vision`, `keys`, `actions` (Bot), `script` (YAML steps),
   `record`, `ocr`, `cli`, `backends/` (`base`, `fake`, `portal`, `uinput`, `windows`).
 - `tests/`: pytest; `-m live` for tests that need a real desktop session.
-- `assets/`: final logo (approved 2026-12-07): filled green owl #468C4E, face cut out with SVG masks (heart-topped face line, two wing swooshes, big solid eyes, beak). App icon tiles: full face at 48 px and up (`app-icon*.svg`, `app-icon*-48.svg`); 32/24 and 16 px keep the outline, eyes and beak only. Tray: `giskard-symbolic.svg` (with eyes; `-plain` has none). Tray and every other state display use the owl state family in docs/SPEC.md "Owl states" (owl colour, or a corner badge at every size).
+- `assets/`: final logo (approved 2026-12-07): filled green owl #468C4E, face cut out with SVG masks (heart-topped face line, two wing swooshes, big solid eyes, beak). App icon tiles: full face at 48 px and up (`app-icon*.svg`, `app-icon*-48.svg`); 32/24 and 16 px keep the outline, eyes and beak only. Tray: `jander-symbolic.svg` (with eyes; `-plain` has none). Tray and every other state display use the owl state family in docs/SPEC.md "Owl states" (owl colour, or a corner badge at every size).
 
 ## Conventions
 - venv: `uv venv --python /usr/bin/python3 --system-site-packages .venv` (system PyGObject).

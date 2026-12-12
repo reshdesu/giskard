@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 import pytest
 
-from giskard.frame import Frame
+from jander.frame import Frame
 
 
 def draw_button(img, x, y, w, h, label, bg=(176, 111, 47), fg=(255, 255, 255)):
@@ -60,4 +60,4 @@ def clock():
 @pytest.fixture(autouse=True)
 def _runs_in_tmp(tmp_path, monkeypatch):
     """Last-run records (Scripts and Failure pages) never land in the real config folder."""
-    monkeypatch.setenv("GISKARD_RUNS_DIR", str(tmp_path / "runs"))
+    monkeypatch.setenv("JANDER_RUNS_DIR", str(tmp_path / "runs"))

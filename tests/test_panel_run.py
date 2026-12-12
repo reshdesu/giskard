@@ -11,7 +11,7 @@ def test_panel_closes_when_a_script_starts(monkeypatch, tmp_path):
     monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     monkeypatch.setenv("APPDATA", str(tmp_path))
-    from giskard.ui.app import build
+    from jander.ui.app import build
     app, ui = build("dark", poll=False)
     status = {"running": 0, "queued": 0}
     monkeypatch.setattr(ui, "call", lambda m, **kw: dict(status) if m == "status" else [])

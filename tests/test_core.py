@@ -3,13 +3,13 @@ import numpy as np
 import pytest
 
 from conftest import make_screen
-from giskard import Bot, Frame, NotFound, Point, Rect, Script, Template, find, find_all
-from giskard import keys as K
-from giskard.backends import FakeBackend
-from giskard.frame import compose
-from giskard.geometry import Monitor, clamp_to_desktop
-from giskard.record import StepBuilder
-from giskard.vision import best_score, find_color
+from jander import Bot, Frame, NotFound, Point, Rect, Script, Template, find, find_all
+from jander import keys as K
+from jander.backends import FakeBackend
+from jander.frame import compose
+from jander.geometry import Monitor, clamp_to_desktop
+from jander.record import StepBuilder
+from jander.vision import best_score, find_color
 
 
 # -- geometry / frames ---------------------------------------------------------------------
@@ -182,7 +182,7 @@ def test_script_roundtrip_and_run(tmp_path, clock):
     Template(yes.image[370:405, 680:781].copy()).save(tmp_path / "later.png")
     Template(yes.image[540:577, 700:791].copy()).save(tmp_path / "save.png")
     text = """
-giskard: 1
+jander: 1
 steps:
   - close_popup: later.png
   - click: save.png

@@ -1,4 +1,4 @@
-"""Edge panel smoke test on a real Windows desktop (CI windows-latest, GISKARD_WINDOWS_LIVE=1).
+"""Edge panel smoke test on a real Windows desktop (CI windows-latest, JANDER_WINDOWS_LIVE=1).
 
 Launches spikes/edge_panel_window.py, moves the real pointer to the left edge with SendInput,
 and checks from screen captures that the panel opens, then hides when the pointer leaves.
@@ -14,7 +14,7 @@ import time
 import pytest
 
 pytestmark = pytest.mark.skipif(
-    sys.platform != "win32" or os.environ.get("GISKARD_WINDOWS_LIVE") != "1",
+    sys.platform != "win32" or os.environ.get("JANDER_WINDOWS_LIVE") != "1",
     reason="needs a Windows desktop session")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -22,7 +22,7 @@ PANEL = os.path.join(HERE, "..", "spikes", "edge_panel_window.py")
 
 
 def _panel_box(bot):
-    from giskard.vision import find_color
+    from jander.vision import find_color
     b = find_color(bot.backend.grab(), "#FF00FF", tolerance=10, min_area=2000)
     return max(b, key=lambda r: r.w * r.h) if b else None
 
@@ -38,9 +38,9 @@ def _wait(cond, timeout=3.0):
 
 def test_edge_panel_opens_and_hides(tmp_path):
     pytest.importorskip("PySide6")
-    from giskard import Bot
-    from giskard.backends.windows import WindowsBackend
-    from giskard.geometry import Point
+    from jander import Bot
+    from jander.backends.windows import WindowsBackend
+    from jander.geometry import Point
 
     os.makedirs("debug", exist_ok=True)
     state, log = tmp_path / "state.json", tmp_path / "log.json"
