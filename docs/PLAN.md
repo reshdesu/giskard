@@ -168,8 +168,8 @@ Mockups: https://claude.ai/artifact/MzFtkoMdNhFKJSuPwUesLA
 - [ ] Stop shortcut: GlobalShortcuts portal / RegisterHotKey. Accept: stops a run within 100 ms.
       Built 2026-12-08 (default Ctrl+Alt+End, `jander service --stop-key`); Windows CI green (hotkey fires and cancels a running job in under 100 ms);
       Linux portal path needs a live check (GNOME shows its shortcut dialog once)
-- [ ] OCR default chosen (Tesseract vs RapidOCR) after a quick accuracy and speed check; ask
-      before any apt install
+- [x] OCR default chosen (Tesseract vs RapidOCR) after a quick accuracy and speed check: Tesseract
+      (2026-12-12; 99.7% vs 99.4% word recall, 201 vs 676 ms; see DECISIONS). Installed on odin
 - [ ] Missed-screen check: compare shared streams with the OS's monitors and name any screen
       jander can't see, with a button to ask again. Accept: share one of two screens, get told.
       Detection done 2026-12-12 (PR 16: `jander/screens.py`, service status, doctor); the
