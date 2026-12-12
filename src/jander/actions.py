@@ -42,6 +42,7 @@ class Bot:
         self.scales = scales
         self._sleep, self._clock = sleep, clock
         self._templates: dict[str, Template] = {}
+        self.gate = None          # set while a script runs: stops on cancel, waits while the person is back
 
     @classmethod
     def connect(cls, backend: str = "auto", backend_options: dict | None = None, **kwargs) -> "Bot":
@@ -99,6 +100,7 @@ class Bot:
         deadline = self._clock() + timeout
         frame = None
         while True:
+            deadline += self._hold()
             self._safe()
             frame = self.backend.grab()
             m = self.find(target, region=region, threshold=threshold, color=color, frame=frame)
@@ -111,6 +113,7 @@ class Bot:
     def wait_gone(self, target: Target, timeout: float = 10.0, **kw) -> None:
         deadline = self._clock() + timeout
         while self.exists(target, **kw):
+            deadline += self._hold()
             if self._clock() >= deadline:
                 raise TimeoutError(f"{_describe(target)} still visible after {timeout}s")
             self._sleep(self.poll)
@@ -232,8 +235,24 @@ class Bot:
         if self.guard is not None:
             self.guard.check()
 
+    def _hold(self) -> float:
+        """Inside long waits: run the gate (cancel, or pause while the person uses the computer).
+        Returns how long it held, so a paused wait doesn't use up its timeout."""
+        if self.gate is None:
+            return 0.0
+        t0 = self._clock()
+        self.gate()
+        return self._clock() - t0
+
     def sleep(self, seconds: float) -> None:
-        self._sleep(seconds)
+        """Sleep, in poll-sized steps while a script runs so a pause or cancel acts at once."""
+        if self.gate is None:
+            self._sleep(seconds)
+            return
+        end = self._clock() + seconds
+        while (left := end - self._clock()) > 0:
+            end += self._hold()
+            self._sleep(min(self.poll, max(0.0, end - self._clock())))
 
     # -- diagnostics -------------------------------------------------------------------
     def _not_found(self, target, frame: Frame | None, region, color: bool) -> NotFound:
