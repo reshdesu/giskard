@@ -130,3 +130,17 @@ def test_protected_off_needs_a_yes(tmp_path, monkeypatch, capsys):
     assert cli.main(["protected", "off", "--yes"]) == 0
     assert "OFF" in capsys.readouterr().out
     assert cli.main(["protected", "on"]) == 0
+
+
+def test_the_switch_is_remembered_after_a_restart(tmp_path):
+    """Turning the check off is saved, so a new process (service restart, next login) keeps it off."""
+    import subprocess, sys
+    sw = tmp_path / "protection.txt"
+    from jander.protected import set_user_switch
+    set_user_switch(False, sw)
+    code = f"from pathlib import Path; from jander.protected import user_switched_off; print(user_switched_off(Path({str(sw)!r})))"
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout.strip()
+    assert out == "True"
+    set_user_switch(True, sw)
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout.strip()
+    assert out == "False"
