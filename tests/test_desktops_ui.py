@@ -57,7 +57,7 @@ def qapp():
     from PySide6.QtGui import QFont, QFontDatabase
     for f in sorted((ROOT / "src/giskard/ui/fonts").glob("*.ttf")):
         QFontDatabase.addApplicationFont(str(f))
-    font = QFont("Inter Variable"); font.setPixelSize(14); font.setLetterSpacing(QFont.AbsoluteSpacing, 0.13); app.setFont(font)
+    font = QFont("Inter Variable"); font.setPixelSize(14); font.setLetterSpacing(QFont.AbsoluteSpacing, 0.16); app.setFont(font)
     from giskard.ui.weights import install
     install(app)
     return app

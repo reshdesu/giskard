@@ -101,7 +101,7 @@ def build(theme: str = "dark", edge: str | None = None, poll: bool = True):
         QFontDatabase.addApplicationFont(str(f))
     font = QFont("Inter Variable")
     font.setPixelSize(14)
-    font.setLetterSpacing(QFont.AbsoluteSpacing, 0.13)      # Inter at +0.01em, as the boards (type decision)
+    font.setLetterSpacing(QFont.AbsoluteSpacing, 0.16)      # the boards: +0.01em of their 16 px root, inherited as 0.16 px
     app.setFont(font)
     from .weights import install as real_weights
     real_weights(app)
@@ -159,6 +159,8 @@ def build(theme: str = "dark", edge: str | None = None, poll: bool = True):
             # the shape on whole device pixels (a crisp 1 px outline, as the board's CSS border); the
             # owl and the chevron are drawn in 16 x 46 units, shown at 20 x 58
             r, rad = QRectF(0.5, 0.5, drawing.W - 1, drawing.H - 1), 4.0 * drawing.SCALE
+            r_line = r            # the fill reaches the screen edge itself; the outline stays on whole pixels
+            r = r.adjusted(-0.5, 0, 0, 0) if edge == "left" else r.adjusted(0, 0, 0.5, 0)
             path = QPainterPath()   # square on the screen side, 4 px radius on the free side
             if edge == "left":
                 path.moveTo(r.left(), r.top()); path.lineTo(r.right() - rad, r.top())
@@ -179,8 +181,8 @@ def build(theme: str = "dark", edge: str | None = None, poll: bool = True):
                 fill = QColor.fromRgbF(fill.redF() * .88 + t.redF() * .12, fill.greenF() * .88 + t.greenF() * .12,
                                        fill.blueF() * .88 + t.blueF() * .12)
             p.fillPath(path, fill)
-            # flush with the screen edge: the half pixel left of the shape's edge side, filled too
-            p.fillRect(QRectF(0, 0.5, 0.5, r.height()) if edge == "left" else QRectF(r.right(), 0.5, 0.5, r.height()), fill)
+            r = r_line
+
             joined = self.open and not theme.endswith("-hc")             # open: the panel's outline colour
             edge_c, sweep = QColor(c["border" if joined else "border_strong"]), drawing.sweep_colour(self.state, c)
             if sweep and still:
@@ -343,7 +345,8 @@ def build(theme: str = "dark", edge: str | None = None, poll: bool = True):
             self.label = QLabel(self)
             self.label.setObjectName("_edge-drag-hint-text")
             self.label.setStyleSheet("color:#fff; background:rgba(0,0,0,.55); padding:6px 10px; border-radius:8px; font-size:13px")
-            self.label.setFixedHeight(31)          # 13 px at line-height 1.45 plus its padding, as the board
+            self.label.setFixedHeight(31)
+            self.label.setIndent(0)                 # Qt's default indent adds ~4 px beside the padding          # 13 px at line-height 1.45 plus its padding, as the board
             lay = QHBoxLayout(self); lay.setContentsMargins(0, 0, 0, 0); lay.addWidget(self.label)
 
         def show_for(self, side, at):

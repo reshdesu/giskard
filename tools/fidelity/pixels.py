@@ -63,9 +63,8 @@ def lab(img):
 
 
 def background(img):
-    """The most common colour on the picture's outer 2 px ring."""
-    ring = np.concatenate([img[:2].reshape(-1, 3), img[-2:].reshape(-1, 3), img[:, :2].reshape(-1, 3), img[:, -2:].reshape(-1, 3)])
-    vals, counts = np.unique(ring // 4, axis=0, return_counts=True)
+    """The part's own background: its most common colour (a dialog's fill, not its outline)."""
+    vals, counts = np.unique(img.reshape(-1, 3) // 4, axis=0, return_counts=True)
     return (vals[counts.argmax()] * 4 + 2).astype(np.uint8)
 
 
@@ -93,12 +92,19 @@ def bands(mask, gap=4):
             last = y
     if start is not None:
         out.append((start, last + 1 - start))
-    return [b for b in out if b[1] > 2] or out        # a 1-2 px line on its own is an edge or a shadow
+    return [b for b in out if b[1] > 3] or out        # a 1-3 px line on its own is an edge, a corner or a shadow
 
 
 def pieces(mask, gap=4):
     """Columns of content in one row (words, icons, buttons): (left, width), split at gaps of ``gap`` px."""
     return [(x, w) for x, w in bands(mask.T, gap)]
+
+
+def near(src, dst, H, W):
+    """Per pixel of ``src``: the smallest OKLab distance to ``dst`` within 1 px (anti-aliasing and
+    half-pixel edges differ between Chromium and Qt; a whole pixel off still counts)."""
+    big = np.full((H + 2, W + 2, 3), 1e3); big[1:-1, 1:-1] = dst
+    return np.min([np.linalg.norm(src - big[dy:dy + H, dx:dx + W], axis=-1) for dy in range(3) for dx in range(3)], axis=0)
 
 
 def match(lb, la, mb, ma, pad=3):
@@ -109,10 +115,12 @@ def match(lb, la, mb, ma, pad=3):
         for dx in range(-pad, pad + 1):
             ys = slice(max(0, dy), H + min(0, dy)); yb = slice(max(0, -dy), H + min(0, -dy))
             xs = slice(max(0, dx), W + min(0, dx)); xb = slice(max(0, -dx), W + min(0, -dx))
-            m = mb[yb, xb] | ma[ys, xs]
-            if not m.any():
+            B, A = lb[yb, xb], la[ys, xs]
+            MB, MA = mb[yb, xb], ma[ys, xs]
+            if not (MB.any() or MA.any()):
                 continue
-            de = 100 * np.linalg.norm(lb[yb, xb] - la[ys, xs], axis=-1)[m]
+            h, w = MB.shape
+            de = np.concatenate([100 * near(B, A, h, w)[MB], 100 * near(A, B, h, w)[MA]])
             s = float(np.clip(1 - (de - 3) / 12, 0, 1).mean())
             if s > best[0]:
                 best = (s, int((de > 15).sum()))
@@ -308,6 +316,8 @@ def run(themes, out: Path):
             b = load(out / board / theme / f"{name}-{e['index']}.png")
             a = setup_shot(qa, theme, os_, st, then, name, e["w"])
             cv2.imwrite(str(tmp / f"{board}-{name}-{i}.png"), a)
+            if name == "new-desktop-dialog":          # inside its outline and rounded corners
+                b, a = b[3:-3, 3:-3], a[3:-3, 3:-3]
             rows.append({"page": page, "os": os_, "theme": theme, **compare(b, a)})
         e = boards["DesktopsSetup"]["panel-desktops-row"][0]
         b = load(out / "DesktopsSetup" / theme / f"panel-desktops-row-{e['index']}.png")

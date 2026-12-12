@@ -653,18 +653,20 @@ frame. `tests/test_fidelity_score.py` fails below 90 (skipped without node + Pla
 every window page (GNOME and Windows frames), the Windows Sandbox states and the edge panel, in all
 four themes.
 
-**Pixel score (2026-12-11): `tools/fidelity/pixels.py`.** For parts with no regions to measure: the
-edge tab in every state, the drag strip and hint, the private-desktop setup cards, the New desktop
-dialog and the panel's Desktops row. Each copy on its board is screenshotted (snapped to whole
-pixels, reduced motion) together with what's behind it; the app's part is drawn offscreen on a
-1920 x 1080 screen and laid over that backdrop where it's see-through. Score = size 35 % (the
-content's bounding box: full within 4 px, none at 24 px) + pixels 65 % (every non-background pixel,
-1 px blur, OKLab: full within dE 3, none at dE 15), each row of content lined up on its own within
-3 px. Text and the 1.25x tab are anti-aliased differently by Chromium and Qt, so parts that look the
-same can land in the 80s (high contrast most); `tests/test_fidelity_pixels.py` is a floor of 75. The tray menu is drawn by
-the system, so it is checked by its rows and words (must be 100). The setup page with a failed
-desktop is compared with its reason column at the board's 278 px (the window can't be as narrow as
-the board's card).
+**Pixel score (2026-12-11, gate 90 since 2026-12-12): `tools/fidelity/pixels.py`.** For parts with
+no regions to measure: the edge tab in every state, the drag strip and hint, the private-desktop setup
+cards, the New desktop dialog and the panel's Desktops row. Each copy on its board is screenshotted
+(snapped to whole pixels, reduced motion) together with what's behind it; the app's part is drawn
+offscreen on a 1920 x 1080 screen and laid over that backdrop where it's see-through. Score = size
+35 % (the content's bounding box: full within 4 px, none at 24 px) + pixels 65 % (every
+non-background pixel, 1 px blur, OKLab, each pixel against the closest of its 3 x 3 neighbours in the
+other picture: full within dE 3, none at dE 15). Each row of content, and each word or icon in it, is
+lined up on its own within 3 px. `tests/test_fidelity_pixels.py` fails below 90 in any of the four
+themes. The tray menu is drawn by the system, so it is checked by its rows and words (must be 100).
+The failed-start page is compared with its reason column at the board's 278 px (the window can't be
+as narrow as the board's card). Text matches the boards only with their exact type settings: Inter
+at 0.16 px tracking (the boards' 0.01em of a 16 px root, inherited), tabular figures where a board
+marks numbers (.num), no QLabel indent.
 
 **No extras.** Nothing goes into the app that no board shows: no widget, tooltip, menu entry,
 popup, notification, state or interaction (hover, focus) without a mockup first. Every element

@@ -124,7 +124,7 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
     ``frames_client()`` makes a separate service client for the preview thread; ``record()`` starts
     a recording (the edge panel is the Recorder)."""
     from PySide6.QtCore import QByteArray, QObject, QPoint, QRect, QRectF, QSize, Qt, QTimer, Signal
-    from PySide6.QtGui import (QColor, QGuiApplication, QIcon, QImage, QKeySequence, QPainter, QPainterPath, QPen,
+    from PySide6.QtGui import (QColor, QFont, QGuiApplication, QIcon, QImage, QKeySequence, QPainter, QPainterPath, QPen,
                                QPixmap)
     from PySide6.QtSvg import QSvgRenderer
     from PySide6.QtSvgWidgets import QSvgWidget
@@ -162,6 +162,7 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
     def label(text: str, style: str = "", name: str = "_") -> QLabel:
         lab = QLabel(text)
         lab.setObjectName(name)
+        lab.setIndent(0)              # no extra indent beside a stylesheet padding (Qt adds ~half an x otherwise)
         if style:
             lab.setStyleSheet(style)
             m = _re.search(r"font-size:(\d+)px", style)
@@ -181,6 +182,11 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
 
         def setText(self, text: str):
             super().setText(f'<div style="line-height:{self.lh}px">{text}</div>' if text else "")
+
+    def num(lab: QLabel) -> QLabel:
+        """Tabular figures, where the boards mark text as numbers (.num)."""
+        f = lab.font(); f.setFeature(QFont.Tag("tnum"), 1); lab.setFont(f)
+        return lab
 
     def para(text: str, style: str) -> QLabel:
         p = Para(style); p.setText(text)
@@ -818,8 +824,8 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             W = self.window
             if kind == "off":
                 b = button("Turn on private desktops", I_POWER, "primary", "turn-on"); b.clicked.connect(W.turn_on)
-                note = label(f"Each open desktop uses about {each_mb} MB of memory. Works offline.",
-                             f"font-size:12px;color:{c['text_2']}")
+                note = num(label(f"Each open desktop uses about {each_mb} MB of memory. Works offline.",
+                                 f"font-size:12px;color:{c['text_2']}"))
                 box = centred(owl(48), "Let giskard work out of sight",
                               "A private desktop is an invisible screen with its own mouse and keyboard. giskard runs a "
                               "script there while you keep working on yours.", [b], note)
@@ -897,7 +903,7 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             self.setAccessibleName("New desktop")
             self.window = window
             self.setFixedWidth(400)
-            v = QVBoxLayout(self); v.setContentsMargins(20, 20, 20, 20); v.setSpacing(16)
+            v = QVBoxLayout(self); v.setContentsMargins(21, 21, 21, 21); v.setSpacing(16)   # 20 px inside its 1 px border
             v.addWidget(label("New desktop", "font-size:16px;font-weight:600"))
             f1 = QVBoxLayout(); f1.setSpacing(6); f1.addWidget(label("Script", "font-size:13px;font-weight:600"))
             self.script = QComboBox(); self.script.setObjectName("_script"); f1.addWidget(self.script); v.addLayout(f1)
@@ -908,7 +914,7 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
             v.addWidget(self.size_box)
             for cb in (self.script, self.size):          # the select's own list (the board's <select>)
                 cb.view().window().setObjectName("_select-list")
-            self.cost = para("", f"font-size:12px;color:{c['text_2']}"); v.addWidget(self.cost)
+            self.cost = num(para("", f"font-size:12px;color:{c['text_2']}")); v.addWidget(self.cost)
             bl = QHBoxLayout(); bl.setSpacing(8); bl.addStretch(1)
             cancel = button("Cancel", kind="plain"); cancel.clicked.connect(self.hide); bl.addWidget(cancel)
             start = button("Start", I_PLAY, "primary"); start.clicked.connect(self.start); bl.addWidget(start)
