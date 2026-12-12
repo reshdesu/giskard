@@ -80,6 +80,10 @@ class FakeBackend(Backend):
     def type_text(self, text: str, interval: float = 0.0) -> None:
         self._log(("type", text))
 
+    def launch(self, command) -> int:
+        self._log(("launch", command))
+        return 0
+
     def pointer(self) -> Point | None:
         return self._pointer
 

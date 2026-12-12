@@ -59,6 +59,16 @@ class Backend(ABC):
             if interval:
                 time.sleep(interval)
 
+    def launch(self, command: str | list[str]) -> int:
+        """Start an app (a ``launch`` step). Private desktops start it inside themselves."""
+        import shlex
+        import subprocess
+        import sys
+        argv = command if isinstance(command, list) else (command if sys.platform == "win32" else shlex.split(command))
+        kw = {"creationflags": 0x00000008} if sys.platform == "win32" else {"start_new_session": True}  # DETACHED
+        return subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL, **kw).pid
+
     def pointer(self) -> Point | None:
         """Last known pointer position, if the backend knows it."""
         return None

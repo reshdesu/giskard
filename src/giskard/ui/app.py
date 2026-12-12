@@ -57,7 +57,7 @@ def inventory(app, ui) -> list[str]:
     for w in app.allWidgets():
         if w.isWindow() and not w.objectName():
             names.add(f"unnamed window {type(w).__name__}")
-        if w.objectName() and not w.objectName().startswith("_"):   # "_x": styling inside a named region
+        if w.objectName() and not w.objectName().startswith(("_", "qt_")):   # "_x": styling inside a named region; qt_: Qt's own parts
             names.add(w.objectName())
         if w.toolTip():
             names.add(f"{w.objectName() or type(w).__name__}-tooltip")
@@ -101,7 +101,10 @@ def build(theme: str = "dark", edge: str | None = None, poll: bool = True):
         QFontDatabase.addApplicationFont(str(f))
     font = QFont("Inter Variable")
     font.setPixelSize(14)
+    font.setLetterSpacing(QFont.AbsoluteSpacing, 0.16)      # the boards: +0.01em of their 16 px root, inherited as 0.16 px
     app.setFont(font)
+    from .weights import install as real_weights
+    real_weights(app)
     c = drawing.colours(theme)
     still = _reduced_motion()
 
@@ -153,8 +156,11 @@ def build(theme: str = "dark", edge: str | None = None, poll: bool = True):
         def paintEvent(self, _):
             p = QPainter(self)
             p.setRenderHint(QPainter.Antialiasing)
-            p.scale(drawing.SCALE, drawing.SCALE)       # drawn in 16 x 46 units, shown at 20 x 58
-            r, rad = QRectF(0.5, 0.5, drawing.BASE_W - 1, drawing.BASE_H - 1), 4.0
+            # the shape on whole device pixels (a crisp 1 px outline, as the board's CSS border); the
+            # owl and the chevron are drawn in 16 x 46 units, shown at 20 x 58
+            r, rad = QRectF(0.5, 0.5, drawing.W - 1, drawing.H - 1), 4.0 * drawing.SCALE
+            r_line = r            # the fill reaches the screen edge itself; the outline stays on whole pixels
+            r = r.adjusted(-0.5, 0, 0, 0) if edge == "left" else r.adjusted(0, 0, 0.5, 0)
             path = QPainterPath()   # square on the screen side, 4 px radius on the free side
             if edge == "left":
                 path.moveTo(r.left(), r.top()); path.lineTo(r.right() - rad, r.top())
@@ -175,6 +181,8 @@ def build(theme: str = "dark", edge: str | None = None, poll: bool = True):
                 fill = QColor.fromRgbF(fill.redF() * .88 + t.redF() * .12, fill.greenF() * .88 + t.greenF() * .12,
                                        fill.blueF() * .88 + t.blueF() * .12)
             p.fillPath(path, fill)
+            r = r_line
+
             joined = self.open and not theme.endswith("-hc")             # open: the panel's outline colour
             edge_c, sweep = QColor(c["border" if joined else "border_strong"]), drawing.sweep_colour(self.state, c)
             if sweep and still:
@@ -202,6 +210,7 @@ def build(theme: str = "dark", edge: str | None = None, poll: bool = True):
                 outline.quadTo(r.left(), r.bottom(), r.left() + rad, r.bottom())
                 outline.lineTo(r.right(), r.bottom())
             p.strokePath(outline, pen)
+            p.scale(drawing.SCALE, drawing.SCALE)
             for svg, rect in self.parts:
                 svg.render(p, rect)
 
@@ -310,7 +319,8 @@ def build(theme: str = "dark", edge: str | None = None, poll: bool = True):
             self.setObjectName("edge-drag-target")
             self.side, self.near = side, False
             g = outer_edges()[side]
-            self.setGeometry(g.left() if side == "left" else g.right() - 5, g.top() + 40, 6, g.height() - 80)
+            work = next(sc.availableGeometry() for sc in QGuiApplication.screens() if sc.geometry() == g)   # below the top bar
+            self.setGeometry(g.left() if side == "left" else g.right() - 5, work.top() + 40, 6, work.height() - 80)
 
         def paintEvent(self, _):
             p = QPainter(self)
@@ -335,6 +345,8 @@ def build(theme: str = "dark", edge: str | None = None, poll: bool = True):
             self.label = QLabel(self)
             self.label.setObjectName("_edge-drag-hint-text")
             self.label.setStyleSheet("color:#fff; background:rgba(0,0,0,.55); padding:6px 10px; border-radius:8px; font-size:13px")
+            self.label.setFixedHeight(31)
+            self.label.setIndent(0)                 # Qt's default indent adds ~4 px beside the padding          # 13 px at line-height 1.45 plus its padding, as the board
             lay = QHBoxLayout(self); lay.setContentsMargins(0, 0, 0, 0); lay.addWidget(self.label)
 
         def show_for(self, side, at):
@@ -351,6 +363,7 @@ def build(theme: str = "dark", edge: str | None = None, poll: bool = True):
             self.tab = Tab()
             from ..mcp import scripts_dir
             self.scripts_dir = scripts_dir()
+            self.window = None
             self.build_panel()
             self.strip = Strip()
             self.closer = QTimer(singleShot=True, interval=350, timeout=self.close_panel)
@@ -469,7 +482,8 @@ def build(theme: str = "dark", edge: str | None = None, poll: bool = True):
         def build_panel(self):
             from .panel import build_panel
             old = getattr(self, "panel", None)
-            self.panel = build_panel(c, edge, "Ctrl+Alt+End", self.safe_call, self.scripts_dir, theme)
+            self.panel = build_panel(c, edge, "Ctrl+Alt+End", self.safe_call, self.scripts_dir, theme,
+                                     open_window=self.open_window)
             self.panel.anim.valueChanged.connect(lambda pos: self.tab.place(pos.x()))
             self.panel.anim.finished.connect(self.tab.raise_)
             self.panel.hovered.connect(self.pointer)
@@ -494,6 +508,24 @@ def build(theme: str = "dark", edge: str | None = None, poll: bool = True):
                 self.opener.stop()
                 if self.panel.is_open:
                     self.closer.start()
+
+        def open_window(self):
+            """The giskard window: Desktops while any are open, else Scripts."""
+            if self.window is None:
+                from ..mcp import list_scripts
+                from .window import build_window
+                self.window = build_window(theme, "Ctrl+Alt+End", self.call,
+                                           lambda: list_scripts(self.scripts_dir)["scripts"],
+                                           lambda: Client(timeout=1.0), record=self.record_from_window)
+            self.close_panel()
+            self.window.show()
+            self.window.raise_()
+            self.window.activateWindow()
+
+        def record_from_window(self):
+            """Record on the window's Scripts page: the panel is the Recorder, so it opens with it."""
+            self.panel.record()
+            self.open_panel()
 
         def script_running(self) -> bool:
             return bool(self.status and (self.status.get("running") or self.status.get("queued")))

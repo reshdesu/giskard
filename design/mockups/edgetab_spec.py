@@ -43,7 +43,7 @@ def camel_theme(t: dict) -> dict:
 def static_colours(theme: str, t: dict, elevation: dict) -> dict:
     hc = theme.endswith("hc")
     return {**t, "shadow": "none" if hc else elevation[theme],
-            "edgeBorder": t["borderStrong"], "themeKey": theme,
+            "edgeBorder": t["borderStrong"], "panelBorder": t["border"], "themeKey": theme,   # open: the panel's own outline (as EdgePanel)
             "ink": t["bg"] if theme.startswith("dark") else t["text"]}
 
 

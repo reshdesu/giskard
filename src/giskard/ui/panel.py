@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import html
 import os
+import re
 import subprocess
 import sys
 import time
@@ -36,6 +37,8 @@ def _ico(path: str, size: int = 16, sw: float = 1.6) -> str:
 
 I_OPEN = _ico('<path d="M9 3h4v4"/><path d="M13 3 7.5 8.5"/><path d="M11 9.5V13H3V5h3.5"/>')
 I_PLUS = _ico('<path d="M8 3v10M3 8h10"/>')
+I_DESKTOPS = _ico('<rect x="1.5" y="2.5" width="5.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="5.5" height="4.5" rx="1"/>'
+                  '<rect x="1.5" y="9" width="5.5" height="4.5" rx="1"/><rect x="9" y="9" width="5.5" height="4.5" rx="1"/>')
 I_PLAY = ('<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.8v8.4c0 .5.5.8.9.5'
           'l6.5-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg>')
 I_CHECK = _ico('<path d="m3.5 8.5 3 3 6-7"/>', 14, 1.8)
@@ -77,14 +80,15 @@ def hint_seen_path() -> Path:
     return config_dir() / "panel-hint-seen"
 
 
-def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, theme: str = "dark"):
+def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, theme: str = "dark",
+                open_window=None):
     from PySide6.QtCore import QByteArray, QEasingCurve, QPoint, QPropertyAnimation, QSize, Qt, QTimer, Signal
     from PySide6.QtGui import QIcon, QPainter, QPixmap
     from PySide6.QtSvg import QSvgRenderer
     from PySide6.QtSvgWidgets import QSvgWidget
     from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
-    from .drawing import OWL_BODY, OWL_CUTS, REC_FRAME
+    from .drawing import OWL_BODY, OWL_CUTS, REC_FRAME, owl_svg
 
     hc = theme.endswith("-hc")
     left = edge == "left"
@@ -101,17 +105,28 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
 
     def owl(size: int, colour: str = GREEN) -> QSvgWidget:
         w = QSvgWidget()
-        w.load(QByteArray(OWL_SVG.format(s=size, body=OWL_BODY, cuts=OWL_CUTS, c=colour).encode()))
+        w.load(QByteArray(owl_svg(size, colour).encode()))
         w.setFixedSize(size, size)
         return w
+
+    def line_h(px: int) -> int:
+        return round(px * 1.45)                       # the boards' line-height (type decision: 1.4-1.5)
 
     def label(text: str, style: str = "", name: str | None = None) -> QLabel:
         lab = QLabel(text)
         if style:
             lab.setStyleSheet(style)
+            m = re.search(r"font-size:(\d+)px", style)
+            if m:
+                lab.setMinimumHeight(line_h(int(m.group(1))))
         if name:
             lab.setObjectName(name)
         return lab
+
+    def wrapped_height(lab: QLabel, width: int, px: int) -> int:
+        lab.ensurePolished()
+        lines = max(1, round(lab.heightForWidth(width) / max(1, lab.fontMetrics().lineSpacing())))
+        return lines * line_h(px)
 
     def icon_button(svg: str, name: str, colour: str, round_: bool = False, size: int = 16) -> QPushButton:
         b = QPushButton()
@@ -143,7 +158,7 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
     #rec-status {{ background:{c['error_soft']}; border-radius:10px; }}
     #_rec-pause {{ height:36px; border:none; border-radius:6px; background:{c['surface']}; color:{c['text']};
                    font-size:13px; font-weight:600; }}
-    #_rec-stop {{ height:36px; border:none; border-radius:6px; background:{c['recording']}; color:#FFFFFF;
+    QPushButton#stop[rec="true"] {{ height:36px; border:none; border-radius:6px; background:{c['recording']}; color:#FFFFFF;
                   font-size:13px; font-weight:600; }}
     #_cap-row {{ border-radius:6px; }}
     #_cap-row[last="true"] {{ background:{c['surface_2']}; }}
@@ -224,7 +239,7 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
             names.addWidget(self.status_word)
             h.addLayout(names, 1)
             self.open_btn = icon_button(I_OPEN, "Open giskard window", c["text_2"])
-            self.open_btn.clicked.connect(lambda: _open_path(scripts_dir))
+            self.open_btn.clicked.connect(lambda: open_window() if open_window else _open_path(scripts_dir))
             h.addWidget(self.open_btn)
             v.addWidget(head)
 
@@ -246,6 +261,22 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
             self.run.setVisible(False)
             v.addWidget(self.run)
 
+            # private desktops: one row, only while desktops are open (DesktopsSetup board, Panel row)
+            self.desk = QPushButton(); self.desk.setObjectName("panel-desktops-row")
+            self.desk.setFixedHeight(48); self.desk.setCursor(Qt.PointingHandCursor)
+            self.desk.setStyleSheet(f"#panel-desktops-row {{ border:none; border-radius:8px; background:{c['surface_2']}; }}")
+            dl = QHBoxLayout(self.desk); dl.setContentsMargins(10, 0, 10, 0); dl.setSpacing(10)
+            di = QLabel(); di.setPixmap(svg_icon(I_DESKTOPS, c["text_2"], 16, 16).pixmap(16, 16)); dl.addWidget(di)
+            dw = QVBoxLayout(); dw.setSpacing(0); dw.addStretch(1)            # the two lines together, centred
+            dt = label("Desktops", "font-size:14px;font-weight:500"); dt.setFixedHeight(18); dt.setAlignment(Qt.AlignLeft | Qt.AlignVCenter); dw.addWidget(dt)     # line-height 1.3
+            self.desk_sub = label("", f"font-size:12px;color:{c['text_2']}"); self.desk_sub.setFixedHeight(16); self.desk_sub.setAlignment(Qt.AlignLeft | Qt.AlignVCenter); dw.addWidget(self.desk_sub); dw.addStretch(1)
+            dl.addLayout(dw, 1)
+            self.desk_owl = QSvgWidget(); self.desk_owl.setFixedSize(16, 16); dl.addWidget(self.desk_owl)
+            self.desk.clicked.connect(lambda: open_window() if open_window else None)
+            self.desk.setVisible(False)
+            self._desk_key = None
+            v.addWidget(self.desk)
+
             # recording: the panel is the Recorder
             self.recc = QFrame(); self.recc.setObjectName("rec-status")
             rc = QVBoxLayout(self.recc); rc.setContentsMargins(12, 12, 12, 12); rc.setSpacing(10)
@@ -262,7 +293,7 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
             self.pause.setIcon(svg_icon(I_PAUSE, c["text"], 14, 14)); self.pause.setCursor(Qt.PointingHandCursor)
             self.pause.clicked.connect(lambda: call("recording_cmd", cmd="resume" if self._paused else "pause"))
             btns.addWidget(self.pause, 10)
-            save = QPushButton("■  Stop and save"); save.setObjectName("_rec-stop"); save.setCursor(Qt.PointingHandCursor)
+            save = QPushButton("■  Stop and save"); save.setObjectName("stop"); save.setProperty("rec", "true"); save.setCursor(Qt.PointingHandCursor)
             save.clicked.connect(lambda: call("recording_cmd", cmd="stop"))
             btns.addWidget(save, 14)
             rc.addLayout(btns)
@@ -330,9 +361,10 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
             why = label("Press Record and do the task once. giskard turns it into a script you can run again.",
                         f"font-size:13px;color:{c['text_2']}")
             why.setWordWrap(True); why.setAlignment(Qt.AlignCenter); why.setFixedWidth(240)
-            why.ensurePolished(); why.setFixedHeight(why.heightForWidth(240))     # wrapped text: reserve its real height
+            why.setFixedHeight(wrapped_height(why, 240, 13))                   # wrapped text: reserve its real height
             e.addWidget(why, 0, Qt.AlignHCenter)
-            write = QPushButton("Write a script instead"); write.setProperty("kind", "link")
+            e.addSpacing(4)
+            write = QPushButton("Write a script instead"); write.setProperty("kind", "link"); write.setFixedHeight(31)
             write.setCursor(Qt.PointingHandCursor); write.clicked.connect(self.new_script)
             e.addWidget(write, 0, Qt.AlignHCenter)
             self.empty.setVisible(False)
@@ -343,6 +375,7 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
             hh = QHBoxLayout(self.hint); hh.setContentsMargins(10, 10, 10, 10); hh.setSpacing(8)
             tip = label("Drag the tab to move this panel to any screen edge.", "font-size:12px")
             tip.setWordWrap(True)
+            tip.setMinimumHeight(wrapped_height(tip, 230, 12))
             hh.addWidget(tip, 1)
             got = QPushButton("Got it"); got.setProperty("kind", "link")
             got.setStyleSheet(f"color:{c['text']};font-size:12px;padding:0 2px")
@@ -452,7 +485,24 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
             self.hovered.emit(False)
 
         # -- content ----------------------------------------------------------------------------
+        def _show_desktops(self, n: dict | None):
+            open_ = bool(n and n.get("open"))
+            self.desk.setVisible(open_)
+            if not open_:
+                return
+            run = n.get("running", 0) + n.get("starting", 0)
+            parts = [(run, "running", "running"), (n.get("error", 0), "need a look" if n.get("error", 0) > 1 else "needs a look", "error"),
+                     (n.get("paused", 0), "paused", "paused"), (n.get("done", 0), "done", "done")]
+            words = " · ".join(f"{k} {w}" for k, w, _ in parts if k)
+            urgent = next((key for k, _, key in sorted(parts, key=lambda p: ["error", "paused", "running", "done"].index(p[2])) if k), "idle")
+            if (words, urgent) != self._desk_key:
+                self._desk_key = (words, urgent)
+                self.desk_sub.setText(words)
+                from .drawing import tray_icon_path
+                self.desk_owl.load(str(tray_icon_path(urgent, 16, "light" if theme.startswith("light") else "dark")))
+
         def update_status(self, status: dict | None, jobs: list[dict], scripts: list[dict]):
+            self._show_desktops((status or {}).get("desktops"))
             rec = (status or {}).get("recording")
             self._show_recording(rec)
             if rec:
@@ -465,6 +515,7 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
                 self.status_word.setText("Service not running")
                 self.status_word.setStyleSheet(f"font-size:12px;color:{c['text_2']}")
             elif running:
+                self.status_word.setObjectName("_status")
                 self.status_word.setText("Running")
                 self.status_word.setStyleSheet(f"font-size:12px;color:{c['success_text']}")
                 self.job_name.setText(Path(running["params"].get("path", running["kind"])).stem)
@@ -478,6 +529,7 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
             elif getattr(self, "_rec_proc", None) is not None:
                 self.status_word.setText("Starting…")
             else:
+                self.status_word.setObjectName("idle-status")
                 self.status_word.setText("Ready")
                 self.status_word.setStyleSheet(f"font-size:12px;color:{c['text_2']}")
             last = {}
@@ -503,6 +555,7 @@ def build_panel(c: dict, edge: str, stop_key: str, call, scripts_dir: Path, them
                 self.list.setVisible(False); self.empty.setVisible(False); self.hint.setVisible(False)
                 self._paused = bool(rec.get("paused"))
                 name = rec.get("name") or "new script"
+                self.status_word.setObjectName("_status")
                 self.status_word.setText(f"Paused · {name}" if self._paused else f"Recording · {name}")
                 self.status_word.setStyleSheet(f"font-size:12px;color:{c['error_text']}")
                 self.rec_word.setText("Paused" if self._paused else "Recording")

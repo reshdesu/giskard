@@ -230,6 +230,30 @@
       "h": 2900,
       "title": "Private desktops: setup, missing mutter, Windows, empty, error",
       "page": "approved"
+    },
+    "ScriptsPage.dc.html": {
+      "x": 0,
+      "y": 12410,
+      "w": 1360,
+      "h": 3900,
+      "title": "Scripts page in the giskard window (approved Dec 10)",
+      "page": "approved"
+    },
+    "FailurePage.dc.html": {
+      "x": 1440,
+      "y": 12410,
+      "w": 1360,
+      "h": 2100,
+      "title": "Failure page: what See why opens (approved Dec 10)",
+      "page": "approved"
+    },
+    "DesktopsWindows.dc.html": {
+      "x": 4320,
+      "y": 8910,
+      "w": 1360,
+      "h": 2760,
+      "title": "Private desktops on Windows: one Sandbox, window minimized (approved Dec 11)",
+      "page": "approved"
     }
   },
   "createdOnFiles": {
@@ -248,6 +272,7 @@
     "row-rejected-0",
     "legend",
     "row-approved-2",
+    "row-approved-3",
     "review-empty"
   ],
   "notes": {
@@ -297,11 +322,20 @@
     },
     "row-approved-2": {
       "kind": "title1",
-      "maxW": 4240,
+      "maxW": 5680,
       "text": "Private desktops (approved Dec 10)",
       "w": 240,
       "x": 0,
       "y": 8610,
+      "page": "approved"
+    },
+    "row-approved-3": {
+      "kind": "title1",
+      "maxW": 2800,
+      "text": "The giskard window: Scripts and Failure pages (approved Dec 10)",
+      "w": 240,
+      "x": 0,
+      "y": 12110,
       "page": "approved"
     },
     "review-empty": {
@@ -341,7 +375,10 @@
     "CursorRound3.dc.html",
     "Desktops.dc.html",
     "DesktopFocus.dc.html",
-    "DesktopsSetup.dc.html"
+    "DesktopsSetup.dc.html",
+    "ScriptsPage.dc.html",
+    "FailurePage.dc.html",
+    "DesktopsWindows.dc.html"
   ],
   "pages": [
     {

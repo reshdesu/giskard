@@ -10,6 +10,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/prctl.h>
+#include <unistd.h>
 
 #include <pipewire/pipewire.h>
 #include <spa/buffer/meta.h>
@@ -87,6 +89,12 @@ static void on_quit(void *userdata, int signal_number) {
 }
 
 int main(int argc, char *argv[]) {
+    /* Die with giskard: without this a crashed or killed parent left us running forever
+       (8 strays found on odin, 2026-12-10). The getppid check covers a parent that died first. */
+    pid_t parent = getppid();
+    prctl(PR_SET_PDEATHSIG, SIGTERM);
+    if (getppid() != parent)
+        return 0;
     if (argc == 2 && strcmp(argv[1], "--selftest") == 0) {
         pw_init(NULL, NULL);
         printf("pw_cursor ok, libpipewire %s\n", pw_get_library_version());

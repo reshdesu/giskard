@@ -276,6 +276,76 @@ A demand and market review: who needs screenshot decks, desktop visual testing a
 how current agent workflows (computer use, browser agents, MCP) handle these today, and where
 giskard complements them.
 
+## Private desktops (built 2026-12-10, Linux)
+
+Invisible screens where giskard runs a script while the person keeps working (boards Desktops,
+DesktopFocus, DesktopsSetup). Opt-in (`~/.config/giskard/desktops.json`), off by default, offline.
+
+- **Linux:** `backends/mutter.py`. Each desktop is `mutter --headless --no-x11 --virtual-monitor WxH`
+  on its own `dbus-daemon`, driven by Mutter's own RemoteDesktop + ScreenCast API (no portal
+  dialog: giskard owns that session; the person's screen and input are never touched). Frames
+  come over the person's PipeWire (needs WirePlumber to link the stream), input is absolute in
+  stream pixels, apps started by a `launch:` step get a throwaway home that is deleted on close.
+  Needs the `mutter` binary; giskard never installs it (the page shows the command).
+- **Service:** `desktops.py`, one thread per desktop. Methods `desktops`, `desktops_on`,
+  `desktop_new|pause|resume|close|take_over|give_back|frame|input`. One run = one desktop; it stays
+  after the run until closed. Stop (and Stop everything) ends the script and closes the desktop.
+  No "user is back" pause inside a private desktop (nobody uses it), only the person's Pause.
+- **Previews:** the window asks the service for JPEGs on its own thread and connection: tiles
+  480 x 270 at 2 fps, the open desktop 960 x 540 at full rate, nothing while the window is hidden.
+  One path for both OSes.
+- **Take over:** pauses the script; mouse and keys over the live view go to the desktop (evdev
+  codes, so the person's layout just works). Ctrl+Alt lets go; a click on the view takes them
+  again; Give back to giskard resumes from the same step.
+- **Measured (headless container, software rendering):** 0.42 s from start to first frame, 52 fps
+  while the pointer moves, 50 fps in the focus view through the service, 1.9 ms per tile frame,
+  about 500 MB per desktop with gnome-calculator open (mutter alone ~265 MB on odin).
+- **Windows:** Windows Sandbox, one at a time (person, 2026-12-10). Spike `spikes/windows-sandbox`,
+  five runs in the Win 11 VM (2026-12-10):
+  - Start 10.5 to 15 s, stop 1.3 s. A user session exists only after `wsb connect` (+21 to 30 s);
+    before that `exec -r ExistingLogin` fails with 0x80070520.
+  - giskard's helper runs inside from mapped folders (host Python at the same path + PYTHONPATH,
+    read-only; the venv launcher doesn't work there), started with PowerShell Start-Process; up in 15 s.
+    The host reaches it over TCP after a System-run firewall rule for its port.
+  - Frames 50 to 95 ms round trip at 960 x 540 (grab inside 30 to 60 ms); typing lands. Both keep
+    working with the Sandbox window **minimized**. With the window **closed** the session is
+    disconnected: BitBlt and SendInput fail; `tscon` to console doesn't help (no console session).
+  - The Sandbox screen is the size of its window (1008 x 599 by default) and didn't follow a resize.
+  - Memory about 2.1 GB per Sandbox (Linux desktop ~0.5 GB). Notepad isn't in the image.
+- **Windows, built (2026-12-11, DesktopsWindows board approved):** `backends/sandbox.py`
+  `SandboxDesktop`: `wsb start` with the host Python, giskard and its site-packages mapped read-only
+  at the same paths plus a work folder (`C:\gk`); System-run firewall rule; `wsb connect` opens the
+  Sandbox window (its session) and giskard minimizes it right away without stealing focus; the helper
+  `giskard.sandbox_agent` starts hidden in that session and serves PNG frames and input over TCP
+  (preview polled at 4 fps; `grab()` always fresh). A helper error on capture or input means the window
+  was closed: `SandboxClosed`, the desktop shows "Its Windows Sandbox window was closed" with **Start
+  again from step N** (`reconnect()` runs `wsb connect` again, restarts the helper if needed) and
+  **Close**. `Desktops` on Windows: one at a time (New desktop off, info note), no screen size in the
+  dialog, cost "about 2.1 GB and about 50 s". Take over maps Windows scan codes to the same key codes.
+  Tests: `tests/test_sandbox.py` (stand-in `wsb`, real helper over localhost, any OS).
+
+## Scripts and Failure pages (built 2026-12-10)
+
+The giskard window's other section (boards ScriptsPage, FailurePage). The panel's open button lands
+on Desktops while any are open, else on Scripts.
+
+- **Last runs:** `giskard/runs.py` keeps one JSON file per script under `<config>/runs` with its
+  last run (running, done, error, idle) and where it ran (this screen or "Desktop N"). The
+  service writes it from `play` jobs and private desktops; a record from a service that died reads
+  as idle.
+- **Failures:** a step that can't find its picture keeps the unmarked screen (`<key>-seen.png`),
+  the best match's box and score, the threshold and the wait. The page shows the picture it
+  wanted, what it saw with the best guess outlined, likely reasons and four fixes.
+- **Fixes** change the YAML and keep the old text for Ctrl+Z: use what's there now (retake the
+  picture at the box, saved as `<name>-new.png`), find it by its text (`click_text`, only with OCR
+  and a click step), be less exact (threshold down to at most 70%, never below 50%), make it optional.
+  Run again from step N skips the steps before it (`Script.run(start=)`); on a private desktop
+  that is still open it runs there (`desktop_rerun`).
+- **Words:** OCR (optional) names a picture by its text ("Connect"); without OCR it uses the file
+  name unless that is just a number. Recorded scripts store `screen: [w, h]`.
+- **Windows:** same code; runs live under `%APPDATA%\giskard\runs`, Edit as text uses the
+  default app (`os.startfile`). Covered by the offscreen UI tests on `windows-latest`.
+
 ## Both platforms, every feature
 
 Everything in this document ships on Ubuntu (GNOME Wayland) and Windows. How each feature is
@@ -571,6 +641,32 @@ A board with no frame for a theme, or no `data-ui` regions, leaves nothing to sc
 the screen **fails** for that theme (rule from the person, 2026-12-08). Boards mark each frame
 with `data-theme="light|dark|light-hc|dark-hc"`; `giskard.ui.fidelity.gaps()` lists what a board
 still lacks, before any pixels are compared.
+
+**Built (2026-12-11): `tools/fidelity/score.py`.** For each window frame on a board (GNOME and
+Windows) and each theme, Chromium draws the board (bundled fonts) and the app is built offscreen in
+the same state and frame at the board's size. Regions are matched by name and nearest position.
+Score = structure 40 % (board regions present; app regions the frame doesn't show count against) +
+layout 35 % (position and size: full marks within 4 px, none at 24 px) + style 25 % (the region's
+own background, a 3 px ring inside its edge, OKLab: full within dE 2, none at dE 12; live pictures
+skipped). Windows frames leave out the title bar (Windows draws it). A page's score is its lowest
+frame. `tests/test_fidelity_score.py` fails below 90 (skipped without node + Playwright). Scored:
+every window page (GNOME and Windows frames), the Windows Sandbox states and the edge panel, in all
+four themes.
+
+**Pixel score (2026-12-11, gate 90 since 2026-12-12): `tools/fidelity/pixels.py`.** For parts with
+no regions to measure: the edge tab in every state, the drag strip and hint, the private-desktop setup
+cards, the New desktop dialog and the panel's Desktops row. Each copy on its board is screenshotted
+(snapped to whole pixels, reduced motion) together with what's behind it; the app's part is drawn
+offscreen on a 1920 x 1080 screen and laid over that backdrop where it's see-through. Score = size
+35 % (the content's bounding box: full within 4 px, none at 24 px) + pixels 65 % (every
+non-background pixel, 1 px blur, OKLab, each pixel against the closest of its 3 x 3 neighbours in the
+other picture: full within dE 3, none at dE 15). Each row of content, and each word or icon in it, is
+lined up on its own within 3 px. `tests/test_fidelity_pixels.py` fails below 90 in any of the four
+themes. The tray menu is drawn by the system, so it is checked by its rows and words (must be 100).
+The failed-start page is compared with its reason column at the board's 278 px (the window can't be
+as narrow as the board's card). Text matches the boards only with their exact type settings: Inter
+at 0.16 px tracking (the boards' 0.01em of a 16 px root, inherited), tabular figures where a board
+marks numbers (.num), no QLabel indent.
 
 **No extras.** Nothing goes into the app that no board shows: no widget, tooltip, menu entry,
 popup, notification, state or interaction (hover, focus) without a mockup first. Every element

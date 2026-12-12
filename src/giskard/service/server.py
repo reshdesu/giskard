@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .. import __version__
-from .jobs import Job, JobQueue, JobState
+from .jobs import Cancelled, Job, JobQueue, JobState
 from .presence import Presence, TrackedBackend, default_idle_source
 from .transport import authkey, endpoint
 
@@ -40,6 +40,13 @@ def _pid_alive(pid: int) -> bool:
     return True
 
 
+def _yaml(path) -> Path:
+    p = Path(path)
+    if p.suffix.lower() not in (".yaml", ".yml"):
+        raise ValueError(f"{p.name} isn't a script")
+    return p
+
+
 class Service:
     """One per user. ``backend`` names the screen backend screen jobs use (``auto`` = portal on
     Linux, Windows backend on Windows); it is opened lazily on the first screen job and kept, so
@@ -47,7 +54,8 @@ class Service:
 
     def __init__(self, backend: str = "auto", *, debug_dir: str | None = None,
                  presence: Presence | None = None, schedules: bool = True,
-                 stop_shortcut: str | None = None, hotkeys: bool = False):
+                 stop_shortcut: str | None = None, hotkeys: bool = False,
+                 desktop_opener=None, desktops_config=None, runs_dir=None, scripts_folder=None):
         self.backend_name = backend
         self.presence = presence if presence is not None else Presence(
             None if backend == "fake" else default_idle_source())
@@ -93,6 +101,62 @@ class Service:
         self._methods["recording_cmd"] = self.recording_cmd
         self._methods["panel_rects"] = self.set_panel_rects
         self.panel_rects: list[list[int]] = []    # the edge tab and panel on screen: clicks there aren't steps
+        # private desktops: invisible screens with their own mouse and keys (opt-in)
+        from ..runs import Runs
+        self.runs = Runs(runs_dir)
+        self.scripts_folder = scripts_folder
+        self._methods.update({
+            "scripts_list": self.scripts_list, "script_detail": self.script_detail,
+            "script_failure": lambda path: self.runs.failure(_yaml(path)),
+            "script_fix": lambda path, kind: self.runs.fix(_yaml(path), kind),
+            "script_undo": lambda path: self.runs.undo(_yaml(path)),
+            "script_new": self.script_new,
+        })
+        from ..desktops import Desktops
+        self.desktops = Desktops(debug_dir=debug_dir, runs=self.runs, **({"opener": desktop_opener} if desktop_opener else {}),
+                                 **({"config": desktops_config} if desktops_config else {}))
+        D = self.desktops
+        self._methods.update({
+            "desktops": D.status, "desktops_on": lambda on: D.set_on(bool(on)),
+            "desktop_new": lambda script, size=(1920, 1080): D.new(script, size),
+            "desktop_pause": D.pause, "desktop_resume": D.resume, "desktop_close": D.close,
+            "desktop_take_over": D.take_over, "desktop_give_back": D.give_back,
+            "desktop_frame": D.frame, "desktop_input": D.input,
+            "desktop_rerun": lambda id, start=0: D.rerun(id, int(start)),
+        })
+
+    # -- scripts (the window's Scripts page) ----------------------------------------------------
+    def _folder(self) -> Path:
+        from ..mcp import scripts_dir
+        return Path(self.scripts_folder) if self.scripts_folder else scripts_dir()
+
+    def scripts_list(self) -> dict:
+        """Every script with its step count and how its last run went."""
+        from ..mcp import list_scripts
+        from ..script import Script
+        out = list_scripts(self._folder())
+        for s in out["scripts"]:
+            try:
+                s["steps"] = len(Script.load(s["path"]).steps)
+            except Exception:  # noqa: BLE001  (a script being edited may not parse)
+                s["steps"] = None
+            s["last"] = self.runs.last(s["path"])
+        return out
+
+    def script_detail(self, path: str) -> dict:
+        from ..runs import script_detail
+        return {**script_detail(_yaml(path)), "last": self.runs.last(path)}
+
+    def script_new(self) -> str:
+        """New script: an empty file to edit as text."""
+        folder = self._folder()
+        folder.mkdir(parents=True, exist_ok=True)
+        n = 1
+        while (folder / f"new-script-{n}.yaml").exists():
+            n += 1
+        p = folder / f"new-script-{n}.yaml"
+        p.write_text("giskard: 1\nsteps: []\n")
+        return str(p)
 
     # -- jobs ---------------------------------------------------------------------------------
     def bot(self):
@@ -121,7 +185,17 @@ class Service:
             script = Script.load(job.params["path"])
             self._agent_gate(job)
             bot = self.bot()
-            script.run(bot, log=job.log.append, check=lambda: self._step_gate(job))
+            rec = self.runs.begin(job.params["path"], len(script.steps))
+            try:
+                script.run(bot, log=job.log.append, check=lambda: self._step_gate(job),
+                           on_step=lambda i, st: self.runs.step(rec, i, st), start=int(job.params.get("start", 0)))
+            except Cancelled:
+                self.runs.end(rec, "idle")
+                raise
+            except Exception as e:
+                self.runs.fail(rec, e, script)
+                raise
+            self.runs.end(rec, "done")
             return {"steps": len(script.steps)}
 
         def agent(job: Job):                       # one MCP action: screenshot, find, click, type...
@@ -196,10 +270,10 @@ class Service:
                 "errors": self.hotkey_errors}
 
     def stop_all(self) -> int:
-        """Cancel every job; a recording stops and saves."""
+        """Cancel every job and close every private desktop; a recording stops and saves."""
         if self.recording is not None:
             self._rec_cmds.append("stop")
-        return self.queue.stop_all()
+        return self.queue.stop_all() + self.desktops.stop_all()
 
     def stop_pressed(self) -> int:
         """The person pressed the stop shortcut: cancel every job and hold agent input."""
@@ -260,7 +334,16 @@ class Service:
                 "stops": len(self.stops),
                 "recording": self._recording_alive(),
                 "asking_permission": self.asking_permission,
-                "last_finished": self._last_finished(jobs)}
+                "last_finished": self._last_finished(jobs),
+                "desktops": self._desktops_summary()}
+
+    def _desktops_summary(self) -> dict:
+        """For the edge panel row and the tab: how many desktops, by state."""
+        n: dict = {}
+        for d in self.desktops.status()["desktops"]:
+            key = "error" if d["state"] == "error" else d["state"]
+            n[key] = n.get(key, 0) + 1
+        return {"open": sum(n.values()), **n}
 
     def _recording_alive(self) -> dict | None:
         r = self.recording
@@ -339,6 +422,7 @@ class Service:
             self.shortcut.stop()
         self.scheduler.stop()
         self.queue.shutdown()
+        self.desktops.shutdown()
         # unblock accept() by connecting once
         threading.Thread(target=self._poke, daemon=True).start()
         return "bye"

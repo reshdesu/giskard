@@ -171,7 +171,7 @@ def tile(t, focused=False):
     wc = WORD_C.get(key, "$text")
     return (f'<li data-ui="desktop-tile" style="list-style:none;display:flex;flex-direction:column;gap:8px;min-width:0">'
             f'<button type="button" aria-label="Open {desk}: {name}, {word}" style="padding:0;border:0;background:#101317;border-radius:10px;overflow:hidden;display:block;{ring}">'
-            f'{screen(app, 1.0, desk, prog)}</button>'
+            f'{screen(app, 0.965, desk, prog)}</button>'   # 16:9 at the 309 px column width
             f'<div style="display:flex;flex-direction:column;gap:2px;padding:0 2px">'
             f'<div style="display:flex;align-items:center;gap:8px">'
             f'<span style="flex:none;display:flex">{owl_state(key)}</span>'
@@ -192,8 +192,14 @@ def nav(sel="desktops", count="6"):
             + item(I_SCRIPTS, "Scripts", "scripts", "") + item(I_DESKTOPS, "Desktops", "desktops", count) + '</nav>')
 
 def stop_footer():
-    return (f'<div data-ui="window-stop-key" style="display:flex;align-items:center;gap:6px;padding:10px 6px 0;border-top:1px solid $border;'
-            f'font-size:12px;color:$text2"><span style="flex:1;white-space:nowrap">Stop everything</span>{kbd(["Ctrl", "Alt", "End"])}</div>')
+    """Stop everything and its keys on one row, like the edge panel. Fits the 220 px sidebar without
+    clipping (2026-12-11): narrower keycaps, the words never shrink."""
+    keys = "".join(
+        f'<kbd style="font:500 11px/1 \'JetBrains Mono\',monospace;height:20px;box-sizing:border-box;padding:0 4px;display:inline-flex;align-items:center;'
+        f'border-radius:4px;background:$surface2;border:1px solid $border;color:$text2">{k}</kbd>' for k in ["Ctrl", "Alt", "End"])
+    return (f'<div data-ui="window-stop-key" style="display:flex;align-items:center;gap:10px;padding:12px 4px 2px;border-top:1px solid $border;'
+            f'font-size:12px;color:$text2"><span style="flex:1;white-space:nowrap">Stop everything</span>'
+            f'<span style="display:flex;gap:3px;flex:none">{keys}</span></div>')
 
 def window(os_, title, body, sel="desktops", count="6", h=800):
     """Main giskard window, 1280 x h, real size. os_ = gnome | windows."""
@@ -316,12 +322,12 @@ def p_error():
             f'<div style="display:flex;gap:8px;flex-wrap:wrap">{btn("Try again", I_RETRY, "plain")}{btn("Copy details", I_COPY, "quiet")}</div></div></div>')
 
 def p_new():
-    sel = (f'<select style="width:100%;height:36px;border-radius:6px;border:1px solid $borderStrong;background:$surface;color:$text;font:inherit;font-size:14px;padding:0 10px">'
+    sel = (f'<select style="width:100%;height:36px;border-radius:6px;border:1px solid $borderStrong;background:$surface;color:$text;font:inherit;font-size:14px;font-weight:400;padding:0 10px">'
            '<option>{o}</option></select>')
     def fld(lab, opt, hint=""):
         h = f'<span style="font-size:12px;font-weight:400;color:$text2">{hint}</span>' if hint else ""
         return f'<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">{lab}{sel.format(o=opt)}{h}</label>'
-    dlg = (f'<div role="dialog" aria-label="New desktop" data-ui="new-desktop-dialog" style="width:400px;box-sizing:border-box;border-radius:12px;background:$surface;box-shadow:$shadow;border:1px solid $windowBorder;padding:20px;display:flex;flex-direction:column;gap:16px;margin:auto">'
+    dlg = (f'<div role="dialog" aria-label="New desktop" data-ui="new-desktop-dialog" style="width:400px;box-sizing:border-box;border-radius:12px;background:$surface;box-shadow:$shadow;border:1px solid $windowBorder;color:$text;padding:20px;display:flex;flex-direction:column;gap:16px;margin:auto">'
            f'<span style="font-size:16px;font-weight:600">New desktop</span>'
            + fld("Script", "timesheet-sign-in") + fld("Screen size", "1920 × 1080", "The size the script was recorded at.")
            + f'<span class="num" style="font-size:12px;color:$text2">Uses about 265 MB while open. The desktop stays after the script ends, so you can see how it went.</span>'
@@ -332,10 +338,10 @@ def p_panel():
     """Chosen 2026-12-10: one row in the edge panel, under the run card, only while desktops are open."""
     row = (f'<a href="Desktops.dc.html" data-ui="panel-desktops-row" style="display:flex;align-items:center;gap:10px;height:48px;padding:0 10px;border-radius:8px;background:$surface2;color:$text;text-decoration:none">'
            f'<span style="color:$text2;display:flex">{I_DESKTOPS}</span><div style="flex:1;display:flex;flex-direction:column;line-height:1.3">'
-           f'<span style="font-size:14px;font-weight:500">Desktops</span><span style="font-size:12px;color:$text2">3 running · 1 needs your OK</span></div>'
-           f'<span style="display:flex">{owl_state("permission")}</span></a>')
+           f'<span style="font-size:14px;font-weight:500">Desktops</span><span style="font-size:12px;color:$text2">3 running · 1 needs a look</span></div>'
+           f'<span style="display:flex">{owl_state("error")}</span></a>')
     return (f'<div style="width:296px;margin:auto;display:flex;flex-direction:column;gap:10px">{row}'
-            f'<span style="font-size:12px;color:$text2">The edge tab already shows the most urgent owl state (Needs your OK here). Opening the row opens this page.</span></div>')
+            f'<span style="font-size:12px;color:$text2">The edge tab already shows the most urgent owl state (Needs a look here). Opening the row opens this page.</span></div>')
 
 # ---------------------------------------------------------------- boards
 def theme_js():

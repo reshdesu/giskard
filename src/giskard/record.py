@@ -46,6 +46,7 @@ class StepBuilder:
     _t_prev: float | None = None     # when the previous step happened
     _t_typed: list = field(default_factory=list)
     crop_dir: str = "crops"          # per recording (crops/<name>), so a new recording never overwrites another's
+    screen: tuple[int, int] | None = None   # the desktop size it was recorded at (the Scripts page shows it)
 
     def __post_init__(self) -> None:
         self.out_dir = Path(self.out_dir)
@@ -57,6 +58,7 @@ class StepBuilder:
         self._flush_typing()
         self._n += 1
         tpl, unique = self._unique_crop(frame, p)
+        self.screen = self.screen or (round(frame.rect.w), round(frame.rect.h))
         rel = Path(self.crop_dir) / f"{self._n:03d}.png"
         tpl.save(self.out_dir / rel)
         action = {1: "click", 2: "double_click"}.get(clicks, "click") if button == "left" else (
@@ -118,7 +120,8 @@ class StepBuilder:
 
     def finish(self, name: str | None = None) -> Script:
         self._flush_typing()
-        return Script(list(self.steps), {"timeout": 10}, self.out_dir, name)
+        return Script(list(self.steps), {"timeout": 10}, self.out_dir, name,
+                      list(self.screen) if self.screen else None)
 
     # -- helpers -----------------------------------------------------------------------
     def _append(self, step: Step, t: float, last: float | None = None) -> None:

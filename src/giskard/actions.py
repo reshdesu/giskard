@@ -222,6 +222,11 @@ class Bot:
         for n in reversed(names):
             self.backend.key(n, False)
 
+    def launch(self, command) -> int:
+        """Start an app; on a private desktop it opens inside that desktop."""
+        self._safe()
+        return self.backend.launch(command)
+
     def _safe(self) -> None:
         """Before any click, key or move: refuse while a protected app (a game) is running."""
         if self.guard is not None:
@@ -247,7 +252,7 @@ class Bot:
             path = self.debug_dir / f"notfound-{datetime.now():%Y%m%d-%H%M%S-%f}.png"
             path.parent.mkdir(parents=True, exist_ok=True)
             cv2.imwrite(str(path), img)
-        return NotFound(what, score, path)
+        return NotFound(what, score, path, frame=frame, where=where, target=target)
 
 
 def _describe(target) -> str:
