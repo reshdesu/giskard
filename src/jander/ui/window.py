@@ -1030,7 +1030,7 @@ def build_window(theme: str, stop_key: str, call, scripts: "callable", frames_cl
         v = QVBoxLayout(d); v.setContentsMargins(20, 20, 20, 20); v.setSpacing(12)
         v.addWidget(label(f"Delete {name}?", "font-size:16px;font-weight:600"))
         body = label("It moves to the Trash with its pictures, so you can restore it from there. "
-                     "Schedules and hotkeys that run it stop working.", "font-size:13px;line-height:19.5px")
+                     "Schedules and hotkeys that run it stop working.", "font-size:13px")
         body.setWordWrap(True); v.addWidget(body)
         row = QHBoxLayout(); row.addStretch(1); row.setSpacing(8)
         cancel = button("Cancel", "", "plain", "script-delete-cancel"); cancel.clicked.connect(d.reject)
