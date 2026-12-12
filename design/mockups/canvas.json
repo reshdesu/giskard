@@ -36,7 +36,7 @@
     },
     "DesktopFocus.dc.html": {
       "h": 2080,
-      "page": "approved",
+      "page": "review",
       "title": "Private desktops: one desktop open, take over",
       "w": 1360,
       "x": 1440,
@@ -44,7 +44,7 @@
     },
     "Desktops.dc.html": {
       "h": 2080,
-      "page": "approved",
+      "page": "review",
       "title": "Private desktops: dashboard",
       "w": 1360,
       "x": 0,
@@ -52,7 +52,7 @@
     },
     "DesktopsSetup.dc.html": {
       "h": 2900,
-      "page": "approved",
+      "page": "review",
       "title": "Private desktops: setup, missing mutter, Windows, empty, error",
       "w": 1360,
       "x": 2880,
@@ -60,7 +60,7 @@
     },
     "DesktopsWindows.dc.html": {
       "h": 2760,
-      "page": "approved",
+      "page": "review",
       "title": "Private desktops on Windows: one Sandbox, window minimized (approved Dec 11)",
       "w": 1360,
       "x": 4320,
@@ -68,7 +68,7 @@
     },
     "EdgePanel.dc.html": {
       "h": 1080,
-      "page": "approved",
+      "page": "review",
       "title": "Edge panel on a real 1920 x 1080 desktop: tab, open panel, drag to snap",
       "w": 1920,
       "x": 1360,
@@ -159,7 +159,7 @@
     "Labeler.dc.html": {
       "expand": "fill",
       "h": 800,
-      "page": "older",
+      "page": "review",
       "title": "Target editor, opened from a step",
       "w": 1280,
       "x": 5440,
@@ -191,7 +191,7 @@
     },
     "PanelModern.dc.html": {
       "h": 1620,
-      "page": "approved",
+      "page": "review",
       "title": "Edge panel (selected Dec 9): first run, ready, running, recording, paused; Record = viewfinder icon; failed start",
       "w": 2204,
       "x": 4720,
@@ -208,7 +208,7 @@
     "Recorder.dc.html": {
       "expand": "fill",
       "h": 800,
-      "page": "older",
+      "page": "review",
       "title": "Recording: the edge panel is the Recorder; tray menu, notification",
       "w": 1280,
       "x": 2720,
@@ -225,7 +225,7 @@
     "Scripts.dc.html": {
       "expand": "fill",
       "h": 800,
-      "page": "older",
+      "page": "review",
       "title": "Scripts window",
       "w": 1280,
       "x": 1360,
@@ -233,7 +233,7 @@
     },
     "ScriptsPage.dc.html": {
       "h": 3900,
-      "page": "approved",
+      "page": "review",
       "title": "Scripts page in the jander window (approved Dec 10)",
       "w": 1360,
       "x": 0,

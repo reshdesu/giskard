@@ -19,8 +19,8 @@ button{font:inherit;cursor:pointer}
 <div data-theme="{{t.name}}" data-ui="scripts-window" style="width: 100%; min-height: 800px; box-sizing: border-box; background: {{t.bg}}; color: {{t.ink}}; font-family: Inter, 'Adwaita Sans', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
 
 <header data-ui="headerbar" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 48px; padding: 6px 8px; background: {{t.header}}; border-bottom: 1px solid {{t.border}}">
-<button type="button" data-ui="record" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 6px; border: none; background: {{t.chip}}; color: {{t.ink}}; font-weight: 600"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{t.danger}}"></span>Record</button>
-<button type="button" data-ui="run" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 6px; border: none; background: {{t.accent}}; color: {{t.onAccent}}; font-weight: 700"><svg width="12" height="12" viewBox="0 0 24 24" fill="{{t.onAccent}}" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z"></path></svg>Run</button>
+<button type="button" data-ui="record" style="width:36px;padding:0;justify-content:center;display: flex; align-items: center; gap: 8px; height: 36px;  border-radius: 6px; border: none; background: {{t.chip}}; color: {{t.ink}}; font-weight: 600" aria-label="Record" title="Record"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" stroke="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="4.5"/></svg></button>
+<button type="button" data-ui="run" style="width:36px;padding:0;justify-content:center;display: flex; align-items: center; gap: 8px; height: 36px;  border-radius: 6px; border: none; background: {{t.accent}}; color: {{t.onAccent}}; font-weight: 700" aria-label="Run" title="Run"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" stroke="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8z"/></svg></button>
 <span data-text style="flex: 1; text-align: center; font-weight: 700; font-size: 15px">close-update-popups</span>
 <button type="button" data-ui="sharing-status" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 6px; border: none; background: {{t.okBg}}; color: {{t.ok}}; font-size: 13px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{t.ok}}"></span>Sharing 2 screens</button>
 <button type="button" aria-label="Main menu" style="width: 36px; height: 36px; border-radius: 6px; border: none; background: transparent; color: {{t.ink}}"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"></path></svg></button>
@@ -39,7 +39,7 @@ button{font:inherit;cursor:pointer}
 <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">accept-teams-call</span><span style="font-size: 12px; color: {{t.ok}}">Armed · looks every 2 s</span></div>
 <label style="display: flex; align-items: center"><span style="position: absolute; left: -9999px">Armed</span><input type="checkbox" role="switch" checked style="width: 40px; height: 22px; accent-color: {{t.accent}}"></label>
 </div>
-<button type="button" data-ui="pause-all" style="height: 36px; border-radius: 6px; border: 1px solid {{t.border}}; background: transparent; color: {{t.ink}}; font-size: 13px">Pause all watchers</button>
+<button type="button" data-ui="pause-all" style="width:36px;padding:0;justify-content:center;height: 36px; border-radius: 6px; border: 1px solid {{t.border}}; background: transparent; color: {{t.ink}}; font-size: 13px" aria-label="Pause all watchers" title="Pause all watchers"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" stroke="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="2.6" height="9" rx="1"/><rect x="9.4" y="3.5" width="2.6" height="9" rx="1"/></svg></button>
 <div style="flex: 1"></div>
 <p data-ui="stop-hint" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: {{t.chip}}; font-size: 12px; color: {{t.muted}}; line-height: 1.5">Stop anything: <strong style="color: {{t.ink}}; font-family: 'JetBrains Mono', monospace">Ctrl+Alt+End</strong> · <a href="#" style="color: {{t.link}}">change</a></p>
 </nav>
@@ -67,7 +67,7 @@ button{font:inherit;cursor:pointer}
 </sc-for>
 </ol>
 <div style="display: flex; gap: 8px; flex-wrap: wrap">
-<button type="button" style="height: 36px; padding: 0 14px; border-radius: 6px; border: 1px dashed {{t.border2}}; background: transparent; color: {{t.muted}}">+ Add step</button>
+<button type="button" style="width:36px;padding:0;justify-content:center;height: 36px;  border-radius: 6px; border: 1px dashed {{t.border2}}; background: transparent; color: {{t.muted}}" aria-label="Add step" title="Add step"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
 <span style="align-self: center; font-size: 12px; color: {{t.muted}}">Drag or Alt+↑/↓ to reorder · Ctrl+Z undoes anything · right-click for Insert above, Duplicate, Edit target</span>
 </div>
 </main>
